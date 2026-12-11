@@ -1,0 +1,79 @@
+uv run --locked ruff check .
+All checks passed!
+uv run --locked ruff format --check .
+61 files already formatted
+uv run --locked mypy
+Success: no issues found in 52 source files
+uv run --locked python scripts/export_schemas.py --check
+4 schemas checked, 0 stale
+uv run --locked pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/Documents/my_stuff/a01-advisory-feasibility
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.44
+collected 621 items
+
+tests/integration/test_historical_artifacts.py ...................       [  3%]
+tests/integration/test_json_schemas.py ................................. [  8%]
+...                                                                      [  8%]
+tests/integration/test_module_boundaries.py ............................ [ 13%]
+............................                                             [ 17%]
+tests/integration/test_source_integrity.py ..........                    [ 19%]
+tests/property/test_contract_properties.py ............                  [ 21%]
+tests/regression/test_hand_worked_fixtures.py ........                   [ 22%]
+tests/unit/contracts/test_admissibility.py ............................. [ 27%]
+..........................................                               [ 34%]
+tests/unit/contracts/test_binding.py ...............                     [ 36%]
+tests/unit/contracts/test_governance.py ................................ [ 41%]
+......................                                                   [ 45%]
+tests/unit/contracts/test_semantic_scope.py ............................ [ 49%]
+................................................                         [ 57%]
+tests/unit/contracts/test_uncertainty.py ......                          [ 58%]
+tests/unit/contracts/test_validity.py .........................          [ 62%]
+tests/unit/domain/test_administration_schema.py ..........               [ 64%]
+tests/unit/domain/test_case_schema.py .................................. [ 69%]
+...................                                                      [ 72%]
+tests/unit/domain/test_contract_schema.py .............................. [ 77%]
+........                                                                 [ 78%]
+tests/unit/domain/test_enums.py ..........                               [ 80%]
+tests/unit/domain/test_immutability.py ................................. [ 85%]
+.............                                                            [ 87%]
+tests/unit/domain/test_reference_trip_and_advice_schema.py ............. [ 89%]
+..........................                                               [ 94%]
+tests/unit/test_dependency_policy.py ....                                [ 94%]
+tests/unit/test_package_scaffold.py .................................    [100%]
+
+============================= 621 passed in 2.88s ==============================
+uv run --locked python scripts/verify_source_integrity.py
+OK    ACCEPTANCE_CRITERIA.md  [OK]
+OK    AGENTS.md  [OK]
+OK    CLAUDE.md  [OK]
+OK    IMPLEMENTATION_PLAN.md  [OK]
+OK    README.md  [OK]
+OK    RESEARCH_CONTEXT.md  [OK]
+OK    SOURCE_REGISTER.md  [OK]
+OK    docs/implementation/DECISION_REGISTER.md  [OK]
+OK    docs/implementation/KNOWN_LIMITATIONS.md  [OK]
+OK    docs/implementation/TRACEABILITY_MATRIX.md  [OK]
+OK    docs/prior_research/AAI2026_DATASET_PROVENANCE.md  [OK]
+OK    docs/prior_research/AAI2026_RESEARCH_CONTEXT.md  [OK]
+OK    docs/research/D01_LITERATURE_FINDINGS.md  [OK]
+OK    docs/research/D02_MATHEMATICAL_FOUNDATIONS.md  [OK]
+OK    docs/research/D03_CAPABILITY_VERIFICATION.md  [OK]
+OK    docs/research/D04_FORMAL_SPECIFICATION.md  [OK]
+OK    docs/research/D05_PASS_1_ADVISORY_TASK.md  [OK]
+OK    docs/research/D05_PASS_2_DATASET_DESIGN.md  [OK]
+OK    docs/research/D05_PASS_3_IMPLEMENTATION.md  [OK]
+OK    references/P01-P05/A_further_study_on_simplification_of_decision_tables.pdf  [OK]
+OK    references/P01-P05/abel20a.pdf  [OK]
+OK    references/P01-P05/liu2017robust.pdf  [OK]
+OK    references/P01-P05/poli23a.pdf  [OK]
+OK    references/P06-P10/2023.findings-emnlp.828.pdf  [OK]
+OK    references/P06-P10/2024.findings-naacl.264.pdf  [OK]
+OK    references/P06-P10/2406.18665v4.pdf  [OK]
+OK    references/P06-P10/2504.03635v5.pdf  [OK]
+OK    references/P06-P10/2602.03814v2.pdf  [OK]
+28 entries, 28 passed, 0 failed
+make check exit=0

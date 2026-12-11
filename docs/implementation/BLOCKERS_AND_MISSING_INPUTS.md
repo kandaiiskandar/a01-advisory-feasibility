@@ -52,3 +52,19 @@ Status changes only; P3.0 rows above are not edited.
 | **RD-01** | **NEW, OPEN (blocks complete S11b bypass prevention):** semantic types derived from candidate content. See DR27 | `P3_1_IMPLEMENTATION_PLAN.md` §9 |
 | RD-02 | NEW, proposed: composed fixture contract file layout (DR28) | |
 | UR06, UR07, UR08, UR09, UR10, UR11, UR12, UR13 | Unchanged, OPEN (later phases) | |
+
+## P3.1-R1 update (11 December 2026)
+
+Status changes only; earlier rows are not edited.
+
+| ID | New status | Basis |
+|---|---|---|
+| RD-01 | **RESOLVED.** Derived semantic scope `SCOPE-DERIVE/1` relative to `ReferenceTrip` | A002/SR-01…03; A003 |
+| RD-02 | **RESOLVED.** One composed file per contract version | A002/SR-05 |
+| UR14 | **RESOLVED for policy** (DR20 decided; documentation and ignore rules). Hash and manifest formats for external artifacts are decided in P3.2 | A002/SR-06 |
+| UR05 | OPEN. Reference isolation is a run-harness responsibility (P3.2+); `.gitignore` is explicitly not isolation | A002/SR-06 |
+| UR06 | OPEN, extended. No utility for Delay (A003/OD-3) | A003 |
+| UR11 | OPEN, extended. Predicate for the reserved `POSTPONEMENT_NO_EXPOSURE_AUTHORIZED` | A003/OD-3 |
+| NQ-1 | **NEW, OPEN** (not blocking R1). Time reallocation along an unchanged route signature | A003 |
+| NQ-2 | **NEW, OPEN** (P3.2). CAUTION family composition when unscheduled Delay is supported | A003; OD-9 |
+| CF04, UR07–UR10, UR12, UR13 | Unchanged, OPEN (later phases) | |

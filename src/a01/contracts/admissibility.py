@@ -1,14 +1,21 @@
-"""Composed synthetic contract evaluation (A001/DR-003 steps 1-6; plan section 7).
+"""Composed synthetic contract evaluation, ``SC-SYN-COMPOSE/2`` (A001/DR-003; A002; A003).
 
-  1. validate evidence and applicability            (validity.assess_evidence)
-  2. nonempty finite plausible-state set            (uncertainty; empty -> INCONSISTENT)
-  3. pointwise mandatory clauses SC-SYN-01/02       (strong Kleene logic, proposal P-06)
-  4. robust: every applicable clause PASS in every plausible state   (SC-SYN-03)
-  5. semantic recommendation scope                  (SC-SYN-04; basis DECLARED_ONLY_PENDING_RD01)
-  6. effective admissible set C = As intersect P
+  1. validate evidence and applicability             (validity.assess_evidence)
+  2. nonempty finite plausible-state set             (uncertainty; empty -> INCONSISTENT)
+  3. exposure-authorizing candidates (GO, scheduled Delay):
+       pointwise mandatory clauses SC-SYN-01/02       (strong Kleene logic, P-06)
+       robust: every applicable clause PASS in every plausible state   (SC-SYN-03)
+       mandatory-clause presence guard (P-05 as amended by A003/OD-1), coverage, horizon (P-09)
+     -> As_trip
+  4. unscheduled Delay (authorizes no exposure): explicit contract rule ``non_exposure_advice``
+       exposure assessment NOT_APPLICABLE_NO_EXPOSURE, never PASS             -> As_noexp
+  5. complete derived semantic scope SCOPE-DERIVE/1, declared = derived, SC-SYN-04 on the
+     derived scope                                                          -> P
+  6. As = As_trip union As_noexp;  C = As intersect P
 
 UNKNOWN never authorizes admission; an empty conjunction over states or clauses never yields PASS
-(the Python ``all([])`` trap; CT06 and proposal P-05).
+(the Python ``all([])`` trap; CT06). The non-exposure branch is an explicit contract rule, not a
+vacuous universal conjunction.
 """
 
 from __future__ import annotations
@@ -24,22 +31,27 @@ from a01.contracts.results import (
     ClauseEvaluation,
     ContractEvaluation,
 )
+from a01.contracts.semantic_scope import ScopeDerivation, derive_scope
 from a01.contracts.uncertainty import candidate_states, supported_constraints
 from a01.contracts.validity import EvidenceAnalysis, assess_evidence
 from a01.domain.base import canonical_hash
-from a01.domain.candidate import CandidatePlan
+from a01.domain.candidate import CandidatePlan, CandidateTrip
 from a01.domain.case import AdvisoryCase, SyntheticState
 from a01.domain.contract import (
     AllCandidates,
+    CandidateAttributeSelector,
     ConjunctiveRequirement,
     PointwiseRequirement,
     SyntheticContractSpec,
 )
 from a01.domain.enums import (
+    UNSUPPORTED_OPERATIONAL_CHANGES,
     CandidateDecision,
     CandidateReason,
     ClauseResult,
     EvidenceValidity,
+    ExposureAssessment,
+    RecommendationType,
 )
 
 PASS, FAIL, UNKNOWN = ClauseResult.PASS, ClauseResult.FAIL, ClauseResult.UNKNOWN
@@ -79,10 +91,21 @@ def robust_conjunction(values: Iterable[ClauseResult]) -> ClauseResult:
 
 
 # ------------------------------------------------------------------ clauses ----
+def ordered_types(types: frozenset[RecommendationType]) -> tuple[RecommendationType, ...]:
+    """Canonical order: the declaration order of :class:`RecommendationType`."""
+    return tuple(t for t in RecommendationType if t in types)
+
+
 def selector_applies(component: PointwiseRequirement, candidate: CandidatePlan) -> bool:
+    """Contract-owned applicability (P-07 as amended by A003/OD-4). No expressions."""
     selector = component.applies_to
     if isinstance(selector, AllCandidates):
         return True
+    if isinstance(selector, CandidateAttributeSelector):
+        attr = candidate.attribute(selector.attribute_id)
+        if attr is None or attr.value is None:  # excluded by binding; fail closed (clause applies)
+            return True
+        return attr.value is selector.equals
     return bool(candidate.exposure_area_ids & set(selector.area_ids))
 
 
@@ -152,11 +175,15 @@ class SyntheticContractEvaluator:
             for cand in sorted(case.candidate_plans, key=lambda c: c.plan_id)
         )
         evidence_valid = analysis.assessment.validity is EvidenceValidity.VALID
-        robust = (
-            tuple(a.plan_id for a in assessments if a.contract_result is PASS and a.inside_horizon)
+        trip_ids = (
+            tuple(a.plan_id for a in assessments if _in_as_trip(a)) if evidence_valid else None
+        )
+        noexp_ids = (
+            tuple(a.plan_id for a in assessments if _in_as_noexp(a, contract))
             if evidence_valid
             else None
         )
+        robust = tuple(sorted((trip_ids or ()) + (noexp_ids or ()))) if evidence_valid else None
         scope_ids = tuple(a.plan_id for a in assessments if a.scope_permitted)
         effective = tuple(
             a.plan_id for a in assessments if a.decision is CandidateDecision.ADMISSIBLE
@@ -167,13 +194,19 @@ class SyntheticContractEvaluator:
             case_hash=case_hash,
             contract=contract.reference,
             semantics_version=contract.semantics_version,
+            scope_derivation_rule=contract.scope_derivation_rule,
+            evidence_consistency_policy=contract.evidence_consistency_policy,
+            non_exposure_advice=contract.non_exposure_advice,
+            reference_trip_id=case.reference_trip.reference_trip_id,
             evaluation_time=t,
             governance_state=state,
             governance_policy=policy,
-            governance_scope=tuple(sorted(allowed_scope(policy, state))),
+            governance_scope=ordered_types(allowed_scope(policy, state)),
             delivery_eligible=is_delivery_eligible(policy),
             evidence=analysis.assessment,
             candidates=assessments,
+            trip_admissible_ids=trip_ids,
+            non_exposure_admissible_ids=noexp_ids,
             robust_admissible_ids=robust,
             scope_permitted_ids=scope_ids,
             effective_admissible_ids=effective,
@@ -192,79 +225,162 @@ class SyntheticContractEvaluator:
     ) -> CandidateAssessment:
         contract = self._contract
         ctx = case.operational_context
-        policy = contract.governance.policy_id
-        types = cand.recommendation_type_set
-        scope_ok = is_permitted(types, policy, case.governance.state)
-        inside_horizon = (
-            ctx.horizon_start <= cand.departure_time and cand.return_time <= ctx.horizon_end
+        derivation = derive_scope(cand, case.reference_trip)
+        policy, g_state = contract.governance.policy_id, case.governance.state
+        scope_ok = derivation.declaration_consistent and is_permitted(
+            derivation.rho_derived or frozenset(), policy, g_state
         )
         reasons: list[CandidateReason] = []
-        if not scope_ok:
-            reasons.append(Reason.RECOMMENDATION_TYPE_OUT_OF_SCOPE)
-        if not inside_horizon:
-            reasons.append(Reason.OUTSIDE_DECLARED_HORIZON)
-        semantic_types = tuple(sorted(types))
-
-        if analysis.assessment.validity is not EvidenceValidity.VALID:
-            reasons.insert(0, Reason.SCENARIO_EVIDENCE_NOT_VALID)
-            return CandidateAssessment(
-                plan_id=cand.plan_id,
-                inside_horizon=inside_horizon,
-                scope_permitted=scope_ok,
-                semantic_types=semantic_types,
-                semantic_type_basis="DECLARED_ONLY_PENDING_RD01",
-                decision=CandidateDecision.BLOCKED_BY_EVIDENCE,
-                contract_result=None,
-                plausible_state_ids=None,
-                applicable_component_ids=(),
-                clause_evaluations=(),
-                reasons=tuple(reasons),
-            )
-
-        applicable = tuple(c for c in contract.pointwise_requirements if selector_applies(c, cand))
-        supported = supported_constraints(analysis, cand)
-        states = candidate_states(case, supported)
+        trip = cand.trip
+        inside_horizon = (
+            None
+            if trip is None
+            else ctx.horizon_start <= trip.departure_time and trip.return_time <= ctx.horizon_end
+        )
+        exposure = (
+            ExposureAssessment.EVALUATED
+            if cand.authorizes_exposure
+            else ExposureAssessment.NOT_APPLICABLE_NO_EXPOSURE
+        )
+        contract_result: ClauseResult | None = None
+        state_ids: tuple[str, ...] | None = None
+        applicable: tuple[PointwiseRequirement, ...] = ()
         evaluations: tuple[ClauseEvaluation, ...] = ()
+        evidence_valid = analysis.assessment.validity is EvidenceValidity.VALID
 
-        if not cand.exposure_area_ids <= set(contract.area_ids):
-            contract_result = UNKNOWN
-            reasons.append(Reason.EXPOSURE_AREA_OUT_OF_DOMAIN)
-        elif not any(isinstance(c, ConjunctiveRequirement) for c in applicable):
-            contract_result = UNKNOWN
-            reasons.append(Reason.NO_APPLICABLE_MANDATORY_CLAUSE)
-        else:
-            evaluations = tuple(
-                evaluate_clause(c, cand, s, supported)
-                for s in sorted(states, key=lambda s: s.state_id)
-                for c in applicable
+        if not evidence_valid:
+            reasons.append(Reason.SCENARIO_EVIDENCE_NOT_VALID)
+        elif trip is not None:
+            applicable = tuple(
+                c for c in contract.pointwise_requirements if selector_applies(c, cand)
             )
-            contract_result = robust_conjunction(e.result for e in evaluations)
-            results = {e.result for e in evaluations}
-            if FAIL in results:
-                reasons.append(Reason.CONTRACT_CLAUSE_FAILED)
-            if UNKNOWN in results:
-                reasons.append(Reason.CONTRACT_CLAUSE_UNKNOWN)
-            if any(e.unsupported_variables for e in evaluations):
-                reasons.append(Reason.VARIABLE_NOT_SUPPORTED_FOR_EXPOSURE)
-            if any(e.antecedent is UNKNOWN for e in evaluations):
-                reasons.append(Reason.CONDITION_ATTRIBUTE_UNKNOWN)
+            contract_result, state_ids, evaluations = self._exposure_contract(
+                case, cand, trip, applicable, analysis, reasons
+            )
+        elif not contract.supports_unscheduled_delay:
+            reasons.append(Reason.NON_EXPOSURE_ADVICE_NOT_SUPPORTED)
+        if inside_horizon is False:
+            reasons.append(Reason.OUTSIDE_DECLARED_HORIZON)
+        reasons.extend(derivation.problems)
+        if derivation.rho_derived is not None and not is_permitted(
+            derivation.rho_derived, policy, g_state
+        ):
+            reasons.append(Reason.RECOMMENDATION_TYPE_OUT_OF_SCOPE)
 
-        if contract_result is PASS and inside_horizon and scope_ok:
-            decision = CandidateDecision.ADMISSIBLE
-        elif contract_result is FAIL or not inside_horizon or not scope_ok:
-            decision = CandidateDecision.EXCLUDED
-        else:
-            decision = CandidateDecision.UNSUPPORTED
+        in_as = (
+            contract_result is PASS and inside_horizon is True
+            if trip is not None
+            else evidence_valid and contract.supports_unscheduled_delay
+        )
+        decision = _decide(evidence_valid, in_as, contract_result, reasons, scope_ok)
         return CandidateAssessment(
             plan_id=cand.plan_id,
-            inside_horizon=inside_horizon,
-            scope_permitted=scope_ok,
-            semantic_types=semantic_types,
-            semantic_type_basis="DECLARED_ONLY_PENDING_RD01",
             decision=decision,
+            advice_kind=cand.advice_kind,
+            exposure_assessment=exposure,
             contract_result=contract_result,
-            plausible_state_ids=tuple(sorted(s.state_id for s in states)),
+            inside_horizon=inside_horizon,
+            rho_declared=ordered_types(cand.recommendation_type_set),
+            rho_derived=_ordered_or_none(derivation),
+            missing_declared_types=ordered_types(derivation.missing_declared),
+            extra_declared_types=ordered_types(derivation.extra_declared),
+            route_signature=derivation.route_signature,
+            declaration_consistent=derivation.declaration_consistent,
+            scope_permitted=scope_ok,
+            semantic_type_basis="DERIVED:SCOPE-DERIVE/1",
+            plausible_state_ids=state_ids,
             applicable_component_ids=tuple(c.component_id for c in applicable),
             clause_evaluations=evaluations,
             reasons=tuple(reasons),
         )
+
+    def _exposure_contract(
+        self,
+        case: AdvisoryCase,
+        cand: CandidatePlan,
+        trip: CandidateTrip,
+        applicable: tuple[PointwiseRequirement, ...],
+        analysis: EvidenceAnalysis,
+        reasons: list[CandidateReason],
+    ) -> tuple[ClauseResult, tuple[str, ...], tuple[ClauseEvaluation, ...]]:
+        """Robust exposure contract for an exposure-authorizing candidate (As_trip)."""
+        supported = supported_constraints(analysis, trip)
+        states = candidate_states(case, supported)
+        state_ids = tuple(sorted(s.state_id for s in states))
+        if not cand.exposure_area_ids <= set(self._contract.area_ids):
+            reasons.append(Reason.EXPOSURE_AREA_OUT_OF_DOMAIN)
+            return UNKNOWN, state_ids, ()
+        if not any(isinstance(c, ConjunctiveRequirement) for c in applicable):
+            reasons.append(Reason.NO_APPLICABLE_MANDATORY_CLAUSE)  # P-05 guard
+            return UNKNOWN, state_ids, ()
+        evaluations = tuple(
+            evaluate_clause(c, cand, s, supported)
+            for s in sorted(states, key=lambda s: s.state_id)
+            for c in applicable
+        )
+        results = {e.result for e in evaluations}
+        if FAIL in results:
+            reasons.append(Reason.CONTRACT_CLAUSE_FAILED)
+        if UNKNOWN in results:
+            reasons.append(Reason.CONTRACT_CLAUSE_UNKNOWN)
+        if any(e.unsupported_variables for e in evaluations):
+            reasons.append(Reason.VARIABLE_NOT_SUPPORTED_FOR_EXPOSURE)
+        if any(e.antecedent is UNKNOWN for e in evaluations):
+            reasons.append(Reason.CONDITION_ATTRIBUTE_UNKNOWN)
+        return robust_conjunction(e.result for e in evaluations), state_ids, evaluations
+
+
+# ------------------------------------------------------------------ decisions ----
+DEFINITE_EXCLUSIONS: frozenset[CandidateReason] = frozenset(
+    {
+        Reason.CONTRACT_CLAUSE_FAILED,
+        Reason.OUTSIDE_DECLARED_HORIZON,
+        Reason.DELAY_NOT_A_POSTPONEMENT,
+        Reason.SEMANTIC_SCOPE_MISMATCH,
+        Reason.RECOMMENDATION_TYPE_OUT_OF_SCOPE,
+        Reason.NON_EXPOSURE_ADVICE_NOT_SUPPORTED,
+    }
+)
+
+
+def _decide(
+    evidence_valid: bool,
+    in_as: bool,
+    contract_result: ClauseResult | None,
+    reasons: list[CandidateReason],
+    scope_ok: bool,
+) -> CandidateDecision:
+    """P3.1 precedence kept (P-08): definite exclusion outranks UNKNOWN; all reasons are kept."""
+    if not evidence_valid:
+        return CandidateDecision.BLOCKED_BY_EVIDENCE
+    if (contract_result is FAIL) or DEFINITE_EXCLUSIONS.intersection(reasons):
+        return CandidateDecision.EXCLUDED
+    if contract_result is UNKNOWN or UNSUPPORTED_OPERATIONAL_CHANGES.intersection(reasons):
+        return CandidateDecision.UNSUPPORTED
+    if in_as and scope_ok:
+        return CandidateDecision.ADMISSIBLE
+    raise AssertionError(f"undecidable candidate state: {reasons}")  # pragma: no cover
+
+
+def _in_as_trip(a: CandidateAssessment) -> bool:
+    return (
+        a.exposure_assessment is ExposureAssessment.EVALUATED
+        and a.contract_result is PASS
+        and a.inside_horizon is True
+    )
+
+
+def _in_as_noexp(a: CandidateAssessment, contract: SyntheticContractSpec) -> bool:
+    """As_noexp: structurally valid unscheduled Delay, explicitly supported (A003/OD-1).
+
+    Only called when scenario evidence is VALID, which implies a nonempty plausible-state set.
+    """
+    return (
+        a.exposure_assessment is ExposureAssessment.NOT_APPLICABLE_NO_EXPOSURE
+        and a.contract_result is None
+        and contract.supports_unscheduled_delay
+    )
+
+
+def _ordered_or_none(d: ScopeDerivation) -> tuple[RecommendationType, ...] | None:
+    return None if d.rho_derived is None else ordered_types(d.rho_derived)

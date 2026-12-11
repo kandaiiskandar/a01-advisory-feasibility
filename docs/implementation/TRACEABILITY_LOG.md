@@ -41,3 +41,33 @@ Aggregate: `uv run --locked pytest`: **419 passed** (unit 316, integration 90, p
 Mutation checks (manual, temporary edits restored and verified by sha256): (a) replacing robust ∀-state conjunction with "PASS if any state passes" fails 29 of 419 tests (including property tests P1, P6 and P8, three regression fixtures, CT02/CT03/CT05 and 12 Kleene parametrizations); (b) making an empty conjunction PASS while skipping the SC-SYN-01 presence check fails `test_empty_conjunction_is_never_pass` and `test_candidate_without_applicable_sc_syn_01_is_unsupported`.
 
 Planned mappings R05–R19: **not implemented** (later phases).
+
+## P3.1-R1: semantic scope resolution and contract freeze (11 December 2026)
+
+Base commit `852e795`. Decisions: A002, A003. Results were run in a fresh uv environment (`UV_PROJECT_ENVIRONMENT` outside the repository) after `uv lock --check` and `uv sync --locked`. Logs are in the source-review bundle (`verification/`).
+
+| ID | Requirement | Implementation | Verification | Result |
+|---|---|---|---|---|
+| R1-01 | A002/SR-01, A003/OD-4…OD-8: complete derived semantic scope; declared = derived | `src/a01/contracts/semantic_scope.py`; `domain/candidate.py` (`GoAdvice`, `DelayAdvice`, `CandidateTrip`, `route_signature_of`); `domain/case.py` (`ReferenceTrip`) | `tests/unit/contracts/test_semantic_scope.py` (76); `tests/unit/domain/test_reference_trip_and_advice_schema.py` (39); property P9; regression `case_semantic_scope_v2.json` | pass |
+| R1-02 | A003/OD-1, OD-2: unscheduled Delay As_noexp; never exposure PASS; V = VALID required | `contracts/admissibility.py` (`_in_as_noexp`, `_decide`); contract `non_exposure_advice` | `test_semantic_scope.py::test_unscheduled_delay_*`; `test_governance.py::test_ct09_*`; properties P4, P5, P6 | pass |
+| R1-03 | A003/OD-4: route signature; area, vessel or route change never admitted; `CANDIDATE_ATTRIBUTE` selector | `semantic_scope.py`, `domain/contract.py`, `contracts/registry.py` | `test_semantic_scope.py::test_route_*`; `test_admissibility.py::test_candidate_attribute_selector_*`; `test_binding.py::test_selector_attributes_must_be_definite`; `test_contract_schema.py` | pass |
+| R1-04 | A003 §8: six precise unsupported-evidence requirements; P-06 soundness, not completeness | `admissibility.py` (`_literal`, Kleene) | `test_admissibility.py::test_rule1_*`…`test_rule6_*`, `test_strong_kleene_is_sound_but_not_complete`; property P10; regression latent-state tests | pass |
+| R1-05 | Governance on the derived scope; C1 ≡ C3; C0 diagnostic; scope nesting | `contracts/governance.py`, `admissibility.py` | `test_governance.py` (54); `test_semantic_scope.py::test_governance_*`, `test_scope_permission_*`, `test_c1_and_c3_*`; property P2 | pass |
+| R1-06 | Hand-worked expectations recomputed by hand | `tests/fixtures/p3_1_r1/*.json` | `tests/regression/test_hand_worked_fixtures.py` (8; derivations in the docstring) | pass |
+| R1-07 | Historical records preserved | `docs/implementation/HISTORICAL_ARTIFACTS.sha256`; `schemas/history/p3_1/` | `tests/integration/test_historical_artifacts.py` (19); `shasum -c`; `test_binding.py::test_historical_p3_1_artifacts_are_preserved_but_not_accepted` | 17/17 OK |
+| R1-08 | Versioned schemas, `A01-1.2` and `/2` | `scripts/export_schemas.py`; `schemas/README.md` G10–G12 | `tests/integration/test_json_schemas.py` (36); `export_schemas.py --check` | 4 checked, 0 stale |
+| R1-09 | DR20 documentation and ignore rules only | `docs/implementation/ARTIFACT_POLICY.md`, `.gitignore` | `git check-ignore` probe (report §6) | as intended |
+| R1-10 | AC00.1 originals preserved | — | `verify_source_integrity.py`; `shasum -a 256 -c MANIFEST.sha256`; `git diff 852e795 -- MANIFEST.sha256 <manifest paths>` | 28/28 OK; empty diff |
+
+**Aggregate:**
+- `uv run --locked pytest`: **621 passed**.
+  - unit 480; integration 121; property 12; regression 8.
+  - leakage 0: none in scope.
+- Thorough property profile (`--hypothesis-profile=a01-thorough`, 2000 examples each): 12 passed.
+- Static checks:
+  - `ruff check .`: 0 findings;
+  - `ruff format --check .`: 61 files formatted;
+  - `mypy` (strict): 0 issues in 52 files.
+- `make check`: exit 0.
+
+**Mutation checks:** 16 mutants; 14 killed and 2 equivalent survivors (M7, M8). M7 and M8 mutate a redundant per-candidate guard that `_decide` masks. The authoritative paths for both, M7b/M7c and M8b/M8c, are killed. M12 initially survived; it exposed a test gap that was then closed (P-membership assertions). See `P3_1_R1_REPORT.md` §5.

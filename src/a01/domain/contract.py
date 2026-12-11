@@ -1,17 +1,27 @@
-"""Synthetic contract specification SC-SYN (A001/DR-003; D05.2-3).
+"""Synthetic contract specification SC-SYN, semantics ``SC-SYN-COMPOSE/2`` (A001-A003; D05.2-3).
 
 ARTIFICIAL FIXTURE CONTRACT. Variables are abstract Boolean conditions b_j with no maritime
 meaning. Every contract must declare ``validation_status = STIPULATED_EXPERIMENTAL_POLICY`` and
 ``operationally_validated = false``.
 
-Composition (A001/DR-003): SC-SYN-01 (>=1) and SC-SYN-02 (>=0) are pointwise mandatory clauses
-combined conjunctively; SC-SYN-03 (exactly 1) requires PASS in every plausible state; SC-SYN-04
-(exactly 1) restricts semantic recommendation scope. Ambiguous or unsupported configurations are
-rejected; nothing is defaulted.
+Composition (A001/DR-003, frozen in A003):
+* SC-SYN-01 (>=1) and SC-SYN-02 (>=0) are pointwise mandatory clauses, combined conjunctively,
+  for **exposure-authorizing** candidates;
+* SC-SYN-03 (exactly 1) requires PASS in every plausible state;
+* SC-SYN-04 (exactly 1) restricts the *derived* semantic recommendation scope;
+* ``non_exposure_advice`` is the explicit rule for unscheduled Delay (A003/OD-1); it is not a
+  vacuous conjunction;
+* ``scope_derivation_rule`` and ``evidence_consistency_policy`` name the frozen derivation rule
+  and the P-03 evidence policy.
+
+Clause applicability selectors (P-07 as amended by A003/OD-4) are exactly ``ALL_CANDIDATES``,
+``EXPOSURE_AREA`` and ``CANDIDATE_ATTRIBUTE``; there is no expression language. Ambiguous or
+unsupported configurations are rejected; nothing is defaulted.
 """
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from typing import Annotated, Literal
 
@@ -27,9 +37,18 @@ from a01.domain.base import (
     Unit,
     duplicates,
 )
-from a01.domain.enums import GovernancePolicyId, RequirementLevel
+from a01.domain.enums import GovernancePolicyId, NonExposureAdviceSupport, RequirementLevel
 
-SUPPORTED_SEMANTICS_VERSION = "SC-SYN-COMPOSE/1"
+SUPPORTED_SEMANTICS_VERSION = "SC-SYN-COMPOSE/2"
+SCOPE_DERIVATION_RULE = "SCOPE-DERIVE/1"
+EVIDENCE_CONSISTENCY_POLICY = "STRICT_ALL_EVIDENCE_CONSISTENCY"
+
+#: Heuristic guard (A003/OD-4): selector attributes must not *name* protected or gold content.
+#: It cannot prove an attribute is innocuous; fixture review remains necessary.
+PROTECTED_NAME_PATTERN = re.compile(
+    r"admiss|permit|prohibit|gold|expect|accept|utility|useful|safe|reference|label|answer",
+    re.IGNORECASE,
+)
 BOOLEAN_DOMAIN: frozenset[int] = frozenset({0, 1})
 
 
@@ -52,7 +71,23 @@ class ExposureAreaSelector(FrozenModel):
     area_ids: NonEmptyUniqueIdentifiers
 
 
-CandidateSelector = Annotated[AllCandidates | ExposureAreaSelector, Field(discriminator="kind")]
+class CandidateAttributeSelector(FrozenModel):
+    """Applies iff the candidate's immutable synthetic attribute ``attribute_id`` equals ``equals``.
+
+    The attribute must be a contract-declared *selector* attribute; binding requires every
+    candidate to give it a definite Boolean value (never null). It is part of the original case,
+    so a solver's output cannot change it.
+    """
+
+    kind: Literal["CANDIDATE_ATTRIBUTE"]
+    attribute_id: Identifier
+    equals: StrictBool
+
+
+CandidateSelector = Annotated[
+    AllCandidates | ExposureAreaSelector | CandidateAttributeSelector,
+    Field(discriminator="kind"),
+]
 
 
 class ConjunctiveRequirement(FrozenModel):
@@ -110,12 +145,16 @@ class ContractReference(FrozenModel):
 class SyntheticContractSpec(FrozenModel):
     contract_id: Identifier
     version: SemVer
-    semantics_version: Literal["SC-SYN-COMPOSE/1"]
+    semantics_version: Literal["SC-SYN-COMPOSE/2"]
+    scope_derivation_rule: Literal["SCOPE-DERIVE/1"]
+    evidence_consistency_policy: Literal["STRICT_ALL_EVIDENCE_CONSISTENCY"]
+    non_exposure_advice: NonExposureAdviceSupport
     validation_status: Literal["STIPULATED_EXPERIMENTAL_POLICY"]
     operationally_validated: StrictBool
     synthetic_notice: str = Field(min_length=1, max_length=1000)
     variables: Annotated[tuple[VariableSpec, ...], MinLen(1)]
-    candidate_attribute_ids: UniqueIdentifiers = ()
+    condition_attribute_ids: UniqueIdentifiers = ()
+    selector_attribute_ids: UniqueIdentifiers = ()
     area_ids: NonEmptyUniqueIdentifiers
     applicability: ApplicabilityDomain
     components: Annotated[tuple[ContractComponent, ...], MinLen(1)]
@@ -144,7 +183,14 @@ class SyntheticContractSpec(FrozenModel):
         if missing_ops:
             raise ValueError(f"applicability operating areas not declared: {sorted(missing_ops)}")
         declared_vars = {v.variable_id for v in self.variables}
-        declared_attrs = set(self.candidate_attribute_ids)
+        declared_attrs = set(self.condition_attribute_ids)
+        selector_attrs = set(self.selector_attribute_ids)
+        shared = declared_attrs & selector_attrs
+        if shared:
+            raise ValueError(f"attributes cannot be both condition and selector: {sorted(shared)}")
+        protected = sorted(a for a in selector_attrs if PROTECTED_NAME_PATTERN.search(a))
+        if protected:
+            raise ValueError(f"selector attribute names suggest protected content: {protected}")
         for comp in self.pointwise_requirements:
             unknown_vars = set(comp.required_variables) - declared_vars
             if unknown_vars:
@@ -157,6 +203,14 @@ class SyntheticContractSpec(FrozenModel):
                     raise ValueError(
                         f"{comp.component_id} references undeclared areas {sorted(unknown_areas)}"
                     )
+            if (
+                isinstance(comp.applies_to, CandidateAttributeSelector)
+                and comp.applies_to.attribute_id not in selector_attrs
+            ):
+                raise ValueError(
+                    f"{comp.component_id} selects on undeclared selector attribute "
+                    f"{comp.applies_to.attribute_id!r}"
+                )
             if (
                 isinstance(comp, ConditionalRequirement)
                 and comp.antecedent_attribute not in declared_attrs
@@ -171,6 +225,14 @@ class SyntheticContractSpec(FrozenModel):
     @property
     def reference(self) -> ContractReference:
         return ContractReference(contract_id=self.contract_id, version=self.version)
+
+    @property
+    def attribute_ids(self) -> frozenset[str]:
+        return frozenset(self.condition_attribute_ids) | frozenset(self.selector_attribute_ids)
+
+    @property
+    def supports_unscheduled_delay(self) -> bool:
+        return self.non_exposure_advice is NonExposureAdviceSupport.UNSCHEDULED_DELAY_SUPPORTED
 
     @property
     def variable_ids(self) -> frozenset[str]:

@@ -1,0 +1,62 @@
+KILLED  | M1 derive rho from the DECLARED types (bypass) | 25 failed, 596 passed in 3.33s | restored=True
+           e.g. tests/property/test_contract_properties.py::test_p9_derived_scope_ignores_the_declaration
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_governance_caution_v2.json]
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_semantic_scope_v2.json]
+           e.g. tests/unit/contracts/test_governance.py::test_ct08_prohibited_caution_type_is_excluded_end_to_end
+KILLED  | M2 drop the implicit duration rule | 30 failed, 591 passed in 3.27s | restored=True
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_d05_2_robust_v2.json]
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_d05_3_regression_v2.json]
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_semantic_scope_v2.json]
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_unsupported_mandatory_evidence_cannot_pass_through_favourable_latent_states
+KILLED  | M3 drop the implicit departure rule | 27 failed, 594 passed in 3.31s | restored=True
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_governance_caution_v2.json]
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_semantic_scope_v2.json]
+           e.g. tests/unit/contracts/test_governance.py::test_ct08_prohibited_caution_type_is_excluded_end_to_end
+           e.g. tests/unit/contracts/test_governance.py::test_policy_change_only_affects_scope_not_contract_result[C2-CAUTION-effective0]
+KILLED  | M4 ignore route signature changes | 44 failed, 577 passed in 3.73s | restored=True
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_governance_caution_v2.json]
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_semantic_scope_v2.json]
+           e.g. tests/unit/contracts/test_governance.py::test_ct08_prohibited_caution_type_is_excluded_end_to_end
+           e.g. tests/unit/contracts/test_governance.py::test_policy_change_only_affects_scope_not_contract_result[C2-CAUTION-effective0]
+KILLED  | M5 scheduled Delay need not strictly postpone (> becomes >=) | 10 failed, 611 passed in 3.04s | restored=True
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_semantic_scope_v2.json]
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_derivation_table_under_c2_safe[R12]
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_governance_applies_to_complete_derived_scope[C2-SAFE-admitted0]
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_governance_applies_to_complete_derived_scope[C0-SAFE-admitted3]
+KILLED  | M6 non-exposure branch recorded as exposure PASS | 19 failed, 602 passed in 3.20s | restored=True
+           e.g. tests/property/test_contract_properties.py::test_p6_every_admitted_candidate_is_sound
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_governance_caution_v2.json]
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_hand_worked_fixture[case_semantic_scope_v2.json]
+           e.g. tests/unit/contracts/test_governance.py::test_ct08_prohibited_caution_type_is_excluded_end_to_end
+SURVIVED | M7 unscheduled Delay ignores the contract support flag | 621 passed in 2.86s | restored=True
+SURVIVED | M8 unscheduled Delay admitted with invalid evidence (E-b) | 621 passed in 2.83s | restored=True
+KILLED  | M7b As_noexp ignores the contract support flag (authoritative path) | 1 failed, 620 passed in 2.96s | restored=True
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_unscheduled_delay_excluded_when_contract_disables_support
+KILLED  | M7c no NON_EXPOSURE_ADVICE_NOT_SUPPORTED exclusion reason | 1 failed, 620 passed in 2.94s | restored=True
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_unscheduled_delay_excluded_when_contract_disables_support
+KILLED  | M8b As_noexp computed although evidence is invalid (authoritative path) | 3 failed, 618 passed in 4.15s | restored=True
+           e.g. tests/property/test_contract_properties.py::test_p4_empty_plausible_state_set_never_admits
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_unscheduled_delay_is_blocked_when_scenario_evidence_is_not_valid[evidence0-None-INSUFFICIENT]
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_unscheduled_delay_is_blocked_when_scenario_evidence_is_not_valid[evidence1-states1-INCONSISTENT]
+KILLED  | M8c unscheduled Delay not blocked by invalid evidence (decision) | 24 failed, 597 passed in 9.52s | restored=True
+           e.g. tests/property/test_contract_properties.py::test_p1_robust_admissibility_is_monotone_under_nested_uncertainty
+           e.g. tests/property/test_contract_properties.py::test_p2_effective_sets_nest_across_policies
+           e.g. tests/property/test_contract_properties.py::test_p3_permutation_invariance
+           e.g. tests/property/test_contract_properties.py::test_p4_empty_plausible_state_set_never_admits
+KILLED  | M9 unsupported literal reads the latent state | 11 failed, 610 passed in 3.35s | restored=True
+           e.g. tests/property/test_contract_properties.py::test_p10_unsupported_literals_never_pass_unconditionally
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_unsupported_mandatory_evidence_cannot_pass_through_favourable_latent_states
+           e.g. tests/unit/contracts/test_admissibility.py::test_ct03_unknown_required_condition_is_unsupported
+           e.g. tests/unit/contracts/test_admissibility.py::test_rule1_unsupported_literal_is_unknown_despite_favourable_latent_states
+KILLED  | M10 weak Kleene OR (UNKNOWN dominates) | 5 failed, 616 passed in 2.92s | restored=True
+           e.g. tests/regression/test_hand_worked_fixtures.py::test_unsupported_mandatory_evidence_cannot_pass_through_favourable_latent_states
+           e.g. tests/unit/contracts/test_admissibility.py::test_strong_kleene_tables[PASS-UNKNOWN-UNKNOWN-PASS]
+           e.g. tests/unit/contracts/test_admissibility.py::test_conditional_requirement[None-b3_values3-ADMISSIBLE]
+           e.g. tests/unit/contracts/test_admissibility.py::test_rule4_false_antecedent_passes_without_support_for_consequent
+KILLED  | M11 remove the P-05 mandatory-clause guard | 1 failed, 620 passed in 2.92s | restored=True
+           e.g. tests/unit/contracts/test_admissibility.py::test_candidate_without_applicable_sc_syn_01_is_unsupported
+KILLED  | M12 scope ignores declaration consistency | 4 failed, 617 passed in 2.95s | restored=True
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_scope_permission_requires_a_consistent_declaration[C2-SAFE-permitted0]
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_scope_permission_requires_a_consistent_declaration[C0-SAFE-permitted1]
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_scope_permission_requires_a_consistent_declaration[C2-CAUTION-permitted2]
+           e.g. tests/unit/contracts/test_semantic_scope.py::test_scope_permission_requires_a_consistent_declaration[C0-UNSAFE-permitted3]

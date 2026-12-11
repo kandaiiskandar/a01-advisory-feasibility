@@ -1,0 +1,9 @@
+== ruff check .
+All checks passed!
+exit=0
+== ruff format --check .
+61 files already formatted
+exit=0
+== mypy (strict)
+Success: no issues found in 52 source files
+exit=0

@@ -50,8 +50,8 @@ def test_request_time_validity_and_exposure_coverage_are_separate() -> None:
     ev = evidence_for([1], [1], [1], [1])
     ev[2] = record("E-b3", "b3", [1], valid_until="12:00")  # valid at 05:00, ends 12:00
     cands = [
-        candidate("SHORT", area="Z-B", dep="06:00", ret="12:00"),  # covered: ret == valid_until
-        candidate("LONG", area="Z-B", dep="06:00", ret="12:01"),  # not covered
+        candidate("SHORT", needs=("b3",), dep="06:00", ret="12:00"),  # covered: ret == valid_until
+        candidate("LONG", needs=("b3",), dep="06:00", ret="12:01"),  # not covered
     ]
     result = evaluate(base_case(candidates=cands, evidence=ev))
     assert result.evidence.validity is EvidenceValidity.VALID  # scenario-level check passes
@@ -65,7 +65,7 @@ def test_request_time_validity_and_exposure_coverage_are_separate() -> None:
 
 def test_exposure_starting_exactly_at_valid_from_is_covered() -> None:
     data = base_case(
-        candidates=[candidate("EDGE", area="Z-B", dep="05:00", ret="10:00")],
+        candidates=[candidate("EDGE", needs=("b3",), dep="05:00", ret="10:00")],
         evidence=[
             record("E-b1", "b1", [1], valid_from="05:00", issued_at="05:00"),
             record("E-b3", "b3", [1], valid_from="05:00", issued_at="05:00"),
@@ -82,7 +82,7 @@ def test_candidate_set_contains_scenario_set() -> None:
     ev.append(record("E-b2-short", "b2", [1], valid_until="09:00"))
     ev[1] = record("E-b2", "b2", [0, 1])
     states = [state("S1", (1, 1, 1, 1)), state("S2", (1, 0, 1, 1))]
-    cand = candidate("P1", area="Z-D", dep="06:00", ret="12:00")
+    cand = candidate("P1", dep="06:00", ret="12:00")
     result = evaluate(base_case(candidates=[cand], states=states, evidence=ev))
     x = set(result.evidence.plausible_state_ids or ())
     x_a = set(result.candidate("P1").plausible_state_ids or ())

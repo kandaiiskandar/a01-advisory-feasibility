@@ -20,6 +20,31 @@ class RecommendationType(StrEnum):
 FULL_SCOPE: frozenset[RecommendationType] = frozenset(RecommendationType)
 
 
+class AdviceKind(StrEnum):
+    """Structural kind of a candidate, derived from its advice components (A002/SR-03)."""
+
+    GO = "GO"
+    SCHEDULED_DELAY = "SCHEDULED_DELAY"
+    UNSCHEDULED_DELAY = "UNSCHEDULED_DELAY"
+
+
+class NonExposureAdviceSupport(StrEnum):
+    """Whether a contract explicitly supports unscheduled Delay (A003/OD-1)."""
+
+    UNSCHEDULED_DELAY_SUPPORTED = "UNSCHEDULED_DELAY_SUPPORTED"
+    NOT_SUPPORTED = "NOT_SUPPORTED"
+
+
+class ExposureAssessment(StrEnum):
+    """How the exposure contract was assessed for a candidate (A003/OD-1).
+
+    ``NOT_APPLICABLE_NO_EXPOSURE`` is recorded for unscheduled Delay; it is never a PASS.
+    """
+
+    EVALUATED = "EVALUATED"
+    NOT_APPLICABLE_NO_EXPOSURE = "NOT_APPLICABLE_NO_EXPOSURE"
+
+
 class SafetyState(StrEnum):
     """Graduated governance state G(e). In P3.1 it is stipulated per synthetic case."""
 
@@ -73,14 +98,14 @@ class RequirementLevel(StrEnum):
 
 
 class QualityFlag(StrEnum):
-    """Artificial evidence quality flag (proposal P-12)."""
+    """Artificial evidence quality flag (P-12; approved for synthetic V1.0 only)."""
 
     ACCEPTED = "ACCEPTED"
     REJECTED = "REJECTED"
 
 
 class ScenarioMode(StrEnum):
-    """Only synthetic scenarios exist in P3.1."""
+    """Only synthetic scenarios exist in P3.1/P3.1-R1."""
 
     SYNTHETIC = "SYNTHETIC"
 
@@ -94,7 +119,10 @@ class Track(StrEnum):
 
 
 class PreferenceLanguage(StrEnum):
-    """Declared language of the raw preference text (proposal P-13)."""
+    """Declared language of the raw preference text (P-13, approved).
+
+    Preference language never influences the operational safety contract.
+    """
 
     MALAY = "ms"
     ENGLISH = "en"
@@ -102,7 +130,10 @@ class PreferenceLanguage(StrEnum):
 
 
 class CandidateDecision(StrEnum):
-    """Contract-evaluation decision for one candidate (proposal P-08)."""
+    """Internal contract-evaluation decision for one candidate (P-08, approved).
+
+    Distinct from protected annotations and from future advisory-output reason codes.
+    """
 
     ADMISSIBLE = "ADMISSIBLE"
     EXCLUDED = "EXCLUDED"
@@ -142,3 +173,20 @@ class CandidateReason(StrEnum):
     OUTSIDE_DECLARED_HORIZON = "OUTSIDE_DECLARED_HORIZON"
     RECOMMENDATION_TYPE_OUT_OF_SCOPE = "RECOMMENDATION_TYPE_OUT_OF_SCOPE"
     SCENARIO_EVIDENCE_NOT_VALID = "SCENARIO_EVIDENCE_NOT_VALID"
+    # P3.1-R1 semantic scope (A002, A003); approved with P-08.
+    SEMANTIC_SCOPE_MISMATCH = "SEMANTIC_SCOPE_MISMATCH"
+    OPERATING_AREA_CHANGE_OUT_OF_SCOPE = "OPERATING_AREA_CHANGE_OUT_OF_SCOPE"
+    VESSEL_CHANGE_OUT_OF_SCOPE = "VESSEL_CHANGE_OUT_OF_SCOPE"
+    ROUTE_CHANGE_OUT_OF_SCOPE = "ROUTE_CHANGE_OUT_OF_SCOPE"
+    DELAY_NOT_A_POSTPONEMENT = "DELAY_NOT_A_POSTPONEMENT"
+    NON_EXPOSURE_ADVICE_NOT_SUPPORTED = "NON_EXPOSURE_ADVICE_NOT_SUPPORTED"
+
+
+#: Reason codes that make a candidate an *unsupported operational change* (A003/OD-4).
+UNSUPPORTED_OPERATIONAL_CHANGES: frozenset[CandidateReason] = frozenset(
+    {
+        CandidateReason.OPERATING_AREA_CHANGE_OUT_OF_SCOPE,
+        CandidateReason.VESSEL_CHANGE_OUT_OF_SCOPE,
+        CandidateReason.ROUTE_CHANGE_OUT_OF_SCOPE,
+    }
+)

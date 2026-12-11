@@ -47,6 +47,33 @@
       "title": "ApplicabilityDomain",
       "type": "object"
     },
+    "CandidateAttributeSelector": {
+      "additionalProperties": false,
+      "description": "Applies iff the candidate's immutable synthetic attribute ``attribute_id`` equals ``equals``.\n\nThe attribute must be a contract-declared *selector* attribute; binding requires every\ncandidate to give it a definite Boolean value (never null). It is part of the original case,\nso a solver's output cannot change it.",
+      "properties": {
+        "attribute_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Attribute Id",
+          "type": "string"
+        },
+        "equals": {
+          "title": "Equals",
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "CANDIDATE_ATTRIBUTE",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "attribute_id",
+        "equals"
+      ],
+      "title": "CandidateAttributeSelector",
+      "type": "object"
+    },
     "ConditionalRequirement": {
       "additionalProperties": false,
       "description": "SC-SYN-02: s(x,a) = (NOT c(a)) OR AND_{v in required_variables} (x_v = 1).",
@@ -60,6 +87,7 @@
           "discriminator": {
             "mapping": {
               "ALL_CANDIDATES": "#/$defs/AllCandidates",
+              "CANDIDATE_ATTRIBUTE": "#/$defs/CandidateAttributeSelector",
               "EXPOSURE_AREA": "#/$defs/ExposureAreaSelector"
             },
             "propertyName": "kind"
@@ -70,6 +98,9 @@
             },
             {
               "$ref": "#/$defs/ExposureAreaSelector"
+            },
+            {
+              "$ref": "#/$defs/CandidateAttributeSelector"
             }
           ],
           "title": "Applies To"
@@ -113,6 +144,7 @@
           "discriminator": {
             "mapping": {
               "ALL_CANDIDATES": "#/$defs/AllCandidates",
+              "CANDIDATE_ATTRIBUTE": "#/$defs/CandidateAttributeSelector",
               "EXPOSURE_AREA": "#/$defs/ExposureAreaSelector"
             },
             "propertyName": "kind"
@@ -123,6 +155,9 @@
             },
             {
               "$ref": "#/$defs/ExposureAreaSelector"
+            },
+            {
+              "$ref": "#/$defs/CandidateAttributeSelector"
             }
           ],
           "title": "Applies To"
@@ -221,6 +256,15 @@
       "title": "GovernanceScope",
       "type": "object"
     },
+    "NonExposureAdviceSupport": {
+      "description": "Whether a contract explicitly supports unscheduled Delay (A003/OD-1).",
+      "enum": [
+        "UNSCHEDULED_DELAY_SUPPORTED",
+        "NOT_SUPPORTED"
+      ],
+      "title": "NonExposureAdviceSupport",
+      "type": "string"
+    },
     "RequirementLevel": {
       "description": "Whether evidence for a contract variable is mandatory for the whole scenario.",
       "enum": [
@@ -314,16 +358,6 @@
       "type": "array",
       "uniqueItems": true
     },
-    "candidate_attribute_ids": {
-      "default": [],
-      "items": {
-        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
-        "type": "string"
-      },
-      "title": "Candidate Attribute Ids",
-      "type": "array",
-      "uniqueItems": true
-    },
     "components": {
       "items": {
         "discriminator": {
@@ -354,17 +388,50 @@
       "title": "Components",
       "type": "array"
     },
+    "condition_attribute_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Condition Attribute Ids",
+      "type": "array",
+      "uniqueItems": true
+    },
     "contract_id": {
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
       "title": "Contract Id",
       "type": "string"
     },
+    "evidence_consistency_policy": {
+      "const": "STRICT_ALL_EVIDENCE_CONSISTENCY",
+      "title": "Evidence Consistency Policy",
+      "type": "string"
+    },
+    "non_exposure_advice": {
+      "$ref": "#/$defs/NonExposureAdviceSupport"
+    },
     "operationally_validated": {
       "title": "Operationally Validated",
       "type": "boolean"
     },
+    "scope_derivation_rule": {
+      "const": "SCOPE-DERIVE/1",
+      "title": "Scope Derivation Rule",
+      "type": "string"
+    },
+    "selector_attribute_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Selector Attribute Ids",
+      "type": "array",
+      "uniqueItems": true
+    },
     "semantics_version": {
-      "const": "SC-SYN-COMPOSE/1",
+      "const": "SC-SYN-COMPOSE/2",
       "title": "Semantics Version",
       "type": "string"
     },
@@ -397,6 +464,9 @@
     "contract_id",
     "version",
     "semantics_version",
+    "scope_derivation_rule",
+    "evidence_consistency_policy",
+    "non_exposure_advice",
     "validation_status",
     "operationally_validated",
     "synthetic_notice",

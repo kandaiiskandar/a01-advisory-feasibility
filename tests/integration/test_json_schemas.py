@@ -84,14 +84,14 @@ def test_case_fixtures_validate_against_schema(fixture: str) -> None:
 
 def test_contract_and_admin_fixtures_validate_against_schema() -> None:
     assert list(_validator("contract.schema.json").iter_errors(contract_dict())) == []
-    admin = json.loads((FIXTURES / "admin_d05_2_robust.json").read_text())
+    admin = json.loads((FIXTURES / "admin_d05_2_robust_v2.json").read_text())
     assert list(_validator("case_administration.schema.json").iter_errors(admin)) == []
 
 
 def test_evaluation_output_validates_against_schema() -> None:
     from a01_testkit import evaluate
 
-    result = evaluate(case_dict("case_d05_2_robust.json"))
+    result = evaluate(case_dict("case_d05_2_robust_v2.json"))
     payload = json.loads(result.model_dump_json())
     assert list(_validator("contract_evaluation.schema.json").iter_errors(payload)) == []
 
@@ -102,13 +102,18 @@ def test_evaluation_output_validates_against_schema() -> None:
         (["candidate_plans", 0, "recommendation_types"], []),
         (["candidate_plans", 0, "recommendation_types"], ["Go", "Go"]),
         (["candidate_plans", 0, "recommendation_types"], ["go"]),
+        (["candidate_plans", 0, "advice", "directive"], "WAIT"),
+        (["candidate_plans", 0, "trip", "route_signature"], ["Z-D"]),
+        (["reference_trip", "duration_seconds"], 0),
+        (["reference_trip", "route_signature"], []),
+        (["reference_trip"], None),
         (["evidence", 0, "values"], [True]),
         (["scenario_mode"], "LIVE"),
         (["unexpected_field"], 1),
     ],
 )
 def test_schema_and_model_agree_on_expressible_rejections(path: list[Any], value: Any) -> None:
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     node: Any = data
     for key in path[:-1]:
         node = node[key]
@@ -120,9 +125,9 @@ def test_schema_and_model_agree_on_expressible_rejections(path: list[Any], value
 
 def test_documented_gap_duplicate_ids_pass_schema_but_fail_model() -> None:
     """schemas/README.md G1."""
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     dup = json.loads(json.dumps(data["candidate_plans"][0]))
-    dup["return_time"] = "2026-12-11T15:00:00+08:00"  # different object, same plan_id
+    dup["recommendation_types"] = ["Go", "Duration"]  # different object, same plan_id
     data["candidate_plans"].append(dup)
     assert list(_validator("case.schema.json").iter_errors(data)) == []
     with pytest.raises(ValidationError, match="duplicate plan_id"):
@@ -131,7 +136,7 @@ def test_documented_gap_duplicate_ids_pass_schema_but_fail_model() -> None:
 
 def test_documented_gap_timestamp_order_passes_schema_but_fails_model() -> None:
     """schemas/README.md G3."""
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     data["evidence"][0]["valid_until"] = data["evidence"][0]["valid_from"]
     assert list(_validator("case.schema.json").iter_errors(data)) == []
     with pytest.raises(ValidationError, match="valid_from must be strictly earlier"):
@@ -182,3 +187,28 @@ def test_schema_readme_lists_the_generated_files() -> None:
     for name in export_schemas.SCHEMAS:
         assert f"`{name}`" in readme
     assert Path(export_schemas.__file__).name in readme
+
+
+def test_documented_gap_reference_trip_duration_passes_schema_but_fails_model() -> None:
+    """schemas/README.md G10."""
+    data = case_dict("case_d05_2_robust_v2.json")
+    data["reference_trip"]["duration_seconds"] += 60
+    assert list(_validator("case.schema.json").iter_errors(data)) == []
+    with pytest.raises(ValidationError, match="actual elapsed time"):
+        build_case(data)
+
+
+def test_documented_gap_contradictory_advice_passes_schema_but_fails_model() -> None:
+    """schemas/README.md G11."""
+    data = case_dict("case_d05_2_robust_v2.json")
+    data["candidate_plans"][0]["advice"]["recommended_duration_seconds"] = 60
+    assert list(_validator("case.schema.json").iter_errors(data)) == []
+    with pytest.raises(ValidationError, match="elapsed time"):
+        build_case(data)
+
+
+def test_adversarial_candidates_are_schema_valid() -> None:
+    """A003/OD-5: mismatched declarations and route changes are well-formed input."""
+    data = case_dict("case_semantic_scope_v2.json")
+    assert list(_validator("case.schema.json").iter_errors(data)) == []
+    build_case(data)

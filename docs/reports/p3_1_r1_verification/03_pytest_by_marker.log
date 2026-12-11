@@ -1,0 +1,5 @@
+unit         480 passed, 141 deselected in 0.34s
+integration  121 passed, 500 deselected in 0.60s
+property     12 passed, 609 deselected in 2.12s
+regression   8 passed, 613 deselected in 0.13s
+leakage      621 deselected in 0.13s

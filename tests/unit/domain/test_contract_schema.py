@@ -24,9 +24,12 @@ def _components(d: Json) -> list[Json]:
 def test_fixture_contract_is_valid_and_visibly_artificial() -> None:
     contract = build_contract()
     assert isinstance(contract, SyntheticContractSpec)
-    assert contract.semantics_version == SUPPORTED_SEMANTICS_VERSION == "SC-SYN-COMPOSE/1"
+    assert contract.semantics_version == SUPPORTED_SEMANTICS_VERSION == "SC-SYN-COMPOSE/2"
     assert contract.validation_status == "STIPULATED_EXPERIMENTAL_POLICY"
     assert contract.operationally_validated is False
+    assert contract.scope_derivation_rule == "SCOPE-DERIVE/1"
+    assert contract.evidence_consistency_policy == "STRICT_ALL_EVIDENCE_CONSISTENCY"
+    assert contract.supports_unscheduled_delay
     assert "ARTIFICIAL" in contract.synthetic_notice
     assert {c.mechanism for c in contract.components} == {
         "SC-SYN-01",
@@ -79,21 +82,52 @@ def _edit_component(component_id: str, key: str, value: object) -> Callable[[Jso
         (_edit_component("base-b1", "required_variables", []), "at least 1"),
         (_edit_component("base-b1", "required_variables", ["b1", "b1"]), "duplicate members"),
         (
-            _edit_component(
-                "zone-a-b2", "applies_to", {"kind": "EXPOSURE_AREA", "area_ids": ["Z-X"]}
-            ),
+            _edit_component("req-b2", "applies_to", {"kind": "EXPOSURE_AREA", "area_ids": ["Z-X"]}),
             "undeclared areas",
         ),
-        (_edit_component("zone-a-b2", "applies_to", {"kind": "NEARBY"}), "kind"),
+        (_edit_component("req-b2", "applies_to", {"kind": "NEARBY"}), "kind"),
         (_edit_component("if-c1-then-b3", "antecedent_attribute", "c9"), "undeclared attribute"),
         (_edit_component("robust", "quantifier", "SOME_STATES"), "ALL_PLAUSIBLE_STATES"),
         (_edit_component("scope", "policy_id", "C9"), "C0"),
-        (_set("semantics_version", "SC-SYN-COMPOSE/2"), "SC-SYN-COMPOSE/1"),
+        (_set("semantics_version", "SC-SYN-COMPOSE/1"), "SC-SYN-COMPOSE/2"),
+        (_set("scope_derivation_rule", "DECLARED_TYPES"), "SCOPE-DERIVE/1"),
+        (_set("evidence_consistency_policy", "RELEVANCE_AWARE"), "STRICT_ALL_EVIDENCE"),
+        (_set("non_exposure_advice", "ALWAYS"), "UNSCHEDULED_DELAY_SUPPORTED"),
+        (_set("non_exposure_advice", None), "UNSCHEDULED_DELAY_SUPPORTED"),
+        (_set("selector_attribute_ids", ["j2", "j2"]), "duplicate members"),
+        (_set("selector_attribute_ids", ["j2", "j3", "j4", "c1"]), "both condition and selector"),
+        (_set("selector_attribute_ids", ["j2", "j3", "j4", "is_admissible"]), "protected"),
+        (_set("selector_attribute_ids", ["j2", "j3", "j4", "gold_answer"]), "protected"),
+        (_set("selector_attribute_ids", ["j3", "j4"]), "undeclared selector attribute"),
+        (
+            _edit_component(
+                "req-b2",
+                "applies_to",
+                {"kind": "CANDIDATE_ATTRIBUTE", "attribute_id": "c1", "equals": True},
+            ),
+            "undeclared selector attribute",
+        ),
+        (
+            _edit_component(
+                "req-b2",
+                "applies_to",
+                {"kind": "CANDIDATE_ATTRIBUTE", "attribute_id": "j2", "equals": 1},
+            ),
+            "valid boolean",
+        ),
+        (
+            _edit_component(
+                "req-b2",
+                "applies_to",
+                {"kind": "EXPRESSION", "expression": "j2 and not c1"},
+            ),
+            "kind",
+        ),
         (_set("version", "1.0"), "pattern"),
         (_set("operationally_validated", True), "operationally_validated = false"),
         (_set("operationally_validated", 0), "valid boolean"),
         (_set("validation_status", "VALIDATED"), "STIPULATED_EXPERIMENTAL_POLICY"),
-        (_set("candidate_attribute_ids", ["c1", "c1"]), "duplicate members"),
+        (_set("condition_attribute_ids", ["c1", "c1"]), "duplicate members"),
         (_set("components", []), "at least 1"),
     ],
 )

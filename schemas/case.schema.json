@@ -4,10 +4,23 @@
     "CandidatePlan": {
       "additionalProperties": false,
       "properties": {
-        "departure_time": {
-          "format": "date-time",
-          "title": "Departure Time",
-          "type": "string"
+        "advice": {
+          "discriminator": {
+            "mapping": {
+              "DELAY": "#/$defs/DelayAdvice",
+              "GO": "#/$defs/GoAdvice"
+            },
+            "propertyName": "directive"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/GoAdvice"
+            },
+            {
+              "$ref": "#/$defs/DelayAdvice"
+            }
+          ],
+          "title": "Advice"
         },
         "evidence_ids": {
           "default": [],
@@ -18,14 +31,6 @@
           "title": "Evidence Ids",
           "type": "array",
           "uniqueItems": true
-        },
-        "exposure_segments": {
-          "items": {
-            "$ref": "#/$defs/ExposureSegment"
-          },
-          "minItems": 1,
-          "title": "Exposure Segments",
-          "type": "array"
         },
         "plan_id": {
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
@@ -41,11 +46,6 @@
           "type": "array",
           "uniqueItems": true
         },
-        "return_time": {
-          "format": "date-time",
-          "title": "Return Time",
-          "type": "string"
-        },
         "synthetic_attributes": {
           "default": [],
           "items": {
@@ -53,16 +53,68 @@
           },
           "title": "Synthetic Attributes",
           "type": "array"
+        },
+        "trip": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CandidateTrip"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "plan_id",
-        "departure_time",
-        "return_time",
-        "exposure_segments",
-        "recommendation_types"
+        "recommendation_types",
+        "advice",
+        "trip"
       ],
       "title": "CandidatePlan",
+      "type": "object"
+    },
+    "CandidateTrip": {
+      "additionalProperties": false,
+      "description": "The trip a candidate would authorize (candidate plan attributes).",
+      "properties": {
+        "departure_time": {
+          "format": "date-time",
+          "title": "Departure Time",
+          "type": "string"
+        },
+        "exposure_segments": {
+          "items": {
+            "$ref": "#/$defs/ExposureSegment"
+          },
+          "minItems": 1,
+          "title": "Exposure Segments",
+          "type": "array"
+        },
+        "operating_area_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Operating Area Id",
+          "type": "string"
+        },
+        "return_time": {
+          "format": "date-time",
+          "title": "Return Time",
+          "type": "string"
+        },
+        "vessel_profile_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Vessel Profile Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "departure_time",
+        "return_time",
+        "operating_area_id",
+        "vessel_profile_id",
+        "exposure_segments"
+      ],
+      "title": "CandidateTrip",
       "type": "object"
     },
     "ContractReference": {
@@ -84,6 +136,48 @@
         "version"
       ],
       "title": "ContractReference",
+      "type": "object"
+    },
+    "DelayAdvice": {
+      "additionalProperties": false,
+      "description": "Postpone. Without ``replacement_departure_time`` it is an unscheduled Delay (A002/SR-03).",
+      "properties": {
+        "directive": {
+          "const": "DELAY",
+          "title": "Directive",
+          "type": "string"
+        },
+        "recommended_duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recommended Duration Seconds"
+        },
+        "replacement_departure_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replacement Departure Time"
+        }
+      },
+      "required": [
+        "directive"
+      ],
+      "title": "DelayAdvice",
       "type": "object"
     },
     "EvidenceRecord": {
@@ -211,6 +305,48 @@
       "title": "ExposureSegment",
       "type": "object"
     },
+    "GoAdvice": {
+      "additionalProperties": false,
+      "description": "Proceed with the candidate's trip; optional explicit departure/duration recommendations.",
+      "properties": {
+        "directive": {
+          "const": "GO",
+          "title": "Directive",
+          "type": "string"
+        },
+        "recommended_departure_time": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recommended Departure Time"
+        },
+        "recommended_duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recommended Duration Seconds"
+        }
+      },
+      "required": [
+        "directive"
+      ],
+      "title": "GoAdvice",
+      "type": "object"
+    },
     "OperationalContext": {
       "additionalProperties": false,
       "properties": {
@@ -264,7 +400,7 @@
       "type": "object"
     },
     "PreferenceLanguage": {
-      "description": "Declared language of the raw preference text (proposal P-13).",
+      "description": "Declared language of the raw preference text (P-13, approved).\n\nPreference language never influences the operational safety contract.",
       "enum": [
         "ms",
         "en",
@@ -274,7 +410,7 @@
       "type": "string"
     },
     "QualityFlag": {
-      "description": "Artificial evidence quality flag (proposal P-12).",
+      "description": "Artificial evidence quality flag (P-12; approved for synthetic V1.0 only).",
       "enum": [
         "ACCEPTED",
         "REJECTED"
@@ -293,6 +429,68 @@
       "title": "RecommendationType",
       "type": "string"
     },
+    "ReferenceTrip": {
+      "additionalProperties": false,
+      "description": "The user's original intended trip (A002/SR-01; A003/OD-4, OD-8). ARTIFICIAL values.\n\n``route_signature`` is the ordered sequence of abstract exposure-area identifiers; no GPS\nroute, navigation rule or spatial model is implied. ``duration_seconds`` must equal the\nactual elapsed time between the timezone-aware departure and return instants.",
+      "properties": {
+        "departure_time": {
+          "format": "date-time",
+          "title": "Departure Time",
+          "type": "string"
+        },
+        "duration_seconds": {
+          "minimum": 1,
+          "title": "Duration Seconds",
+          "type": "integer"
+        },
+        "operating_area_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Operating Area Id",
+          "type": "string"
+        },
+        "reference_trip_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Reference Trip Id",
+          "type": "string"
+        },
+        "return_time": {
+          "format": "date-time",
+          "title": "Return Time",
+          "type": "string"
+        },
+        "route_signature": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Route Signature",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "A01-REFTRIP-1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "vessel_profile_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "title": "Vessel Profile Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "reference_trip_id",
+        "departure_time",
+        "return_time",
+        "duration_seconds",
+        "operating_area_id",
+        "vessel_profile_id",
+        "route_signature"
+      ],
+      "title": "ReferenceTrip",
+      "type": "object"
+    },
     "SafetyState": {
       "description": "Graduated governance state G(e). In P3.1 it is stipulated per synthetic case.",
       "enum": [
@@ -304,7 +502,7 @@
       "type": "string"
     },
     "ScenarioMode": {
-      "description": "Only synthetic scenarios exist in P3.1.",
+      "description": "Only synthetic scenarios exist in P3.1/P3.1-R1.",
       "enum": [
         "SYNTHETIC"
       ],
@@ -333,7 +531,7 @@
     },
     "SyntheticAttributeValue": {
       "additionalProperties": false,
-      "description": "Artificial candidate attribute; ``null`` means unknown and evaluates to UNKNOWN.",
+      "description": "Artificial, immutable candidate attribute; ``null`` means unknown (UNKNOWN in clauses).",
       "properties": {
         "attribute_id": {
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
@@ -439,6 +637,9 @@
     "operational_context": {
       "$ref": "#/$defs/OperationalContext"
     },
+    "reference_trip": {
+      "$ref": "#/$defs/ReferenceTrip"
+    },
     "request_time": {
       "format": "date-time",
       "title": "Request Time",
@@ -448,7 +649,7 @@
       "$ref": "#/$defs/ScenarioMode"
     },
     "schema_version": {
-      "const": "A01-1.1",
+      "const": "A01-1.2",
       "title": "Schema Version",
       "type": "string"
     },
@@ -476,6 +677,7 @@
     "request_time",
     "scenario_mode",
     "operational_context",
+    "reference_trip",
     "governance",
     "synthetic_state_domain",
     "candidate_plans",

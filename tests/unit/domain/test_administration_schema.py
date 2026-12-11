@@ -15,7 +15,7 @@ pytestmark = pytest.mark.unit
 
 
 def _admin() -> dict[str, object]:
-    data: dict[str, object] = json.loads((FIXTURES / "admin_d05_2_robust.json").read_text())
+    data: dict[str, object] = json.loads((FIXTURES / "admin_d05_2_robust_v2.json").read_text())
     return data
 
 

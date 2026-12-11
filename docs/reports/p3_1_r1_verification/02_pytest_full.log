@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/Documents/my_stuff/a01-advisory-feasibility
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.44
+collected 621 items
+
+tests/integration/test_historical_artifacts.py ...................       [  3%]
+tests/integration/test_json_schemas.py ................................. [  8%]
+...                                                                      [  8%]
+tests/integration/test_module_boundaries.py ............................ [ 13%]
+............................                                             [ 17%]
+tests/integration/test_source_integrity.py ..........                    [ 19%]
+tests/property/test_contract_properties.py ............                  [ 21%]
+tests/regression/test_hand_worked_fixtures.py ........                   [ 22%]
+tests/unit/contracts/test_admissibility.py ............................. [ 27%]
+..........................................                               [ 34%]
+tests/unit/contracts/test_binding.py ...............                     [ 36%]
+tests/unit/contracts/test_governance.py ................................ [ 41%]
+......................                                                   [ 45%]
+tests/unit/contracts/test_semantic_scope.py ............................ [ 49%]
+................................................                         [ 57%]
+tests/unit/contracts/test_uncertainty.py ......                          [ 58%]
+tests/unit/contracts/test_validity.py .........................          [ 62%]
+tests/unit/domain/test_administration_schema.py ..........               [ 64%]
+tests/unit/domain/test_case_schema.py .................................. [ 69%]
+...................                                                      [ 72%]
+tests/unit/domain/test_contract_schema.py .............................. [ 77%]
+........                                                                 [ 78%]
+tests/unit/domain/test_enums.py ..........                               [ 80%]
+tests/unit/domain/test_immutability.py ................................. [ 85%]
+.............                                                            [ 87%]
+tests/unit/domain/test_reference_trip_and_advice_schema.py ............. [ 89%]
+..........................                                               [ 94%]
+tests/unit/test_dependency_policy.py ....                                [ 94%]
+tests/unit/test_package_scaffold.py .................................    [100%]
+
+============================= 621 passed in 2.98s ==============================

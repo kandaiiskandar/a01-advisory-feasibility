@@ -1,0 +1,8 @@
+== make check (UV_PROJECT_ENVIRONMENT=fresh env)
+All checks passed!
+61 files already formatted
+Success: no issues found in 52 source files
+4 schemas checked, 0 stale
+============================= 621 passed in 2.91s ==============================
+28 entries, 28 passed, 0 failed
+make exit: see 08_make_check_full.log

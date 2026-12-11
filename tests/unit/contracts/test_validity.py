@@ -162,7 +162,7 @@ def test_stale_mandatory_evidence_is_insufficient() -> None:
 
 
 def test_missing_optional_evidence_does_not_invalidate_scenario() -> None:
-    cands = [candidate("A", area="Z-A"), candidate("C", area="Z-C")]  # C requires b4
+    cands = [candidate("A", needs=("b2",)), candidate("C", needs=("b4",))]  # C requires b4
     ev = evidence_for([1], [1], [1], [1])[:3]  # drop optional b4
     result = evaluate(base_case(candidates=cands, evidence=ev))
     assert result.evidence.validity is V.VALID
@@ -177,7 +177,7 @@ def test_missing_optional_evidence_does_not_invalidate_scenario() -> None:
 def test_stale_optional_evidence_does_not_invalidate_scenario() -> None:
     ev = evidence_for([1], [1], [1], [1])
     ev[3] = record("E-b4", "b4", [1], valid_from="03:00", valid_until="05:00", issued_at="03:00")
-    result = evaluate(base_case(candidates=[candidate("C", area="Z-C")], evidence=ev))
+    result = evaluate(base_case(candidates=[candidate("C", needs=("b4",))], evidence=ev))
     assert result.evidence.validity is V.VALID
     assert result.candidate("C").decision is CandidateDecision.UNSUPPORTED
 
@@ -218,6 +218,7 @@ def test_variable_with_only_unusable_records_uses_precedence() -> None:
 def test_out_of_domain_context_takes_precedence_and_preserves_problems() -> None:
     data = base_case(evidence=evidence_for([1], [1], [1], [1])[1:])  # also missing mandatory b1
     data["operational_context"]["vessel_profile_id"] = "V-SYN-OTHER"
+    data["reference_trip"]["vessel_profile_id"] = "V-SYN-OTHER"  # OD-8: must equal the context
     result = evaluate(data)
     assert result.evidence.validity is V.OUT_OF_DOMAIN
     assert P.VESSEL_PROFILE_NOT_APPLICABLE in result.evidence.problems
@@ -231,6 +232,7 @@ def test_operating_area_outside_applicability() -> None:
         evidence=[{**r, "area_id": "OA-SYN-2"} for r in evidence_for([1], [1], [1], [1])]
     )
     data["operational_context"]["operating_area_id"] = "OA-SYN-2"
+    data["reference_trip"]["operating_area_id"] = "OA-SYN-2"
     result = evaluate(data, contract=contract_data)
     assert result.evidence.validity is V.OUT_OF_DOMAIN
     assert result.evidence.problems[0] is P.OPERATING_AREA_NOT_APPLICABLE

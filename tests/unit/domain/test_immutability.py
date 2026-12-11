@@ -77,7 +77,7 @@ def test_model_inventory_is_complete() -> None:
 
 
 def test_attribute_assignment_rejected_at_every_level() -> None:
-    c = build_case(case_dict("case_d05_2_robust.json"))
+    c = build_case(case_dict("case_d05_2_robust_v2.json"))
     with pytest.raises(ValidationError, match="frozen"):
         c.case_id = "OTHER"  # type: ignore[misc]
     with pytest.raises(ValidationError, match="frozen"):
@@ -86,10 +86,18 @@ def test_attribute_assignment_rejected_at_every_level() -> None:
         c.evidence[0].values = (0,)  # type: ignore[misc]
     with pytest.raises(ValidationError, match="frozen"):
         c.synthetic_state_domain[0].assignment[0].value = 0  # type: ignore[misc]
+    trip = c.candidate_plans[0].trip
+    assert trip is not None
+    with pytest.raises(ValidationError, match="frozen"):
+        trip.departure_time = c.request_time  # type: ignore[misc]
+    with pytest.raises(ValidationError, match="frozen"):
+        c.reference_trip.route_signature = ("Z-A",)  # type: ignore[misc]
+    with pytest.raises(ValidationError, match="frozen"):
+        c.candidate_plans[0].advice.directive = "DELAY"  # type: ignore[misc]
 
 
 def test_nested_collections_are_immutable() -> None:
-    c = build_case(case_dict("case_d05_2_robust.json"))
+    c = build_case(case_dict("case_d05_2_robust_v2.json"))
     assert isinstance(c.candidate_plans, tuple)
     assert isinstance(c.candidate_plans[0].recommendation_types, tuple)
     with pytest.raises(TypeError):
@@ -99,7 +107,7 @@ def test_nested_collections_are_immutable() -> None:
 
 
 def test_source_mapping_mutation_does_not_leak_into_model() -> None:
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     c = build_case(data)
     before = canonical_hash(c)
     data["candidate_plans"][0]["plan_id"] = "MUTATED"
@@ -110,14 +118,14 @@ def test_source_mapping_mutation_does_not_leak_into_model() -> None:
 
 def test_python_mode_validation_copies_input_collections() -> None:
     """Defensive copy: models built from Python objects do not alias caller containers."""
-    c = build_case(case_dict("case_d05_2_robust.json"))
+    c = build_case(case_dict("case_d05_2_robust_v2.json"))
     rebuilt = case.AdvisoryCase.model_validate(c)
     assert rebuilt == c
     assert canonical_json(rebuilt) == canonical_json(c)
 
 
 def test_evaluation_never_mutates_the_case() -> None:
-    c = build_case(case_dict("case_d05_2_robust.json"))
+    c = build_case(case_dict("case_d05_2_robust_v2.json"))
     snapshot = copy.deepcopy(c)
     before = canonical_hash(c)
     result = evaluate(c)
@@ -127,6 +135,6 @@ def test_evaluation_never_mutates_the_case() -> None:
 
 
 def test_canonical_json_is_order_stable_and_reparsable() -> None:
-    c = build_case(case_dict("case_d05_2_robust.json"))
+    c = build_case(case_dict("case_d05_2_robust_v2.json"))
     text = canonical_json(c)
     assert text == canonical_json(build_case(json.loads(text)))

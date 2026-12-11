@@ -1,7 +1,8 @@
 """SC-SYN-04 governance scope (CT08, CT09; A001/DR-003; AAI2026 Table I).
 
-Covers type restrictions, bypass prevention (declared-set level; content-derived types are
-blocked on RD-01), C1/C3 equivalence and C0 diagnostic-only status.
+Covers type restrictions on the complete DERIVED scope (A002/SR-01), bypass prevention (whole-set
+check, declared = derived, route/area/vessel changes never admitted; A003), C1/C3 equivalence and
+C0 diagnostic-only status. Derivation itself is tested in test_semantic_scope.py.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from a01.domain.enums import (
     RecommendationType,
     SafetyState,
 )
-from a01_testkit import base_case, build_case, candidate, case_dict, contract_dict, evaluate
+from a01_testkit import base_case, build_case, candidate, case_dict, delay, evaluate, with_policy
 
 pytestmark = pytest.mark.unit
 C0, C1, C2, C3 = (GovernancePolicyId(p) for p in ("C0", "C1", "C2", "C3"))
@@ -107,54 +108,95 @@ def test_whole_type_set_must_be_in_caution_scope(
     assert is_permitted(frozenset(types), C2, CAUTION) is permitted
 
 
+# Hand-derived for case_governance_caution_v2.json (reference 06:00-14:00, route Z-D, CAUTION):
+#   G1 GO 06-14 unchanged               rho={Go}                     -> permitted
+#   G2 GO explicit dep 06:00, 06-14     rho={Go,DepartureTime}       -> out of scope
+#   G3 GO 07-15                          rho={Go,DepartureTime}       -> out of scope
+#   G4 GO 06-12                          rho={Go,Duration}            -> out of scope
+#   G5 unscheduled DELAY                 rho={Delay}, no exposure     -> permitted (As_noexp)
+#   G6 scheduled DELAY 09:00, 09-17      rho={Delay,DepartureTime}    -> out of scope
+#   G7 GO 07-15 declared {Go}            rho={Go,DepartureTime}       -> mismatch (+ out of scope)
+#   G8 GO 06-14 on route Z-A             rho undefined                -> route change, unsupported
+# All evidence true and Omega = {all ones}: every trip candidate passes the exposure contract.
+CAUTION_V2 = "case_governance_caution_v2.json"
+ALL_G = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8")
+
+
 def test_ct08_prohibited_caution_type_is_excluded_end_to_end() -> None:
-    result = evaluate(case_dict("case_governance_caution.json"))
-    assert result.robust_admissible_ids == ("G1", "G2", "G3", "G4")  # contract passes for all
-    assert result.scope_permitted_ids == ("G1", "G3")
-    assert result.effective_admissible_ids == ("G1", "G3")  # C = As intersect P
-    for pid in ("G2", "G4"):
+    result = evaluate(case_dict(CAUTION_V2))
+    assert result.trip_admissible_ids == ("G1", "G2", "G3", "G4", "G6", "G7", "G8")
+    assert result.non_exposure_admissible_ids == ("G5",)
+    assert result.robust_admissible_ids == ALL_G  # As is contract-only
+    assert result.scope_permitted_ids == ("G1", "G5")
+    assert result.effective_admissible_ids == ("G1", "G5")  # C = As intersect P
+    out_of_scope = (CandidateReason.RECOMMENDATION_TYPE_OUT_OF_SCOPE,)
+    for pid in ("G2", "G3", "G4", "G6"):
         assessment = result.candidate(pid)
         assert assessment.decision is CandidateDecision.EXCLUDED
-        assert assessment.reasons == (CandidateReason.RECOMMENDATION_TYPE_OUT_OF_SCOPE,)
+        assert assessment.reasons == out_of_scope
+        assert assessment.declaration_consistent
+    g7 = result.candidate("G7")
+    assert g7.decision is CandidateDecision.EXCLUDED
+    assert g7.reasons == (
+        CandidateReason.SEMANTIC_SCOPE_MISMATCH,
+        CandidateReason.RECOMMENDATION_TYPE_OUT_OF_SCOPE,
+    )
+    g8 = result.candidate("G8")
+    assert g8.decision is CandidateDecision.UNSUPPORTED
+    assert g8.reasons == (CandidateReason.ROUTE_CHANGE_OUT_OF_SCOPE,)
 
 
 @pytest.mark.parametrize("policy", ["C1", "C2", "C3"])
 def test_ct09_unsafe_gives_no_operational_advice(policy: str) -> None:
-    contract = contract_dict()
-    next(c for c in contract["components"] if c["mechanism"] == "SC-SYN-04")["policy_id"] = policy
-    cands = [candidate("A", types=["Go"]), candidate("B", types=["Delay"])]
-    result = evaluate(base_case(candidates=cands, governance="UNSAFE"), contract=contract)
+    cands = [candidate("A", types=["Go"]), delay("B", ["Delay"])]
+    result = evaluate(
+        base_case(candidates=cands, governance="UNSAFE"), contract=with_policy(policy)
+    )
     assert result.robust_admissible_ids == ("A", "B")
     assert result.governance_scope == ()
+    assert result.scope_permitted_ids == ()
     assert result.effective_admissible_ids == ()
+    assert result.candidate("B").reasons == (CandidateReason.RECOMMENDATION_TYPE_OUT_OF_SCOPE,)
 
 
 def test_c0_admits_under_unsafe_but_is_not_delivery_eligible() -> None:
-    contract = contract_dict()
-    next(c for c in contract["components"] if c["mechanism"] == "SC-SYN-04")["policy_id"] = "C0"
-    result = evaluate(base_case(governance="UNSAFE"), contract=contract)
+    result = evaluate(base_case(governance="UNSAFE"), contract=with_policy("C0"))
     assert result.effective_admissible_ids == ("P1",)
     assert result.delivery_eligible is False
 
 
-def test_policy_change_only_affects_scope_not_contract_result() -> None:
-    contract = contract_dict()
-    next(c for c in contract["components"] if c["mechanism"] == "SC-SYN-04")["policy_id"] = "C1"
-    c1 = evaluate(case_dict("case_governance_caution.json"), contract=contract)
-    c2 = evaluate(case_dict("case_governance_caution.json"))
-    assert c1.robust_admissible_ids == c2.robust_admissible_ids
-    assert c1.effective_admissible_ids == ("G1", "G2", "G3", "G4")
-    assert c2.effective_admissible_ids == ("G1", "G3")
+@pytest.mark.parametrize(
+    ("policy", "governance", "effective"),
+    [
+        ("C2", "CAUTION", ("G1", "G5")),
+        ("C1", "CAUTION", ("G1", "G2", "G3", "G4", "G5", "G6")),
+        ("C3", "CAUTION", ("G1", "G2", "G3", "G4", "G5", "G6")),
+        ("C0", "CAUTION", ("G1", "G2", "G3", "G4", "G5", "G6")),
+        ("C2", "SAFE", ("G1", "G2", "G3", "G4", "G5", "G6")),
+        ("C0", "UNSAFE", ("G1", "G2", "G3", "G4", "G5", "G6")),
+        ("C1", "UNSAFE", ()),
+        ("C2", "UNSAFE", ()),
+    ],
+)
+def test_policy_change_only_affects_scope_not_contract_result(
+    policy: str, governance: str, effective: tuple[str, ...]
+) -> None:
+    """G7 (mismatch) and G8 (route change) are never admitted, even under C0 (A003/OD-4, OD-5)."""
+    data = case_dict(CAUTION_V2)
+    data["governance"]["state"] = governance
+    result = evaluate(data, contract=with_policy(policy))
+    assert result.robust_admissible_ids == ALL_G
+    assert result.effective_admissible_ids == effective
 
 
 def test_candidate_cannot_declare_its_own_governance_state() -> None:
-    data = case_dict("case_governance_caution.json")
+    data = case_dict(CAUTION_V2)
     data["candidate_plans"][1]["governance_state"] = "SAFE"
     with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
         build_case(data)
 
 
-def test_semantic_type_basis_is_recorded_as_declared_only() -> None:
-    """Transparency for RD-01: content-derived type verification is not implemented."""
-    result = evaluate(case_dict("case_governance_caution.json"))
-    assert {c.semantic_type_basis for c in result.candidates} == {"DECLARED_ONLY_PENDING_RD01"}
+def test_semantic_type_basis_is_derived() -> None:
+    """RD-01 resolved (A002/SR-01): the scope is derived, never taken from the declaration."""
+    result = evaluate(case_dict(CAUTION_V2))
+    assert {c.semantic_type_basis for c in result.candidates} == {"DERIVED:SCOPE-DERIVE/1"}

@@ -16,7 +16,8 @@ from a01.contracts.errors import (
 from a01.domain.case import AdvisoryCase
 from a01.domain.contract import BOOLEAN_DOMAIN, SyntheticContractSpec
 
-SUPPORTED_SEMANTICS_VERSIONS: frozenset[str] = frozenset({"SC-SYN-COMPOSE/1"})
+#: Only the frozen R1 composition is supported. ``SC-SYN-COMPOSE/1`` (P3.1) is historical.
+SUPPORTED_SEMANTICS_VERSIONS: frozenset[str] = frozenset({"SC-SYN-COMPOSE/2"})
 
 
 def check_supported(contract: SyntheticContractSpec) -> None:
@@ -51,11 +52,22 @@ def bind(case: AdvisoryCase, contract: SyntheticContractSpec, evaluation_time: d
                 f"state {state.state_id} assigns non-Boolean values to {sorted(outside)}"
             )
 
-    attributes = set(contract.candidate_attribute_ids)
+    attributes = set(contract.attribute_ids)
+    selectors = set(contract.selector_attribute_ids)
     for cand in case.candidate_plans:
         declared = {a.attribute_id for a in cand.synthetic_attributes}
         if declared != attributes:
             raise ContractBindingError(
                 f"candidate {cand.plan_id} must declare exactly the contract attributes; "
                 f"missing {sorted(attributes - declared)}, unknown {sorted(declared - attributes)}"
+            )
+        undefined = sorted(
+            a.attribute_id
+            for a in cand.synthetic_attributes
+            if a.attribute_id in selectors and a.value is None
+        )
+        if undefined:
+            raise ContractBindingError(
+                f"candidate {cand.plan_id} must give definite values to selector attributes "
+                f"{undefined}"
             )

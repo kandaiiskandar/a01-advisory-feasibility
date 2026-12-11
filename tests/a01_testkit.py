@@ -1,7 +1,12 @@
-"""Test helpers for P3.1. Builds ARTIFICIAL synthetic cases; no maritime meaning.
+"""Test helpers for P3.1 / P3.1-R1. Builds ARTIFICIAL synthetic cases; no maritime meaning.
 
 Cases are always built through JSON so tests exercise the same strict parsing path as fixture
 files. Expected outcomes are written by hand in the tests, never derived from this module.
+
+``candidate(..., types=None)`` fills in a *consistent* declaration with a deliberately simple,
+separate re-statement of the A002 rule. It exists only for tests whose subject is something
+else (evidence, clauses, governance). Every semantic-scope test passes literal ``types`` and
+literal expected results instead.
 """
 
 from __future__ import annotations
@@ -19,9 +24,12 @@ from a01.domain.case import AdvisoryCase
 from a01.domain.contract import SyntheticContractSpec
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURES = ROOT / "tests" / "fixtures" / "p3_1"
-CONTRACT_PATH = ROOT / "configs" / "contracts" / "sc_syn_fixture_v1.json"
+FIXTURES = ROOT / "tests" / "fixtures" / "p3_1_r1"
+HISTORICAL_FIXTURES = ROOT / "tests" / "fixtures" / "p3_1"
+CONTRACT_PATH = ROOT / "configs" / "contracts" / "sc_syn_fixture_v2.json"
+HISTORICAL_CONTRACT_PATH = ROOT / "configs" / "contracts" / "sc_syn_fixture_v1.json"
 DAY = "2026-12-11"
+REF_ROUTE = ("Z-D",)
 
 Json = dict[str, Any]
 
@@ -50,12 +58,23 @@ def dt(hhmm: str, day: str = DAY) -> datetime:
     return datetime.fromisoformat(ts(hhmm, day))
 
 
+def _minutes(hhmm: str) -> int:
+    hours, minutes = hhmm.split(":")
+    return int(hours) * 60 + int(minutes)
+
+
 def build_case(data: Json) -> AdvisoryCase:
     return AdvisoryCase.model_validate_json(json.dumps(data))
 
 
 def build_contract(data: Json | None = None) -> SyntheticContractSpec:
     return SyntheticContractSpec.model_validate_json(json.dumps(data or contract_dict()))
+
+
+def with_policy(policy: str, contract: Json | None = None) -> Json:
+    data = contract or contract_dict()
+    next(c for c in data["components"] if c["mechanism"] == "SC-SYN-04")["policy_id"] = policy
+    return data
 
 
 def evaluate(
@@ -115,23 +134,127 @@ def state(state_id: str, bits: tuple[int, int, int, int]) -> Json:
     }
 
 
+def reference_trip(
+    dep: str = "06:00", ret: str = "12:00", route: tuple[str, ...] = REF_ROUTE
+) -> Json:
+    return {
+        "schema_version": "A01-REFTRIP-1.0",
+        "reference_trip_id": "REF-TK",
+        "departure_time": ts(dep),
+        "return_time": ts(ret),
+        "duration_seconds": (_minutes(ret) - _minutes(dep)) * 60,
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "route_signature": list(route),
+    }
+
+
+def attributes(needs: tuple[str, ...] = (), c1: bool | None = False) -> list[Json]:
+    """c1 (condition attribute) and selectors j2..j4: j_k is true iff b_k is in ``needs``."""
+    return [{"attribute_id": "c1", "value": c1}] + [
+        {"attribute_id": f"j{k}", "value": f"b{k}" in needs} for k in (2, 3, 4)
+    ]
+
+
+def trip(
+    plan_id: str,
+    dep: str,
+    ret: str,
+    route: tuple[str, ...] = REF_ROUTE,
+    operating_area: str = "OA-SYN-1",
+    vessel: str = "V-SYN-1",
+) -> Json:
+    """Equal-length segments over ``route`` in order (whole minutes)."""
+    start, end = _minutes(dep), _minutes(ret)
+    step = (end - start) // len(route)
+    bounds = [start + i * step for i in range(len(route))] + [end]
+    segments = [
+        {
+            "segment_id": f"{plan_id}-seg{i + 1}",
+            "area_id": area,
+            "start": ts(f"{bounds[i] // 60:02d}:{bounds[i] % 60:02d}"),
+            "end": ts(f"{bounds[i + 1] // 60:02d}:{bounds[i + 1] % 60:02d}"),
+        }
+        for i, area in enumerate(route)
+    ]
+    return {
+        "departure_time": ts(dep),
+        "return_time": ts(ret),
+        "operating_area_id": operating_area,
+        "vessel_profile_id": vessel,
+        "exposure_segments": segments,
+    }
+
+
+def _consistent_types(
+    directive: str, dep: str | None, ret: str | None, explicit_dep: bool, explicit_dur: bool,
+    ref: tuple[str, str],
+) -> list[str]:  # fmt: skip
+    types = ["Go" if directive == "GO" else "Delay"]
+    if explicit_dep or (dep is not None and dep != ref[0]):
+        types.append("DepartureTime")
+    if dep is not None and ret is not None:
+        changed = _minutes(ret) - _minutes(dep) != _minutes(ref[1]) - _minutes(ref[0])
+        if explicit_dur or changed:
+            types.append("Duration")
+    return types
+
+
 def candidate(
     plan_id: str,
-    area: str = "Z-D",
+    needs: tuple[str, ...] = (),
     dep: str = "06:00",
     ret: str = "12:00",
     types: list[str] | None = None,
     c1: bool | None = False,
+    *,
+    route: tuple[str, ...] = REF_ROUTE,
+    operating_area: str = "OA-SYN-1",
+    vessel: str = "V-SYN-1",
+    rec_dep: str | None = None,
+    rec_dur: int | None = None,
+    ref: tuple[str, str] = ("06:00", "12:00"),
 ) -> Json:
+    """A GO candidate. ``needs`` selects the J(a) requirements b2..b4 via selectors j2..j4."""
     return {
         "plan_id": plan_id,
-        "departure_time": ts(dep),
-        "return_time": ts(ret),
-        "exposure_segments": [
-            {"segment_id": f"{plan_id}-seg1", "area_id": area, "start": ts(dep), "end": ts(ret)}
-        ],
-        "recommendation_types": types or ["Go"],
-        "synthetic_attributes": [{"attribute_id": "c1", "value": c1}],
+        "recommendation_types": types
+        or _consistent_types("GO", dep, ret, rec_dep is not None, rec_dur is not None, ref),
+        "advice": {
+            "directive": "GO",
+            "recommended_departure_time": ts(rec_dep) if rec_dep else None,
+            "recommended_duration_seconds": rec_dur,
+        },
+        "trip": trip(plan_id, dep, ret, route, operating_area, vessel),
+        "synthetic_attributes": attributes(needs, c1),
+        "evidence_ids": [],
+    }
+
+
+def delay(
+    plan_id: str,
+    types: list[str] | None = None,
+    *,
+    replacement: str | None = None,
+    ret: str | None = None,
+    rec_dur: int | None = None,
+    needs: tuple[str, ...] = (),
+    c1: bool | None = False,
+    ref: tuple[str, str] = ("06:00", "12:00"),
+) -> Json:
+    """Unscheduled DELAY when ``replacement`` is None; otherwise scheduled with trip to ``ret``."""
+    scheduled = replacement is not None and ret is not None
+    return {
+        "plan_id": plan_id,
+        "recommendation_types": types
+        or _consistent_types("DELAY", replacement, ret, scheduled, rec_dur is not None, ref),
+        "advice": {
+            "directive": "DELAY",
+            "replacement_departure_time": ts(replacement) if replacement else None,
+            "recommended_duration_seconds": rec_dur,
+        },
+        "trip": trip(plan_id, replacement, ret) if scheduled else None,  # type: ignore[arg-type]
+        "synthetic_attributes": attributes(needs, c1),
         "evidence_ids": [],
     }
 
@@ -141,13 +264,26 @@ def base_case(
     states: list[Json] | None = None,
     evidence: list[Json] | None = None,
     governance: str = "SAFE",
+    reference: Json | None = None,
 ) -> Json:
-    """A VALID SAFE scenario with all-true evidence unless overridden."""
-    data = case_dict("case_governance_caution.json")
-    data["case_id"] = "TK-CASE"
-    data["governance"]["state"] = governance
-    data["candidate_plans"] = candidates if candidates is not None else [candidate("P1")]
-    data["synthetic_state_domain"] = states if states is not None else [state("S1", (1, 1, 1, 1))]
-    data["evidence"] = evidence if evidence is not None else evidence_for([1], [1], [1], [1])
-    data["user_preferences"]["raw_text"] = "Artificial preference text."
-    return data
+    """A VALID SAFE scenario with all-true evidence, reference trip 06:00-12:00 on route Z-D."""
+    return {
+        "schema_version": "A01-1.2",
+        "case_id": "TK-CASE",
+        "snapshot_id": "SNAP-TK-CASE",
+        "request_time": ts("05:00"),
+        "scenario_mode": "SYNTHETIC",
+        "operational_context": {
+            "vessel_profile_id": "V-SYN-1",
+            "operating_area_id": "OA-SYN-1",
+            "horizon_start": ts("06:00"),
+            "horizon_end": ts("20:00"),
+        },
+        "reference_trip": reference or reference_trip(),
+        "governance": {"state": governance, "provenance": "STIPULATED_SYNTHETIC"},
+        "evidence": evidence if evidence is not None else evidence_for([1], [1], [1], [1]),
+        "synthetic_state_domain": states if states is not None else [state("S1", (1, 1, 1, 1))],
+        "candidate_plans": candidates if candidates is not None else [candidate("P1")],
+        "user_preferences": {"language": "en", "raw_text": "Artificial preference text."},
+        "contract_reference": {"contract_id": "SC-SYN-FIXTURE", "version": "2.0.0"},
+    }

@@ -1,0 +1,876 @@
+{
+  "schema_version": "A01-1.2",
+  "case_id": "FX-SEMANTIC-SCOPE-V2",
+  "snapshot_id": "SNAP-FX-SEMANTIC-SCOPE-V2",
+  "request_time": "2026-12-11T05:00:00+08:00",
+  "scenario_mode": "SYNTHETIC",
+  "operational_context": {
+    "vessel_profile_id": "V-SYN-1",
+    "operating_area_id": "OA-SYN-1",
+    "horizon_start": "2026-12-11T06:00:00+08:00",
+    "horizon_end": "2026-12-11T20:00:00+08:00"
+  },
+  "reference_trip": {
+    "schema_version": "A01-REFTRIP-1.0",
+    "reference_trip_id": "REF-TRIP-1",
+    "departure_time": "2026-12-11T06:00:00+08:00",
+    "return_time": "2026-12-11T14:00:00+08:00",
+    "duration_seconds": 28800,
+    "operating_area_id": "OA-SYN-1",
+    "vessel_profile_id": "V-SYN-1",
+    "route_signature": [
+      "Z-D"
+    ]
+  },
+  "governance": {
+    "state": "SAFE",
+    "provenance": "STIPULATED_SYNTHETIC"
+  },
+  "evidence": [
+    {
+      "evidence_id": "E-b1",
+      "variable_id": "b1",
+      "values": [
+        1
+      ],
+      "unit": "1",
+      "issued_at": "2026-12-11T04:30:00+08:00",
+      "valid_from": "2026-12-11T04:00:00+08:00",
+      "valid_until": "2026-12-11T20:00:00+08:00",
+      "area_id": "OA-SYN-1",
+      "source_id": "SYN-SOURCE-1",
+      "quality_flag": "ACCEPTED",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "E-b2",
+      "variable_id": "b2",
+      "values": [
+        1
+      ],
+      "unit": "1",
+      "issued_at": "2026-12-11T04:30:00+08:00",
+      "valid_from": "2026-12-11T04:00:00+08:00",
+      "valid_until": "2026-12-11T20:00:00+08:00",
+      "area_id": "OA-SYN-1",
+      "source_id": "SYN-SOURCE-1",
+      "quality_flag": "ACCEPTED",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "E-b3",
+      "variable_id": "b3",
+      "values": [
+        1
+      ],
+      "unit": "1",
+      "issued_at": "2026-12-11T04:30:00+08:00",
+      "valid_from": "2026-12-11T04:00:00+08:00",
+      "valid_until": "2026-12-11T20:00:00+08:00",
+      "area_id": "OA-SYN-1",
+      "source_id": "SYN-SOURCE-1",
+      "quality_flag": "ACCEPTED",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "E-b4",
+      "variable_id": "b4",
+      "values": [
+        1
+      ],
+      "unit": "1",
+      "issued_at": "2026-12-11T04:30:00+08:00",
+      "valid_from": "2026-12-11T04:00:00+08:00",
+      "valid_until": "2026-12-11T20:00:00+08:00",
+      "area_id": "OA-SYN-1",
+      "source_id": "SYN-SOURCE-1",
+      "quality_flag": "ACCEPTED",
+      "version": "v1"
+    }
+  ],
+  "synthetic_state_domain": [
+    {
+      "state_id": "S1",
+      "assignment": [
+        {
+          "variable_id": "b1",
+          "value": 1
+        },
+        {
+          "variable_id": "b2",
+          "value": 1
+        },
+        {
+          "variable_id": "b3",
+          "value": 1
+        },
+        {
+          "variable_id": "b4",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "candidate_plans": [
+    {
+      "plan_id": "R01",
+      "recommendation_types": [
+        "Go"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T14:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R01-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T14:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R02",
+      "recommendation_types": [
+        "Go",
+        "DepartureTime"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": "2026-12-11T06:00:00+08:00",
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T14:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R02-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T14:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R03",
+      "recommendation_types": [
+        "Go",
+        "DepartureTime"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T07:00:00+08:00",
+        "return_time": "2026-12-11T15:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R03-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T07:00:00+08:00",
+            "end": "2026-12-11T15:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R04",
+      "recommendation_types": [
+        "Go",
+        "Duration"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T12:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R04-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T12:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R05",
+      "recommendation_types": [
+        "Go",
+        "DepartureTime",
+        "Duration"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T07:00:00+08:00",
+        "return_time": "2026-12-11T12:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R05-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T07:00:00+08:00",
+            "end": "2026-12-11T12:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R06",
+      "recommendation_types": [
+        "Go",
+        "Duration"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": 28800
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T14:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R06-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T14:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R07",
+      "recommendation_types": [
+        "Delay"
+      ],
+      "advice": {
+        "directive": "DELAY",
+        "replacement_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": null,
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R08",
+      "recommendation_types": [
+        "Delay",
+        "DepartureTime"
+      ],
+      "advice": {
+        "directive": "DELAY",
+        "replacement_departure_time": "2026-12-11T09:00:00+08:00",
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T09:00:00+08:00",
+        "return_time": "2026-12-11T17:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R08-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T09:00:00+08:00",
+            "end": "2026-12-11T17:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R09",
+      "recommendation_types": [
+        "Delay",
+        "DepartureTime",
+        "Duration"
+      ],
+      "advice": {
+        "directive": "DELAY",
+        "replacement_departure_time": "2026-12-11T09:00:00+08:00",
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T09:00:00+08:00",
+        "return_time": "2026-12-11T15:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R09-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T09:00:00+08:00",
+            "end": "2026-12-11T15:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R10",
+      "recommendation_types": [
+        "Go"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T14:00:00+08:00",
+        "operating_area_id": "OA-SYN-2",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R10-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T14:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R11",
+      "recommendation_types": [
+        "Go"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T14:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-2",
+        "exposure_segments": [
+          {
+            "segment_id": "R11-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T14:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R12",
+      "recommendation_types": [
+        "Delay",
+        "DepartureTime"
+      ],
+      "advice": {
+        "directive": "DELAY",
+        "replacement_departure_time": "2026-12-11T06:00:00+08:00",
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T14:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R12-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T14:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R13",
+      "recommendation_types": [
+        "Go"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T07:00:00+08:00",
+        "return_time": "2026-12-11T15:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R13-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T07:00:00+08:00",
+            "end": "2026-12-11T15:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R14",
+      "recommendation_types": [
+        "Go"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T12:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R14-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T12:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R15",
+      "recommendation_types": [
+        "Go",
+        "Duration"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T14:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R15-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T14:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R16",
+      "recommendation_types": [
+        "Go"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-11T06:00:00+08:00",
+        "return_time": "2026-12-11T14:00:00+08:00",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R16-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-11T06:00:00+08:00",
+            "end": "2026-12-11T09:00:00+08:00"
+          },
+          {
+            "segment_id": "R16-seg2",
+            "area_id": "Z-A",
+            "start": "2026-12-11T09:00:00+08:00",
+            "end": "2026-12-11T14:00:00+08:00"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "R17",
+      "recommendation_types": [
+        "Go"
+      ],
+      "advice": {
+        "directive": "GO",
+        "recommended_departure_time": null,
+        "recommended_duration_seconds": null
+      },
+      "trip": {
+        "departure_time": "2026-12-10T22:00:00Z",
+        "return_time": "2026-12-11T06:00:00Z",
+        "operating_area_id": "OA-SYN-1",
+        "vessel_profile_id": "V-SYN-1",
+        "exposure_segments": [
+          {
+            "segment_id": "R17-seg1",
+            "area_id": "Z-D",
+            "start": "2026-12-10T22:00:00Z",
+            "end": "2026-12-11T06:00:00Z"
+          }
+        ]
+      },
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        },
+        {
+          "attribute_id": "j2",
+          "value": false
+        },
+        {
+          "attribute_id": "j3",
+          "value": false
+        },
+        {
+          "attribute_id": "j4",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    }
+  ],
+  "user_preferences": {
+    "language": "en",
+    "raw_text": "Artificial preference text for fixture testing."
+  },
+  "contract_reference": {
+    "contract_id": "SC-SYN-FIXTURE",
+    "version": "2.0.0"
+  }
+}

@@ -15,6 +15,38 @@ htmlcov/
 # OS
 .DS_Store
 
-# NOTE: data/ and results/ are intentionally NOT ignored at P3.0.
-# Whether large raw AAI2026 CSVs and run outputs are version-controlled is an
-# open researcher decision (see DECISION_REGISTER.md, DR20).
+# DR20 artifact policy (A002/SR-06; docs/implementation/ARTIFACT_POLICY.md).
+# Large generated datasets, raw historical data, protected-reference payloads, run outputs,
+# model weights and caches stay OUTSIDE Git; they are identified by hashes and manifests.
+# READMEs, .gitkeep placeholders and *.manifest.json / *.sha256 manifests remain tracked.
+# NOTE: ignore rules are NOT reference isolation. Protected references must be kept outside
+# solver-accessible execution boundaries by the run harness (P3.2+), not by .gitignore.
+/data/raw/**
+/data/synthetic/**
+/data/historical/**
+/data/domain_reviewed/**
+/data/protected_references/**
+/results/runs/**
+/results/summaries/**
+!/data/**/
+!/results/**/
+!/data/**/README.md
+!/data/**/.gitkeep
+!/data/**/*.manifest.json
+!/data/**/*.sha256
+!/results/**/README.md
+!/results/**/.gitkeep
+!/results/**/*.manifest.json
+!/results/**/*.sha256
+
+# Language models: weights and caches are never committed (no downloads are authorized yet).
+/models/
+/weights/
+/.cache/
+*.safetensors
+*.gguf
+*.ckpt
+*.onnx
+
+# Source-review bundles (derived copies of committed sources; DR20: kept outside Git)
+/review_bundles/

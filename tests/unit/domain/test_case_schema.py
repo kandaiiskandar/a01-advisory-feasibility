@@ -18,10 +18,11 @@ from a01_testkit import Json, base_case, build_case, candidate, case_dict, recor
 pytestmark = pytest.mark.unit
 
 FIXTURES = [
-    "case_d05_2_robust.json",
-    "case_d05_3_regression.json",
-    "case_conditional.json",
-    "case_governance_caution.json",
+    "case_semantic_scope_v2.json",
+    "case_d05_2_robust_v2.json",
+    "case_d05_3_regression_v2.json",
+    "case_conditional_v2.json",
+    "case_governance_caution_v2.json",
 ]
 
 
@@ -29,12 +30,12 @@ FIXTURES = [
 def test_fixture_cases_validate(name: str) -> None:
     case = build_case(case_dict(name))
     assert isinstance(case, AdvisoryCase)
-    assert case.schema_version == CASE_SCHEMA_VERSION == "A01-1.1"
+    assert case.schema_version == CASE_SCHEMA_VERSION == "A01-1.2"
     assert case.scenario_mode.value == "SYNTHETIC"
 
 
 def test_unsupported_case_schema_version_rejected() -> None:
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     data["schema_version"] = "A01-2.0"
     with pytest.raises(ValidationError, match="schema_version"):
         build_case(data)
@@ -58,8 +59,8 @@ def _dup_state_assignment(d: Json) -> None:
 
 
 def _dup_segment(d: Json) -> None:
-    seg = d["candidate_plans"][0]["exposure_segments"][0]
-    d["candidate_plans"][0]["exposure_segments"].append(dict(seg))
+    seg = d["candidate_plans"][0]["trip"]["exposure_segments"][0]
+    d["candidate_plans"][0]["trip"]["exposure_segments"].append(dict(seg))
 
 
 def _dup_attribute(d: Json) -> None:
@@ -93,7 +94,7 @@ def _dup_values(d: Json) -> None:
     ],
 )
 def test_duplicate_identifiers_rejected(mutate: Callable[[Json], None], message: str) -> None:
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     mutate(data)
     with pytest.raises(ValidationError, match=message):
         build_case(data)
@@ -119,13 +120,16 @@ def _set(path: list[Any], value: Any) -> Callable[[Json], None]:
         (_set(["evidence", 0, "issued_at"], ts("05:01")), "issued after request_time"),
         (_set(["operational_context", "horizon_end"], ts("06:00")), "horizon_start must be"),
         (_set(["request_time"], ts("06:30")), "request_time must not be later than horizon"),
-        (_set(["candidate_plans", 0, "return_time"], ts("06:00")), "departure_time must be"),
         (
-            _set(["candidate_plans", 0, "exposure_segments", 0, "end"], ts("15:00")),
+            _set(["candidate_plans", 0, "trip", "return_time"], ts("06:00")),
+            "departure_time must be",
+        ),
+        (
+            _set(["candidate_plans", 0, "trip", "exposure_segments", 0, "end"], ts("15:00")),
             "outside \\[departure_time, return_time\\]",
         ),
         (
-            _set(["candidate_plans", 0, "exposure_segments", 0, "end"], ts("06:00")),
+            _set(["candidate_plans", 0, "trip", "exposure_segments", 0, "end"], ts("06:00")),
             "segment start must be strictly earlier",
         ),
     ],
@@ -133,7 +137,7 @@ def _set(path: list[Any], value: Any) -> Callable[[Json], None]:
 def test_invalid_timestamp_relationships_rejected(
     mutate: Callable[[Json], None], message: str
 ) -> None:
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     mutate(data)
     with pytest.raises(ValidationError, match=message):
         build_case(data)
@@ -141,7 +145,7 @@ def test_invalid_timestamp_relationships_rejected(
 
 def test_evidence_issued_exactly_at_request_time_is_allowed() -> None:
     """Boundary: issued_at == request_time is allowed; any later issue time is future leakage."""
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     data["evidence"][0]["observed_at"] = ts("05:00")
     data["evidence"][0]["issued_at"] = ts("05:00")
     build_case(data)  # exactly at request time is allowed
@@ -153,13 +157,15 @@ def test_evidence_issued_exactly_at_request_time_is_allowed() -> None:
 
 def test_overlapping_segments_rejected() -> None:
     cand = candidate("P1", dep="06:00", ret="12:00")
-    cand["exposure_segments"] = [
+    cand["trip"]["exposure_segments"] = [
         {"segment_id": "s1", "area_id": "Z-A", "start": ts("06:00"), "end": ts("09:00")},
         {"segment_id": "s2", "area_id": "Z-B", "start": ts("08:59"), "end": ts("12:00")},
     ]
     with pytest.raises(ValidationError, match="overlap"):
         build_case(base_case(candidates=[cand]))
-    cand["exposure_segments"][1]["start"] = ts("09:00")  # touching half-open segments are fine
+    cand["trip"]["exposure_segments"][1]["start"] = ts(
+        "09:00"
+    )  # touching half-open segments are fine
     build_case(base_case(candidates=[cand]))
 
 
@@ -168,12 +174,13 @@ def test_overlapping_segments_rejected() -> None:
     [
         ["request_time"],
         ["evidence", 0, "valid_from"],
-        ["candidate_plans", 0, "departure_time"],
+        ["candidate_plans", 0, "trip", "departure_time"],
         ["operational_context", "horizon_start"],
+        ["reference_trip", "departure_time"],
     ],
 )
 def test_naive_datetimes_rejected(field_path: list[Any]) -> None:
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     node: Any = data
     for key in field_path[:-1]:
         node = node[key]
@@ -185,7 +192,7 @@ def test_naive_datetimes_rejected(field_path: list[Any]) -> None:
 # --------------------------------------------------------------- CT10 semantic types ----
 @pytest.mark.parametrize("types", [[], ["go"], ["GO"], ["Go", "Teleport"], ["Departure Time"]])
 def test_empty_or_unknown_recommendation_types_rejected(types: list[str]) -> None:
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     data["candidate_plans"][0]["recommendation_types"] = types
     with pytest.raises(ValidationError):
         build_case(data)
@@ -212,7 +219,7 @@ def test_empty_or_unknown_recommendation_types_rejected(types: list[str]) -> Non
     ],
 )
 def test_malformed_input_rejected(mutate: Callable[[Json], None], message: str) -> None:
-    data = case_dict("case_d05_2_robust.json")
+    data = case_dict("case_d05_2_robust_v2.json")
     mutate(data)
     with pytest.raises(ValidationError, match=message):
         build_case(data)
@@ -224,10 +231,13 @@ def test_unknown_fields_rejected_everywhere() -> None:
         ["operational_context"],
         ["evidence", 0],
         ["candidate_plans", 0],
+        ["candidate_plans", 0, "trip"],
+        ["candidate_plans", 0, "advice"],
+        ["reference_trip"],
         ["synthetic_state_domain", 0],
         ["user_preferences"],
     ):
-        data = case_dict("case_d05_2_robust.json")
+        data = case_dict("case_d05_2_robust_v2.json")
         node: Any = data
         for key in path:
             node = node[key]

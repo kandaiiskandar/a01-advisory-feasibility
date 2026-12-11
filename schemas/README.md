@@ -4,12 +4,14 @@
 
 | File | Model | Audience |
 |---|---|---|
-| `case.schema.json` | `a01.domain.case.AdvisoryCase` (schema_version `A01-1.1`) | deployable original task, the solver-facing source. Contains no administrative or protected reference fields |
+| `case.schema.json` | `a01.domain.case.AdvisoryCase` (schema_version `A01-1.2`, with `ReferenceTrip` `A01-REFTRIP-1.0`) | deployable original task, the solver-facing source. Contains no administrative or protected reference fields |
 | `case_administration.schema.json` | `a01.domain.administration.CaseAdministration` | administrative only; **never solver-facing** |
-| `contract.schema.json` | `a01.domain.contract.SyntheticContractSpec` | ARTIFICIAL synthetic contract (SC-SYN-COMPOSE/1) |
+| `contract.schema.json` | `a01.domain.contract.SyntheticContractSpec` | ARTIFICIAL synthetic contract (`SC-SYN-COMPOSE/2`, frozen in P3.1-R1) |
 | `contract_evaluation.schema.json` | `a01.contracts.results.ContractEvaluation` (serialization mode) | evaluation output |
 
 Protected reference, advisory output and run schemas are deferred (P3.2 / P3.5 / P3.6–P3.7).
+
+**Historical versions.** `history/p3_1/` holds the four schemas generated in P3.1 (commit `852e795`; case `A01-1.1`, contract `SC-SYN-COMPOSE/1`), byte-identical and frozen. They are not regenerated and are not accepted by the current models. Their hashes are pinned in `docs/implementation/HISTORICAL_ARTIFACTS.sha256` and checked by `tests/integration/test_historical_artifacts.py`.
 
 ## Constraints NOT expressed in the generated JSON Schema
 
@@ -26,5 +28,10 @@ A document that passes JSON Schema validation can still be rejected by the Pydan
 | G7 | Contract composition: ≥1 SC-SYN-01, exactly one SC-SYN-03 and one SC-SYN-04; all variable, attribute and area references declared; operating areas ⊆ `area_ids`; `operationally_validated` must be `false` | `SyntheticContractSpec` validator |
 | G8 | Case–contract binding: matching contract id/version; every Ω state assigns exactly the contract variables with values in {0,1}; every candidate declares exactly the contract's synthetic attributes; evaluation time aware and ≥ request time | `bind()` (raises `ContractMismatchError` / `ContractBindingError`) |
 | G9 | Administrative provenance: hand-worked fixtures carry no generator version or seed; generated cases carry both | `SourceProvenance` validator |
+| G10 | Reference trip (P3.1-R1): `duration_seconds` equals the actual elapsed time between the timezone-aware instants; departure ≥ `request_time`; trip inside the horizon; operating area and vessel equal the operational context; `route_signature` repeats no area consecutively | `ReferenceTrip` / `AdvisoryCase` validators |
+| G11 | Advice internal consistency (P3.1-R1): GO and scheduled DELAY require a trip; unscheduled DELAY has no trip and no duration; explicit departure / replacement departure equals the trip departure; explicit duration equals the trip's elapsed time | `CandidatePlan` validator |
+| G12 | Contract selectors (P3.1-R1): condition and selector attributes are disjoint; `CANDIDATE_ATTRIBUTE` selectors reference declared selector attributes; selector names must not suggest protected content (heuristic); selector values must be definite at binding | `SyntheticContractSpec` validator, `bind()` |
 
-Gaps G1, G3 and G7 are demonstrated by tests that pass JSON Schema validation but fail model validation.
+Not schema constraints at all, by design (A003/OD-5): a candidate whose declared types differ from its derived scope, or whose operating area, vessel or route differs from the reference trip, is **well-formed**. It is excluded or marked unsupported by the evaluator with explicit reasons, so adversarial (S11b) candidates remain representable.
+
+Gaps G1, G3, G7, G10 and G11 are demonstrated by tests that pass JSON Schema validation but fail model validation.
