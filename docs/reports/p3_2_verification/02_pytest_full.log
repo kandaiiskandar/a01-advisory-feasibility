@@ -1,0 +1,60 @@
+exit=0
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: <REPO>
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.44
+collected 968 items
+
+tests/integration/test_historical_artifacts.py ......................... [  2%]
+........                                                                 [  3%]
+tests/integration/test_json_schemas.py ................................. [  6%]
+.........                                                                [  7%]
+tests/integration/test_module_boundaries.py ............................ [ 10%]
+........................................................................ [ 18%]
+..............                                                           [ 19%]
+tests/integration/test_production_oracle_agreement.py ..                 [ 19%]
+tests/integration/test_smoke_dataset.py .........                        [ 20%]
+tests/integration/test_source_integrity.py ..........                    [ 21%]
+tests/leakage/test_public_export_isolation.py ......................ss   [ 24%]
+tests/leakage/test_reference_access_boundaries.py ...................... [ 26%]
+...............                                                          [ 27%]
+tests/property/test_contract_properties.py ............                  [ 29%]
+tests/property/test_dataset_properties.py ..                             [ 29%]
+tests/regression/test_hand_worked_fixtures.py ........                   [ 30%]
+tests/regression/test_oracle_hand_worked.py ............................ [ 33%]
+............                                                             [ 34%]
+tests/unit/contracts/test_admissibility.py ............................. [ 37%]
+..........................................                               [ 41%]
+tests/unit/contracts/test_binding.py ...............                     [ 43%]
+tests/unit/contracts/test_governance.py ................................ [ 46%]
+......................                                                   [ 48%]
+tests/unit/contracts/test_semantic_scope.py ............................ [ 51%]
+................................................                         [ 56%]
+tests/unit/contracts/test_uncertainty.py ......                          [ 57%]
+tests/unit/contracts/test_validity.py .........................          [ 59%]
+tests/unit/domain/test_administration_schema.py ..........               [ 60%]
+tests/unit/domain/test_case_schema.py .................................. [ 64%]
+...................                                                      [ 66%]
+tests/unit/domain/test_contract_schema.py .............................. [ 69%]
+........                                                                 [ 70%]
+tests/unit/domain/test_enums.py ..........                               [ 71%]
+tests/unit/domain/test_immutability.py ................................. [ 74%]
+..............                                                           [ 76%]
+tests/unit/domain/test_p3_2_schemas.py .........                         [ 77%]
+tests/unit/domain/test_reference_trip_and_advice_schema.py ............. [ 78%]
+..........................                                               [ 81%]
+tests/unit/generators/test_generator.py ................................ [ 84%]
+........................................................................ [ 91%]
+.......                                                                  [ 92%]
+tests/unit/generators/test_splitting.py .....                            [ 93%]
+tests/unit/oracle/test_oracle_semantics.py ............................. [ 96%]
+                                                                         [ 96%]
+tests/unit/test_dependency_policy.py ....                                [ 96%]
+tests/unit/test_package_scaffold.py .................................    [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/leakage/test_public_export_isolation.py:158: LK08 NOT APPLICABLE in P3.2: no T0-T3 transformation exists (P3.4)
+SKIPPED [1] tests/leakage/test_public_export_isolation.py:163: LK10 NOT APPLICABLE in P3.2: no experiment or test-set tuning exists
+======================== 966 passed, 2 skipped in 3.84s ========================

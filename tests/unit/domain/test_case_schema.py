@@ -30,7 +30,8 @@ FIXTURES = [
 def test_fixture_cases_validate(name: str) -> None:
     case = build_case(case_dict(name))
     assert isinstance(case, AdvisoryCase)
-    assert case.schema_version == CASE_SCHEMA_VERSION == "A01-1.2"
+    assert case.schema_version == "A01-1.2"
+    assert CASE_SCHEMA_VERSION == "A01-1.3"
     assert case.scenario_mode.value == "SYNTHETIC"
 
 

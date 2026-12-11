@@ -83,6 +83,18 @@
           "title": "Departure Time",
           "type": "string"
         },
+        "estimated_fuel_burden": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FuelBurden"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ARTIFICIAL ordinal fuel-burden estimate (case schema A01-1.3; A004). Absent in A01-1.2 documents."
+        },
         "exposure_segments": {
           "items": {
             "$ref": "#/$defs/ExposureSegment"
@@ -304,6 +316,16 @@
       ],
       "title": "ExposureSegment",
       "type": "object"
+    },
+    "FuelBurden": {
+      "description": "ARTIFICIAL ordinal estimate of a trip's fuel burden (D05.1 candidate attribute; A004).\n\nSolver-visible candidate content, not a gold judgment and not a calibrated quantity.",
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH"
+      ],
+      "title": "FuelBurden",
+      "type": "string"
     },
     "GoAdvice": {
       "additionalProperties": false,
@@ -649,7 +671,10 @@
       "$ref": "#/$defs/ScenarioMode"
     },
     "schema_version": {
-      "const": "A01-1.2",
+      "enum": [
+        "A01-1.2",
+        "A01-1.3"
+      ],
       "title": "Schema Version",
       "type": "string"
     },

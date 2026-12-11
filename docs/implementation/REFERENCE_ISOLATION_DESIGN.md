@@ -1,0 +1,83 @@
+# Reference isolation design (A004/DS-07; UR05 foundations; LK01–LK10)
+
+**Status:**
+- **Implemented in P3.2:** the static and data-level foundations (§2).
+- **Designed, not implemented:** runtime isolation (§3). It must be built and **tested by runtime access denial before any held-out scientific evaluation**.
+- **Claims not made:** separate directories, `.gitignore` rules and AST import checks do **not** establish runtime isolation, and this document does not claim that they do.
+
+## 1. Information classes
+
+| Class | Examples | Where | Who may read |
+|---|---|---|---|
+| Public, solver-visible | `AdvisoryCase` records (`A01-1.3`), declarative contract, public manifest | `data/synthetic/<set>/` | solver processes |
+| Administrative | `CaseAdministration` (family, profile, template/parent group, leakage component, partition, seed, measured complexity), generation log, cell register | `data/administrative/<set>/` | dataset tooling, evaluator, auditors; **never solvers** |
+| Protected | `PreferenceInterpretation` (gold intent, canary), `ReferenceRecord` (oracle output: C, utilities, useful sets, patterns, population class), invariant checks | `data/protected_references/<set>/` | evaluator only, after the run is finalized; **never solvers** |
+| Historical read-only | frozen fixtures, schemas, contracts, reports | `tests/fixtures/p3_1*`, `schemas/history/`, `configs/contracts/*_v1.json`, … | everyone, read-only |
+| Finalized run output | future solver outputs | `results/runs/` (P3.6+) | evaluator after finalization |
+
+The seed and the generation configuration hash are administrative. With the public deterministic generator, they would reproduce the protected references. Public manifests therefore never carry them (model validator).
+
+## 2. Foundations implemented in P3.2
+
+1. **Schemas.** Solver-facing `AdvisoryCase` (`extra="forbid"` at every level) is separate from the protected `a01.domain.reference` and administrative `a01.domain.administration` models. Each has its own JSON Schema.
+2. **Exports and manifests.** Separate public, administrative and protected artifacts, each with its own `A01-ARTIFACT-1.0` manifest and access classification. The public manifest is rejected if it carries a seed, a configuration hash or a `protected` path.
+3. **Allowlist.** `a01.generators.export.ALLOWED_KEYS`: every key at every nesting level of a public record must be allowlisted.
+4. **Vocabulary and canary scan.** The scan covers every public string value for:
+   - family, profile and partition labels;
+   - postponement and population labels;
+   - oracle and annotation terms;
+   - group-id prefixes and generator role names.
+   
+   Each protected interpretation carries a random canary. The build fails if any canary, or the word "canary", appears in a public file.
+5. **Opaque identifiers.** Case, snapshot, plan, evidence and reference-trip ids are random hex from the seeded RNG. They are never derived from the family, role or answer. Candidate, evidence and sentence order is shuffled. The public file name is `cases.jsonl`. The smoke test checks that the position of the first useful candidate varies (LK04).
+6. **Static import boundaries.** These are AST tests:
+   - solver-facing domain and contract modules never import `a01.domain.reference`, `a01.domain.administration`, `a01.domain.annotations` or `a01.generators`;
+   - the `a01` package never imports `reference_oracle`;
+   - the oracle imports no `a01` module;
+   - generators import only `a01.domain` and `a01.generators`;
+   - solver-facing sources never name `protected_references`.
+7. **Positive and negative leakage fixtures.** `tests/leakage/`:
+   - **Positive control:** a clean generated case passes.
+   - **Negative controls:** each of these 12 deliberate contaminations must be detected:
+     - a canary;
+     - a gold label;
+     - a family label;
+     - a profile label;
+     - a partition label;
+     - a population class;
+     - a group id;
+     - an answer word;
+     - a semantic plan id;
+     - a semantic case id;
+     - a two-segment trip;
+     - future evidence.
+   - **Protected keys:** each of the 4 protected keys is rejected.
+8. **Grouped partitioning** (DS-08). Union-find leakage components and the disjointness checker.
+
+**Acceptance criteria not applicable in P3.2:**
+- **LK08** (no gold intent in transformations): T0–T3 do not exist until P3.4.
+- **LK10** (no test tuning): no experiment exists.
+
+Both appear as explicit skipped tests with reasons, not as passes.
+
+## 3. Runtime isolation required before held-out evaluation (design only)
+
+1. **Process separation.** The solver runs in a container (or an equivalent sandbox: separate OS user, read-only bind mounts, no network). Its filesystem view contains only:
+   - the public case file(s) of the run;
+   - the declarative contract;
+   - the solver code.
+   
+   `data/protected_references/`, `data/administrative/`, `reference_oracle/` and the generation configuration are **not mounted**.
+2. **Input allowlist.** The harness passes each solver one validated `AdvisoryCase` (re-serialized from the model, not the raw file) through a narrow interface. Solver outputs are written to a run directory that the solver cannot read back across cases.
+3. **Evaluator separation.** A separate evaluator process, with a separate credential or mount, reads protected references only after the run is finalized and hashed. There is no feedback into solving (LK10).
+4. **Held-out secrets.** Held-out data must be generated with a secret, high-entropy seed. The published smoke seed is never used for held-out data, and smoke data is never counted as held-out (DS-08).
+5. **Runtime access-denial tests (mandatory gate).** Before held-out evaluation, from inside the solver sandbox:
+   - attempt to open each protected and administrative path;
+   - attempt to import `reference_oracle` and `a01.domain.reference`;
+   - attempt to list parent directories;
+   - attempt network egress.
+   
+   Every attempt must fail, and the run manifest must record the test results. A planted canary file outside the mount must remain unreadable.
+6. **Audit.** Scan the run manifest and solver outputs for canaries and protected vocabulary before evaluation.
+
+Until §3 is implemented and its tests pass, results on any held-out set are **not** admissible as scientific evidence.

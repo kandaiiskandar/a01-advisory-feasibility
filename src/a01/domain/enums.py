@@ -118,6 +118,26 @@ class Track(StrEnum):
     DOM = "A01-DOM"
 
 
+class FuelBurden(StrEnum):
+    """ARTIFICIAL ordinal estimate of a trip's fuel burden (D05.1 candidate attribute; A004).
+
+    Solver-visible candidate content, not a gold judgment and not a calibrated quantity.
+    """
+
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+
+
+class Partition(StrEnum):
+    """Leakage-control partition (A001/DR-001, A004/DS-08). Administrative only."""
+
+    SMOKE = "SMOKE"
+    DEVELOPMENT = "DEVELOPMENT"
+    CALIBRATION = "CALIBRATION"
+    HELD_OUT = "HELD_OUT"
+
+
 class PreferenceLanguage(StrEnum):
     """Declared language of the raw preference text (P-13, approved).
 

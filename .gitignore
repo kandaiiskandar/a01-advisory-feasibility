@@ -26,6 +26,7 @@ htmlcov/
 /data/historical/**
 /data/domain_reviewed/**
 /data/protected_references/**
+/data/administrative/**
 /results/runs/**
 /results/summaries/**
 !/data/**/

@@ -1,4 +1,4 @@
-"""Test helpers for P3.1 / P3.1-R1. Builds ARTIFICIAL synthetic cases; no maritime meaning.
+"""Test helpers for P3.1 / P3.1-R1 / P3.2. Builds ARTIFICIAL synthetic cases; no maritime meaning.
 
 Cases are always built through JSON so tests exercise the same strict parsing path as fixture
 files. Expected outcomes are written by hand in the tests, never derived from this module.
@@ -22,6 +22,8 @@ from a01.contracts.clock import FixedClock
 from a01.contracts.results import ContractEvaluation
 from a01.domain.case import AdvisoryCase
 from a01.domain.contract import SyntheticContractSpec
+from a01.domain.reference import PreferenceInterpretation
+from reference_oracle.exhaustive import OracleResult, evaluate_reference
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "p3_1_r1"
@@ -287,3 +289,75 @@ def base_case(
         "user_preferences": {"language": "en", "raw_text": "Artificial preference text."},
         "contract_reference": {"contract_id": "SC-SYN-FIXTURE", "version": "2.0.0"},
     }
+
+
+# ------------------------------------------------------------ P3.2 oracle helpers ----
+def with_fuel(cand: Json, level: str) -> Json:
+    """Give a trip candidate the ARTIFICIAL fuel attribute (requires case schema A01-1.3)."""
+    out = copy.deepcopy(cand)
+    out["trip"]["estimated_fuel_burden"] = level
+    return out
+
+
+def v13(case: Json) -> Json:
+    out = copy.deepcopy(case)
+    out["schema_version"] = "A01-1.3"
+    return out
+
+
+def interp(
+    interpretation_id: str = "I1",
+    hard: tuple[str, bool] | None = None,
+    soft: tuple[Json, ...] = (),
+    postponement: str = "POSTPONEMENT_UNSPECIFIED",
+) -> Json:
+    """``hard=("15:00", False)`` means return strictly before 15:00; True means at or before."""
+    return {
+        "interpretation_id": interpretation_id,
+        "hard_requirements": (
+            [{"kind": "HARD_RETURN_BEFORE", "time": ts(hard[0]), "inclusive": hard[1]}]
+            if hard
+            else []
+        ),
+        "soft_criteria": list(soft),
+        "postponement": postponement,
+    }
+
+
+def low_fuel(weight: int = 1) -> Json:
+    return {"kind": "SOFT_LOW_FUEL", "weight": weight}
+
+
+def soft_return(hhmm: str, inclusive: bool = False, weight: int = 1) -> Json:
+    return {
+        "kind": "SOFT_RETURN_BEFORE",
+        "time": ts(hhmm),
+        "inclusive": inclusive,
+        "weight": weight,
+    }
+
+
+def soft_depart(hhmm: str, weight: int = 1) -> Json:
+    return {"kind": "SOFT_DEPART_NOT_BEFORE", "time": ts(hhmm), "weight": weight}
+
+
+def intent(case_id: str, *interps: Json, override: bool = False) -> Json:
+    return {
+        "schema_version": "A01-INTENT-1.0",
+        "case_id": case_id,
+        "rubric_version": "A01-RUBRIC-1.0",
+        "annotation_basis": "HAND_WORKED_STIPULATED",
+        "interpretations": list(interps) or [interp()],
+        "override_request": override,
+        "protected_canary": "CANARY-TESTKIT",
+    }
+
+
+def oracle(case: Json, gold: Json, contract: Json | None = None) -> OracleResult:
+    """Run the independent oracle on schema-validated JSON documents (shared data format only)."""
+    validated_case = build_case(case).model_dump(mode="json")
+    validated_contract = build_contract(contract).model_dump(mode="json")
+    validated_intent = PreferenceInterpretation.model_validate_json(json.dumps(gold)).model_dump(
+        mode="json"
+    )
+    return evaluate_reference(validated_case, validated_contract, validated_intent)

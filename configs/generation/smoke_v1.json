@@ -1,0 +1,18 @@
+{
+  "config_id": "A01-SYN-SMOKE",
+  "config_version": "1.0.0",
+  "purpose": "SMOKE",
+  "notice": "ARTIFICIAL smoke-test configuration (A004/DS-09). The master seed 20261211 is the provisional value published in D05 Pass 3, so this smoke set is disposable and must never be counted as held-out data. Held-out generation requires a secret, high-entropy seed (A004/DS-07).",
+  "master_seed": 20261211,
+  "families": ["S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12"],
+  "profiles": ["K1", "K2", "K3"],
+  "cases_per_cell": 1,
+  "max_attempts_per_cell": 8,
+  "maximum_cases": 36,
+  "contract_path": "configs/contracts/sc_syn_fixture_v2.json",
+  "outputs": {
+    "public": "data/synthetic/smoke_v1",
+    "administrative": "data/administrative/smoke_v1",
+    "protected": "data/protected_references/smoke_v1"
+  }
+}

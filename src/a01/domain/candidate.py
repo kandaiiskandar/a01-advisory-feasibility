@@ -32,7 +32,7 @@ from a01.domain.base import (
     duplicates,
     require_unique,
 )
-from a01.domain.enums import AdviceKind, RecommendationType
+from a01.domain.enums import AdviceKind, FuelBurden, RecommendationType
 
 RecommendationTypes = Annotated[
     tuple[RecommendationType, ...],
@@ -79,6 +79,11 @@ class CandidateTrip(FrozenModel):
     operating_area_id: Identifier
     vessel_profile_id: Identifier
     exposure_segments: Annotated[tuple[ExposureSegment, ...], MinLen(1)]
+    estimated_fuel_burden: FuelBurden | None = Field(
+        default=None,
+        description="ARTIFICIAL ordinal fuel-burden estimate (case schema A01-1.3; A004). "
+        "Absent in A01-1.2 documents.",
+    )
 
     @model_validator(mode="after")
     def _check_structure(self) -> CandidateTrip:

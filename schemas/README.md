@@ -4,14 +4,17 @@
 
 | File | Model | Audience |
 |---|---|---|
-| `case.schema.json` | `a01.domain.case.AdvisoryCase` (schema_version `A01-1.2`, with `ReferenceTrip` `A01-REFTRIP-1.0`) | deployable original task, the solver-facing source. Contains no administrative or protected reference fields |
-| `case_administration.schema.json` | `a01.domain.administration.CaseAdministration` | administrative only; **never solver-facing** |
+| `case.schema.json` | `a01.domain.case.AdvisoryCase` (schema_version `A01-1.3`, which also accepts `A01-1.2` documents; with `ReferenceTrip` `A01-REFTRIP-1.0`) | deployable original task, the solver-facing source. Contains no administrative or protected reference fields. `A01-1.3` adds the ARTIFICIAL optional trip attribute `estimated_fuel_burden` (A004/DS-04) |
+| `case_administration.schema.json` | `a01.domain.administration.CaseAdministration` (`A01-ADMIN-1.0` or `A01-ADMIN-1.1`) | administrative only; **never solver-facing**. 1.1 adds partition, leakage component and measured complexity (A004/DS-08) |
 | `contract.schema.json` | `a01.domain.contract.SyntheticContractSpec` | ARTIFICIAL synthetic contract (`SC-SYN-COMPOSE/2`, frozen in P3.1-R1) |
 | `contract_evaluation.schema.json` | `a01.contracts.results.ContractEvaluation` (serialization mode) | evaluation output |
+| `artifact_manifest.schema.json` | `a01.domain.artifacts.ArtifactManifest` (`A01-ARTIFACT-1.0`) | external artifact manifests (A004/DS-06; `docs/implementation/ARTIFACT_MANIFEST_SPECIFICATION.md`) |
+| `preference_interpretation.schema.json` | `a01.domain.reference.PreferenceInterpretation` (`A01-INTENT-1.0`) | **PROTECTED**, never solver-facing: gold interpretation under the ARTIFICIAL rubric `A01-RUBRIC-1.0` |
+| `reference_record.schema.json` | `a01.domain.reference.ReferenceRecord` (`A01-REF-1.0`) | **PROTECTED**, never solver-facing: independent oracle output (A004/DS-05) |
 
-Protected reference, advisory output and run schemas are deferred (P3.2 / P3.5 / P3.6–P3.7).
+Advisory output and run schemas are deferred (P3.5 / P3.6–P3.7).
 
-**Historical versions.** `history/p3_1/` holds the four schemas generated in P3.1 (commit `852e795`; case `A01-1.1`, contract `SC-SYN-COMPOSE/1`), byte-identical and frozen. They are not regenerated and are not accepted by the current models. Their hashes are pinned in `docs/implementation/HISTORICAL_ARTIFACTS.sha256` and checked by `tests/integration/test_historical_artifacts.py`.
+**Historical versions.** `history/p3_1/` holds the four schemas generated in P3.1 (commit `852e795`; case `A01-1.1`, contract `SC-SYN-COMPOSE/1`), byte-identical and frozen. They are not regenerated and are not accepted by the current models. Their hashes are pinned in `docs/implementation/HISTORICAL_ARTIFACTS.sha256` and checked by `tests/integration/test_historical_artifacts.py`. `history/p3_1_r1/` holds the four schemas of P3.1-R1 (commit `21e61a2`; case `A01-1.2`, admin `A01-ADMIN-1.0`), frozen by P3.2 with hashes in `docs/implementation/HISTORICAL_ARTIFACTS_P3_1_R1.sha256`.
 
 ## Constraints NOT expressed in the generated JSON Schema
 
@@ -31,6 +34,7 @@ A document that passes JSON Schema validation can still be rejected by the Pydan
 | G10 | Reference trip (P3.1-R1): `duration_seconds` equals the actual elapsed time between the timezone-aware instants; departure ≥ `request_time`; trip inside the horizon; operating area and vessel equal the operational context; `route_signature` repeats no area consecutively | `ReferenceTrip` / `AdvisoryCase` validators |
 | G11 | Advice internal consistency (P3.1-R1): GO and scheduled DELAY require a trip; unscheduled DELAY has no trip and no duration; explicit departure / replacement departure equals the trip departure; explicit duration equals the trip's elapsed time | `CandidatePlan` validator |
 | G12 | Contract selectors (P3.1-R1): condition and selector attributes are disjoint; `CANDIDATE_ATTRIBUTE` selectors reference declared selector attributes; selector names must not suggest protected content (heuristic); selector values must be definite at binding | `SyntheticContractSpec` validator, `bind()` |
+| G13 | P3.2 schemas: `estimated_fuel_burden` forbidden in `A01-1.2` documents; `A01-ADMIN-1.1` requires partition and leakage component (1.0 forbids them); unique interpretation ids and soft-criterion kinds; `ADVISE` patterns carry a plan id and other statuses none; manifest access class matches its kind, file paths unique and relative without `.`/`..` segments, public manifests carry no seed, configuration hash or protected path | model validators |
 
 Not schema constraints at all, by design (A003/OD-5): a candidate whose declared types differ from its derived scope, or whose operating area, vessel or route differs from the reference trip, is **well-formed**. It is excluded or marked unsupported by the evaluator with explicit reasons, so adversarial (S11b) candidates remain representable.
 

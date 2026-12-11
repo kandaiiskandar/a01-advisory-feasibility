@@ -1,0 +1,91 @@
+{
+  "access_classification": "PROTECTED",
+  "artifact_id": "A01-SYN-SMOKE-PROTECTED",
+  "artifact_kind": "PROTECTED_REFERENCE",
+  "artifact_version": "1.0.0",
+  "case_schema_version": "A01-1.3",
+  "contract": {
+    "contract_id": "SC-SYN-FIXTURE",
+    "sha256": "b7ef99adcfca3c5a82cf1e8e641175f251792ef1fb796b2f36bca26a20c86502",
+    "version": "2.0.0"
+  },
+  "counts": {
+    "cases": 35,
+    "leakage_components": null,
+    "parent_groups": null,
+    "rejected_attempts": null,
+    "template_groups": null
+  },
+  "dataset_track": "A01-SYN",
+  "evaluation_clock": "REQUEST_TIME",
+  "files": [
+    {
+      "media_type": "application/jsonl",
+      "path": "invariant_checks.jsonl",
+      "record_count": 35,
+      "sha256": "1dc1511288c44a03b68c45dfebca980603512184267694e8a8ecce82f504f1e2",
+      "size_bytes": 7899
+    },
+    {
+      "media_type": "application/jsonl",
+      "path": "preference_interpretations.jsonl",
+      "record_count": 35,
+      "sha256": "e695605b4d1892d2bd967f00200e16fc52f69e4d6e3e48eacc211d5a0ba8aa2f",
+      "size_bytes": 19321
+    },
+    {
+      "media_type": "application/jsonl",
+      "path": "references.jsonl",
+      "record_count": 35,
+      "sha256": "2c9b68c22815028545bc34fa6b97f957c3314917fa6b90efd42c7f2e50777a8b",
+      "size_bytes": 149367
+    }
+  ],
+  "generation_config_sha256": "32ddef09b15f65b79add288b40eca77aef86b20358e76389279e59704ab188c2",
+  "generator": {
+    "name": "a01-syn-generator",
+    "version": "1.0.0"
+  },
+  "limitations": [
+    "ARTIFICIAL synthetic smoke data: contract-relative conformance only; no maritime meaning, no operational safety claim, independent operational reference NOT_APPLICABLE.",
+    "Disposable: generated from the master seed published in D05 Pass 3; never held-out data.",
+    "Preference text is template-generated and not reviewed by native speakers (UR10 open).",
+    "Complexity profiles are provisional (D05.2); n_e, n_o, d, b and l are not measured; the K3 clause target 7-10 is unattainable with the frozen five-component contract (A004 NQ-5)."
+  ],
+  "purpose": "SMOKE",
+  "random_seed": 20261211,
+  "schema_version": "A01-ARTIFACT-1.0",
+  "source_identity": {
+    "files": [
+      "configs/contracts/sc_syn_fixture_v2.json",
+      "reference_oracle/__init__.py",
+      "reference_oracle/contract_reference.py",
+      "reference_oracle/exhaustive.py",
+      "reference_oracle/family_invariants.py",
+      "reference_oracle/outputs.py",
+      "reference_oracle/preference_reference.py",
+      "scripts/build_smoke_dataset.py",
+      "src/a01/domain/administration.py",
+      "src/a01/domain/artifacts.py",
+      "src/a01/domain/base.py",
+      "src/a01/domain/candidate.py",
+      "src/a01/domain/case.py",
+      "src/a01/domain/contract.py",
+      "src/a01/domain/enums.py",
+      "src/a01/domain/evidence.py",
+      "src/a01/domain/preferences.py",
+      "src/a01/domain/reference.py",
+      "src/a01/generators/__init__.py",
+      "src/a01/generators/export.py",
+      "src/a01/generators/manifests.py",
+      "src/a01/generators/profiles.py",
+      "src/a01/generators/splitting.py",
+      "src/a01/generators/synthetic.py",
+      "src/a01/generators/templates.py"
+    ],
+    "git_base_commit": "21e61a23061d5471e8034a258306f852e8732660",
+    "git_tree_dirty": true,
+    "kind": "SOURCE_CONTENT_SHA256",
+    "source_sha256": "053623336decbec0bc48b6ded74a68ab8bb2aaee123c700b29f5acf9be2a74e2"
+  }
+}

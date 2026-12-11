@@ -1,0 +1,14 @@
+== verify_source_integrity
+exit=0
+28 entries, 28 passed, 0 failed
+== shasum -a 256 -c MANIFEST.sha256
+exit=0
+OK lines: 28
+== shasum -c HISTORICAL_ARTIFACTS.sha256
+exit=0
+OK lines: 17
+== shasum -c HISTORICAL_ARTIFACTS_P3_1_R1.sha256
+exit=0
+OK lines: 13
+== git diff --stat vs 21e61a2: 28 V1.0 originals, MANIFEST.sha256, HISTORICAL_ARTIFACTS.sha256, contracts, P3.1 and R1 fixtures, P3.1 schema history, Amendments 001-003, P3.0/P3.1/P3.1-R1 reports
+(empty above = unchanged)

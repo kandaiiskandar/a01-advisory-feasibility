@@ -1,0 +1,4 @@
+== generator invariant probe (40 master seeds x 35 cells, attempt 0)
+exit=0
+draws=1400 {'accepted': 1400}
+failures=[]

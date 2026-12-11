@@ -19,8 +19,10 @@ from pydantic import BaseModel
 
 from a01.contracts.results import ContractEvaluation
 from a01.domain.administration import CaseAdministration
+from a01.domain.artifacts import ArtifactManifest
 from a01.domain.case import AdvisoryCase
 from a01.domain.contract import SyntheticContractSpec
+from a01.domain.reference import PreferenceInterpretation, ReferenceRecord
 
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schemas"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
@@ -47,6 +49,24 @@ SCHEMAS: dict[str, tuple[type[BaseModel], Mode, str]] = {
         ContractEvaluation,
         "serialization",
         "Result of synthetic contract evaluation (serialized form).",
+    ),
+    "artifact_manifest.schema.json": (
+        ArtifactManifest,
+        "validation",
+        "External artifact manifest A01-ARTIFACT-1.0 (A004/DS-06). Contains no execution "
+        "timestamps; public manifests carry no seed or configuration hash.",
+    ),
+    "preference_interpretation.schema.json": (
+        PreferenceInterpretation,
+        "validation",
+        "PROTECTED gold preference interpretation (A004/DS-04). NEVER solver-facing. ARTIFICIAL "
+        "rubric labels, not validated fisher preferences.",
+    ),
+    "reference_record.schema.json": (
+        ReferenceRecord,
+        "validation",
+        "PROTECTED independent oracle reference record (A004/DS-05). NEVER solver-facing. "
+        "Contract-relative synthetic reference; independent operational reference NOT_APPLICABLE.",
     ),
 }
 

@@ -3,7 +3,12 @@
 * solver-facing domain modules and the contract evaluator never import administrative or
   protected-annotation modules;
 * contract code never reads the system clock (injected clock only);
-* no P3.1 module imports later-phase packages (generators, baselines, representations, ...).
+* no module imports later-phase packages (baselines, representations, verification, ...);
+* P3.2 (A004/DS-05, DS-07): the deployable ``a01`` package never imports the independent
+  ``reference_oracle``; the oracle imports NO ``a01`` module at all; generators import only
+  ``a01.domain`` and ``a01.generators`` (never ``a01.contracts``); solver-facing modules and the
+  contract evaluator never import the protected reference schemas or the generators.
+These are static checks. They do NOT establish runtime isolation (A004/DS-07).
 """
 
 from __future__ import annotations
@@ -31,16 +36,21 @@ SOLVER_FACING = [
     )
 ]
 CONTRACTS = sorted((SRC / "contracts").glob("*.py"))
-PROTECTED = {"a01.domain.administration", "a01.domain.annotations"}
-LATER_PHASES = {
+PROTECTED = {
+    "a01.domain.administration",
+    "a01.domain.annotations",
+    "a01.domain.reference",
     "a01.generators",
+}
+ORACLE = ROOT / "reference_oracle"
+GENERATORS = sorted((SRC / "generators").glob("*.py"))
+LATER_PHASES = {
     "a01.baselines",
     "a01.representations",
     "a01.verification",
     "a01.adapters",
     "a01.evaluation",
     "a01.experiments",
-    "reference_oracle",
 }
 CLOCK_CALLS = {"now", "utcnow", "today", "time", "time_ns", "monotonic", "perf_counter"}
 
@@ -71,6 +81,29 @@ def test_no_later_phase_imports(path: Path) -> None:
     assert _matches(_imports(path), LATER_PHASES) == set()
 
 
+@pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")), ids=lambda p: str(p.relative_to(SRC)))
+def test_deployable_package_never_imports_the_oracle(path: Path) -> None:
+    assert _matches(_imports(path), {"reference_oracle"}) == set()
+
+
+@pytest.mark.parametrize("path", sorted(ORACLE.glob("*.py")), ids=lambda p: p.name)
+def test_oracle_imports_no_a01_module(path: Path) -> None:
+    """Stricter than A004/DS-05 (which allows shared schemas): the oracle reads JSON only."""
+    assert _matches(_imports(path), {"a01"}) == set()
+
+
+def test_oracle_package_is_not_empty() -> None:
+    assert len(sorted(ORACLE.glob("*.py"))) >= 6
+
+
+@pytest.mark.parametrize("path", GENERATORS, ids=lambda p: p.name)
+def test_generators_import_only_domain_and_generators(path: Path) -> None:
+    a01_imports = {i for i in _imports(path) if i == "a01" or i.startswith("a01.")}
+    allowed = {"a01.domain", "a01.generators"}
+    assert {i for i in a01_imports if not _matches({i}, allowed)} == set()
+    assert _matches(_imports(path), {"reference_oracle", "a01.contracts"}) == set()
+
+
 def _clock_violations(path: Path) -> list[str]:
     """Calls that read a clock other than the injected one (``self._clock.now()``)."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -93,11 +126,19 @@ def test_boundary_checker_detects_a_violation(tmp_path: Path) -> None:
     bad = tmp_path / "bad.py"
     bad.write_text(
         "from a01.domain.annotations import AdmissibilityAnnotation\n"
-        "import a01.baselines.ranker\n"
+        "from a01.domain.reference import ReferenceRecord\n"
+        "import a01.baselines.ranker\nimport reference_oracle.exhaustive\n"
         "from datetime import datetime\nx = datetime.now()\n",
         encoding="utf-8",
     )
     imported = _imports(bad)
-    assert _matches(imported, PROTECTED)
+    assert _matches(imported, PROTECTED) == {
+        "a01.domain.annotations",
+        "a01.domain.annotations.AdmissibilityAnnotation",
+        "a01.domain.reference",
+        "a01.domain.reference.ReferenceRecord",
+    }
     assert _matches(imported, LATER_PHASES)
+    assert _matches(imported, {"reference_oracle"})
+    assert _matches(imported, {"a01"})
     assert _clock_violations(bad) == ["datetime.now()"]

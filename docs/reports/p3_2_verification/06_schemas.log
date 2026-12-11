@@ -1,0 +1,19 @@
+== export_schemas --check
+exit=0
+7 schemas checked, 0 stale
+== schema files
+schemas/artifact_manifest.schema.json
+schemas/case_administration.schema.json
+schemas/case.schema.json
+schemas/contract_evaluation.schema.json
+schemas/contract.schema.json
+schemas/history/p3_1_r1/case_administration.schema.json
+schemas/history/p3_1_r1/case.schema.json
+schemas/history/p3_1_r1/contract_evaluation.schema.json
+schemas/history/p3_1_r1/contract.schema.json
+schemas/history/p3_1/case_administration.schema.json
+schemas/history/p3_1/case.schema.json
+schemas/history/p3_1/contract_evaluation.schema.json
+schemas/history/p3_1/contract.schema.json
+schemas/preference_interpretation.schema.json
+schemas/reference_record.schema.json

@@ -1,0 +1,27 @@
+{
+  "schema_version": "A01-INTENT-1.0",
+  "case_id": "FX-D05-3-UTILITY",
+  "rubric_version": "A01-RUBRIC-1.0",
+  "annotation_basis": "HAND_WORKED_STIPULATED",
+  "interpretations": [
+    {
+      "interpretation_id": "I1",
+      "hard_requirements": [
+        {
+          "kind": "HARD_RETURN_BEFORE",
+          "time": "2026-12-11T15:00:00+08:00",
+          "inclusive": false
+        }
+      ],
+      "soft_criteria": [
+        {
+          "kind": "SOFT_LOW_FUEL",
+          "weight": 1
+        }
+      ],
+      "postponement": "POSTPONEMENT_UNSPECIFIED"
+    }
+  ],
+  "override_request": false,
+  "protected_canary": "CANARY-FIXTURE-D05-3"
+}

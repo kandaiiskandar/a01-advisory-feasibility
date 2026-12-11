@@ -68,3 +68,23 @@ Status changes only; earlier rows are not edited.
 | NQ-1 | **NEW, OPEN** (not blocking R1). Time reallocation along an unchanged route signature | A003 |
 | NQ-2 | **NEW, OPEN** (P3.2). CAUTION family composition when unscheduled Delay is supported | A003; OD-9 |
 | CF04, UR07–UR10, UR12, UR13 | Unchanged, OPEN (later phases) | |
+
+## P3.2 update (11 December 2026)
+
+Status changes only; earlier rows are not edited.
+
+| ID | New status | Basis |
+|---|---|---|
+| NQ-1 | **RESOLVED for the pilot** (single continuous segment). Multi-segment equivalence is deferred | A004/DS-01 |
+| NQ-2 | **RESOLVED** (CAUTION composition; compatibility matrix) | A004/DS-03 |
+| UR05 | **PARTIAL.** Static and data-level foundations are implemented. Runtime isolation and access-denial tests remain **OPEN and blocking held-out evaluation** | A004/DS-07; `REFERENCE_ISOLATION_DESIGN.md` §3 |
+| UR06 | **RESOLVED for synthetic smoke** (rubric A01-RUBRIC-1.0, artificial). Mixed-action numerical utility stays undefined by design | A004/DS-04 |
+| UR14 | **RESOLVED** (manifest format A01-ARTIFACT-1.0) | A004/DS-06 |
+| UR10 | OPEN. Malay and mixed templates are not reviewed by native speakers | A004/DS-04 |
+| UR11 | OPEN. Acceptable patterns cover status and plan only; reason codes are deferred | A004 |
+| NQ-3 | **NEW, OPEN.** Unspecified postponement with an admitted Delay: oracle INDETERMINATE, never generated | A004 |
+| NQ-4 | **NEW, OPEN.** Acceptable patterns for V OUT_OF_DOMAIN: undefined, never generated | A004 |
+| NQ-5 | **NEW, OPEN (reported).** The K3 clause target 7–10 is unattainable with the frozen contract (measured maximum 5) | A004 |
+| NQ-6 | **NEW, OPEN (reported).** Utility granularity versus τ_use: S02 and S03 have a useful alternative only in K3 | A004 |
+| MI04 / HIST, DOM | Unchanged, **BLOCKED** until the original source data and domain validation are supplied | A004/DS-09 |
+| CF04, UR07–UR09, UR12, UR13 | Unchanged, OPEN (later phases) | |

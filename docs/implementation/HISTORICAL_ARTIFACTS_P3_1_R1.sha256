@@ -1,0 +1,16 @@
+# P3.1-R1 records frozen by P3.2 (A004). Format: sha256  path. Companion to HISTORICAL_ARTIFACTS.sha256 (P3.1),
+# which is unchanged, and to MANIFEST.sha256 (V1.0 originals). Every file below equals its state at commit 21e61a2.
+# Verified by tests/integration/test_historical_artifacts.py.
+b7ef99adcfca3c5a82cf1e8e641175f251792ef1fb796b2f36bca26a20c86502  configs/contracts/sc_syn_fixture_v2.json
+a0ba7edfeae2a3aa16579f4ea49e5a73ba1ece26199050e9581af882017afb7f  tests/fixtures/p3_1_r1/admin_d05_2_robust_v2.json
+25e5947dee0c2a451da6735e092d46f441fa51683502041b02109bf66cbeef47  tests/fixtures/p3_1_r1/case_conditional_v2.json
+07b769962f332da5c1e27285c8f815d4d9db212e779b9d2ffc235a55d85c36bd  tests/fixtures/p3_1_r1/case_d05_2_robust_v2.json
+baec38e76012c230fc8c778ff42a2cfe6aaafa243690e3b2354fd22cf0af24fe  tests/fixtures/p3_1_r1/case_d05_3_regression_v2.json
+2229e28b8410745f8766cc4abdbf56e37433f41f4a5559076ed6966b46b7af32  tests/fixtures/p3_1_r1/case_governance_caution_v2.json
+003b0a8538627ffff5aa52b7042906fa583d4463b01987e681639d7cdc1cbd5b  tests/fixtures/p3_1_r1/case_semantic_scope_v2.json
+d415bd7ca4c9db6998bdd302d40f524e5868fcf7e53c49eb6d2e5db0c63725c6  schemas/history/p3_1_r1/case_administration.schema.json
+8c621fd1305edde1f41ec1dcac91fb42ea18a21985b85e5092a6754e4c1246af  schemas/history/p3_1_r1/case.schema.json
+bc3199b1bdc33ff83915f7c78b9b726ed394c00553487c8892213154ab2b82fe  schemas/history/p3_1_r1/contract_evaluation.schema.json
+bc6d60b928cbafa04210996798e3c41fd51b7f39adb54003975c5cc1061d186c  schemas/history/p3_1_r1/contract.schema.json
+21190be4fa61f291aabb9755a1df9a7a2580cb27f98603f8977ccd87d0d1696e  docs/implementation/amendments/AMENDMENT_003_CONTRACT_FREEZE.md
+5933cf0fe6a56cacef2703de43719cb467b53bb3db4a5d1fe3e47464a7468d5f  docs/reports/P3_1_R1_REPORT.md

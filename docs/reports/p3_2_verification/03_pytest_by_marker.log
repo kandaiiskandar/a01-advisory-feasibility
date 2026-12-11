@@ -1,0 +1,23 @@
+== -m unit
+exit=0
+........................................................................ [ 90%]
+...........................................................              [100%]
+635 passed, 333 deselected in 0.65s
+== -m integration
+exit=0
+........................................................................ [ 68%]
+..................................................................       [100%]
+210 passed, 758 deselected in 1.14s
+== -m property
+exit=0
+..............                                                           [100%]
+14 passed, 954 deselected in 2.26s
+== -m regression
+exit=0
+................................................                         [100%]
+48 passed, 920 deselected in 0.19s
+== -m leakage
+exit=0
+SKIPPED [1] tests/leakage/test_public_export_isolation.py:158: LK08 NOT APPLICABLE in P3.2: no T0-T3 transformation exists (P3.4)
+SKIPPED [1] tests/leakage/test_public_export_isolation.py:163: LK10 NOT APPLICABLE in P3.2: no experiment or test-set tuning exists
+59 passed, 2 skipped, 907 deselected in 0.21s

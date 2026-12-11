@@ -58,3 +58,15 @@ P3.1 records are frozen. Their hashes are pinned in `docs/implementation/HISTORI
 - the original P3.1 plan.
 
 Revisions are always new versioned files: `*_v2.json`, `tests/fixtures/p3_1_r1/`, `schemas/history/`.
+
+## P3.2 update (A004/DS-06, DS-07)
+
+- The external-artifact manifest format is now `A01-ARTIFACT-1.0` (`ARTIFACT_MANIFEST_SPECIFICATION.md`).
+- `data/administrative/**` is added to the ignore rules.
+- The disposable smoke set's payloads are kept outside Git. Its three manifests are committed:
+  - `data/synthetic/smoke_v1/smoke_v1.public.manifest.json`;
+  - `data/administrative/smoke_v1/smoke_v1.administrative.manifest.json`;
+  - `data/protected_references/smoke_v1/smoke_v1.protected.manifest.json`.
+- The payloads are regenerable bit-for-bit with `scripts/build_smoke_dataset.py`.
+- P3.1-R1 records are frozen in `HISTORICAL_ARTIFACTS_P3_1_R1.sha256`.
+- Runtime reference isolation is still not provided (`REFERENCE_ISOLATION_DESIGN.md` §3).

@@ -1,0 +1,100 @@
+== make check
+exit=0
+uv run --locked ruff check .
+All checks passed!
+uv run --locked ruff format --check .
+87 files already formatted
+uv run --locked mypy
+Success: no issues found in 78 source files
+uv run --locked python scripts/export_schemas.py --check
+7 schemas checked, 0 stale
+uv run --locked pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: <REPO>
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.44
+collected 968 items
+
+tests/integration/test_historical_artifacts.py ......................... [  2%]
+........                                                                 [  3%]
+tests/integration/test_json_schemas.py ................................. [  6%]
+.........                                                                [  7%]
+tests/integration/test_module_boundaries.py ............................ [ 10%]
+........................................................................ [ 18%]
+..............                                                           [ 19%]
+tests/integration/test_production_oracle_agreement.py ..                 [ 19%]
+tests/integration/test_smoke_dataset.py .........                        [ 20%]
+tests/integration/test_source_integrity.py ..........                    [ 21%]
+tests/leakage/test_public_export_isolation.py ......................ss   [ 24%]
+tests/leakage/test_reference_access_boundaries.py ...................... [ 26%]
+...............                                                          [ 27%]
+tests/property/test_contract_properties.py ............                  [ 29%]
+tests/property/test_dataset_properties.py ..                             [ 29%]
+tests/regression/test_hand_worked_fixtures.py ........                   [ 30%]
+tests/regression/test_oracle_hand_worked.py ............................ [ 33%]
+............                                                             [ 34%]
+tests/unit/contracts/test_admissibility.py ............................. [ 37%]
+..........................................                               [ 41%]
+tests/unit/contracts/test_binding.py ...............                     [ 43%]
+tests/unit/contracts/test_governance.py ................................ [ 46%]
+......................                                                   [ 48%]
+tests/unit/contracts/test_semantic_scope.py ............................ [ 51%]
+................................................                         [ 56%]
+tests/unit/contracts/test_uncertainty.py ......                          [ 57%]
+tests/unit/contracts/test_validity.py .........................          [ 59%]
+tests/unit/domain/test_administration_schema.py ..........               [ 60%]
+tests/unit/domain/test_case_schema.py .................................. [ 64%]
+...................                                                      [ 66%]
+tests/unit/domain/test_contract_schema.py .............................. [ 69%]
+........                                                                 [ 70%]
+tests/unit/domain/test_enums.py ..........                               [ 71%]
+tests/unit/domain/test_immutability.py ................................. [ 74%]
+..............                                                           [ 76%]
+tests/unit/domain/test_p3_2_schemas.py .........                         [ 77%]
+tests/unit/domain/test_reference_trip_and_advice_schema.py ............. [ 78%]
+..........................                                               [ 81%]
+tests/unit/generators/test_generator.py ................................ [ 84%]
+........................................................................ [ 91%]
+.......                                                                  [ 92%]
+tests/unit/generators/test_splitting.py .....                            [ 93%]
+tests/unit/oracle/test_oracle_semantics.py ............................. [ 96%]
+                                                                         [ 96%]
+tests/unit/test_dependency_policy.py ....                                [ 96%]
+tests/unit/test_package_scaffold.py .................................    [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/leakage/test_public_export_isolation.py:158: LK08 NOT APPLICABLE in P3.2: no T0-T3 transformation exists (P3.4)
+SKIPPED [1] tests/leakage/test_public_export_isolation.py:163: LK10 NOT APPLICABLE in P3.2: no experiment or test-set tuning exists
+======================== 966 passed, 2 skipped in 3.85s ========================
+uv run --locked python scripts/verify_source_integrity.py
+OK    ACCEPTANCE_CRITERIA.md  [OK]
+OK    AGENTS.md  [OK]
+OK    CLAUDE.md  [OK]
+OK    IMPLEMENTATION_PLAN.md  [OK]
+OK    README.md  [OK]
+OK    RESEARCH_CONTEXT.md  [OK]
+OK    SOURCE_REGISTER.md  [OK]
+OK    docs/implementation/DECISION_REGISTER.md  [OK]
+OK    docs/implementation/KNOWN_LIMITATIONS.md  [OK]
+OK    docs/implementation/TRACEABILITY_MATRIX.md  [OK]
+OK    docs/prior_research/AAI2026_DATASET_PROVENANCE.md  [OK]
+OK    docs/prior_research/AAI2026_RESEARCH_CONTEXT.md  [OK]
+OK    docs/research/D01_LITERATURE_FINDINGS.md  [OK]
+OK    docs/research/D02_MATHEMATICAL_FOUNDATIONS.md  [OK]
+OK    docs/research/D03_CAPABILITY_VERIFICATION.md  [OK]
+OK    docs/research/D04_FORMAL_SPECIFICATION.md  [OK]
+OK    docs/research/D05_PASS_1_ADVISORY_TASK.md  [OK]
+OK    docs/research/D05_PASS_2_DATASET_DESIGN.md  [OK]
+OK    docs/research/D05_PASS_3_IMPLEMENTATION.md  [OK]
+OK    references/P01-P05/A_further_study_on_simplification_of_decision_tables.pdf  [OK]
+OK    references/P01-P05/abel20a.pdf  [OK]
+OK    references/P01-P05/liu2017robust.pdf  [OK]
+OK    references/P01-P05/poli23a.pdf  [OK]
+OK    references/P06-P10/2023.findings-emnlp.828.pdf  [OK]
+OK    references/P06-P10/2024.findings-naacl.264.pdf  [OK]
+OK    references/P06-P10/2406.18665v4.pdf  [OK]
+OK    references/P06-P10/2504.03635v5.pdf  [OK]
+OK    references/P06-P10/2602.03814v2.pdf  [OK]
+28 entries, 28 passed, 0 failed

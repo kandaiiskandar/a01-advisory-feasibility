@@ -1,0 +1,18 @@
+== date
+2026-12-11T15:20:47Z
+== base commit (P3.2 changes uncommitted at verification time)
+21e61a23061d5471e8034a258306f852e8732660
+== uv
+uv 0.13.14 (Homebrew 2026-12-10 aarch64-apple-darwin)
+== uv lock --check
+exit=0
+Using CPython 3.12.16
+Resolved 28 packages in 5ms
+== uv sync --locked (fresh env)
+exit=0
+ + types-jsonschema==4.26.0.20261006
+ + types-psutil==7.2.2.20261206
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+== python
+3.12.16 (main, Dec  1 2026, 15:46:38) [Clang 23.1.3 ]

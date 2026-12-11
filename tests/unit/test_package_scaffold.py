@@ -13,9 +13,8 @@ import a01
 
 pytestmark = pytest.mark.unit
 
-IMPLEMENTED_SUBPACKAGES = ("domain", "contracts")  # P3.1
+IMPLEMENTED_SUBPACKAGES = ("domain", "contracts", "generators")  # P3.1; generators P3.2
 PLANNED_SUBPACKAGES = (
-    "generators",
     "baselines",
     "representations",
     "verification",

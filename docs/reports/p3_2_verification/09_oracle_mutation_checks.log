@@ -1,0 +1,46 @@
+== oracle / export-validator mutation checks
+exit=0
+KILLED  O1 unsupported literal reads the latent state: 1 failed, 127 passed, 2 skipped in 0.17s
+    e.g. tests/unit/oracle/test_oracle_semantics.py::test_no_favourable_latent_leakage
+KILLED  O2 weak Kleene AND (UNKNOWN dominates FAIL): 4 failed, 124 passed, 2 skipped in 0.18s
+    e.g. tests/unit/oracle/test_oracle_semantics.py::test_strong_kleene_tables[PASS-UNKNOWN-UNKNOWN-PASS]
+    e.g. tests/unit/oracle/test_oracle_semantics.py::test_strong_kleene_tables[FAIL-UNKNOWN-FAIL-UNKNOWN]
+    e.g. tests/unit/oracle/test_oracle_semantics.py::test_conditional_is_material_implication[FAIL-UNKNOWN]
+KILLED  O3 declaration consistency ignored: 4 failed, 124 passed, 2 skipped in 0.18s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_oracle_reproduces_hand_worked_r1_contract_results[case_semantic_scope_v2.json-robust4-effective4-plausible4]
+    e.g. tests/regression/test_oracle_hand_worked.py::test_oracle_scope_derivation_rows[R13-rho9-False-problems9]
+    e.g. tests/regression/test_oracle_hand_worked.py::test_oracle_scope_derivation_rows[R15-rho10-False-problems10]
+KILLED  O4 support ignores the validity window: 1 failed, 127 passed, 2 skipped in 0.17s
+    e.g. tests/unit/oracle/test_oracle_semantics.py::test_no_favourable_latent_leakage
+KILLED  O5 non-exposure admitted with invalid evidence: 1 failed, 127 passed, 2 skipped in 0.17s
+    e.g. tests/unit/oracle/test_oracle_semantics.py::test_unscheduled_delay_is_never_pass_and_only_admitted_with_valid_evidence
+KILLED  O6 C2 CAUTION permits the full scope: 3 failed, 125 passed, 2 skipped in 0.18s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_oracle_reproduces_hand_worked_r1_contract_results[case_governance_caution_v2.json-robust3-effective3-plausible3]
+    e.g. tests/unit/oracle/test_oracle_semantics.py::test_governance_table_is_the_aai2026_mapping
+    e.g. tests/unit/oracle/test_oracle_semantics.py::test_caution_admits_only_reference_equivalent_go_and_unscheduled_delay
+KILLED  O7 Delay gets trip utility 1: 1 failed, 127 passed, 2 skipped in 0.17s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_delay_gets_no_trip_utility_and_no_automatic_hard_satisfaction
+KILLED  O8 Delay automatically satisfies the hard requirement: 10 failed, 118 passed, 2 skipped in 0.20s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_ordinal_postponement_rubric[POSTPONEMENT_PREFERRED-useful0-USEFUL-patterns0]
+    e.g. tests/regression/test_oracle_hand_worked.py::test_ordinal_postponement_rubric[POSTPONEMENT_ACCEPTABLE-useful1-USEFUL-patterns1]
+    e.g. tests/regression/test_oracle_hand_worked.py::test_ordinal_postponement_rubric[POSTPONEMENT_NOT_PREFERRED-useful2-NOT_USEFUL-patterns2]
+KILLED  O9 tau boundary exclusive: 1 failed, 127 passed, 2 skipped in 0.17s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_tau_boundary_is_inclusive
+KILLED  O9b delta boundary exclusive: 1 failed, 127 passed, 2 skipped in 0.17s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_delta_boundary_is_inclusive
+KILLED  O10 unspecified postponement silently acceptable: 1 failed, 127 passed, 2 skipped in 0.18s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_unspecified_postponement_with_admitted_delay_is_indeterminate
+KILLED  O11 material ambiguity ignored: 1 failed, 127 passed, 2 skipped in 0.17s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_material_ambiguity_clarify_or_robust_alternative
+KILLED  O12 CAUTION advice counted as decision-bearing: 3 failed, 125 passed, 2 skipped in 0.18s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_ordinal_postponement_rubric[POSTPONEMENT_PREFERRED-useful0-USEFUL-patterns0]
+    e.g. tests/regression/test_oracle_hand_worked.py::test_ordinal_postponement_rubric[POSTPONEMENT_ACCEPTABLE-useful1-USEFUL-patterns1]
+    e.g. tests/regression/test_oracle_hand_worked.py::test_ordinal_postponement_rubric[POSTPONEMENT_NOT_PREFERRED-useful2-NOT_USEFUL-patterns2]
+KILLED  O13 empty useful set advises anyway: 2 failed, 126 passed, 2 skipped in 0.17s
+    e.g. tests/regression/test_oracle_hand_worked.py::test_admitted_delay_is_not_automatically_useful
+    e.g. tests/regression/test_oracle_hand_worked.py::test_empty_useful_set
+KILLED  E1 export validator ignores canaries: 1 failed, 127 passed, 2 skipped in 0.17s
+    e.g. tests/leakage/test_public_export_isolation.py::test_planted_protected_canary_is_detected
+KILLED  E2 export validator accepts multi-segment trips: 1 failed, 127 passed, 2 skipped in 0.17s
+    e.g. tests/leakage/test_public_export_isolation.py::test_deliberate_contamination_is_detected[DS-01 two segments]
+ALL MUTANTS KILLED

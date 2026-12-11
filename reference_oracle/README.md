@@ -1,15 +1,23 @@
-# Reference oracle — boundary statement (P3.0 placeholder)
+# reference_oracle: independent exhaustive reference (A004/DS-05)
 
-**Status: NOT IMPLEMENTED.** Scheduled for P3.2 (IMPLEMENTATION_PLAN.md); requires explicit researcher authorization.
+Conventional evaluation infrastructure for A01-SYN. Not SPATA, not deployable, not in the `a01` wheel.
 
-Planned modules: `exhaustive.py`, `preference_reference.py`, `utility_reference.py`, `validate_fixtures.py`.
+| Module | Determines |
+|---|---|
+| `contract_reference.py` | Evidence validity; plausible states; candidate-specific support; applicable clauses; Strong Kleene results; robust trip admission; non-exposure admission; derived scope; declaration consistency; governance permission; effective admissibility |
+| `preference_reference.py` | Hard requirements; exact utilities; useful sets (fixed-point or ordinal) |
+| `outputs.py` | Acceptable output patterns; protected population class |
+| `family_invariants.py` | S01–S12 behavioural invariants, over oracle results only |
+| `exhaustive.py` | Entry point `evaluate_reference(case, contract, intent)` |
 
-## Independence rules (AGENTS.md; D04 §10; D05 Pass 2–3)
-- The oracle independently evaluates the **original** case by exhaustive enumeration over the finite plausible-state set and candidate set.
-- It may share immutable schemas and the written/declarative specification only. It must **not** import the tested contract evaluator, preference parser, ranker, transformations or output verifier (`a01.contracts`, `a01.baselines`, `a01.representations`, `a01.verification`, and anything that depends on them).
-- Its outputs (`data/protected_references/`) are never readable through solver interfaces; access control is by allowlist and process separation, not by directory naming alone (LK02).
-- Synthetic oracle results establish conformance to an artificial rule set only. They are not operational safety labels (`independent_operational_reference = NOT_APPLICABLE` for A01-SYN).
+**Independence rules:**
+- No `a01` import at all. This is stricter than A004, which allows the shared schemas.
+- Inputs are schema-validated JSON documents.
+- Semantics come from the written specification: D04 §§4–6, D05.1, D05.2, A001–A004, and the P3.1 plan §5.
+- Production results are never copied in. Disagreements are recorded by `scripts/compare_production_oracle.py` and investigated, never patched over.
 
-## Open decisions (recorded in docs/implementation/DECISION_REGISTER.md)
-- Exactly which shared schema module the oracle may import, and how the import boundary is enforced in tests (P3.1/P3.2).
-- Whether the oracle runs as a separate process / separate installable distribution (P3.2).
+**Validation order:**
+1. Hand-worked fixtures: `tests/regression/test_oracle_hand_worked.py`.
+2. Only after that, the production comparison: `tests/integration/test_production_oracle_agreement.py`.
+
+All values are ARTIFICIAL. Synthetic references establish contract-relative conformance only, never maritime safety.

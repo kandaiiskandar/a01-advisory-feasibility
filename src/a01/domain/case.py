@@ -27,7 +27,11 @@ from a01.domain.enums import SafetyState, ScenarioMode
 from a01.domain.evidence import EvidenceRecord
 from a01.domain.preferences import PreferenceInput
 
-CASE_SCHEMA_VERSION = "A01-1.2"
+CASE_SCHEMA_VERSION = "A01-1.3"
+"""Current case schema version (P3.2, A004). A01-1.3 adds the optional ARTIFICIAL trip attribute
+``estimated_fuel_burden``; A01-1.2 documents (P3.1-R1 fixtures) remain valid and must not carry
+it. The frozen R1 contract semantics are unaffected."""
+SUPPORTED_CASE_SCHEMA_VERSIONS = ("A01-1.2", "A01-1.3")
 REFERENCE_TRIP_SCHEMA_VERSION = "A01-REFTRIP-1.0"
 
 
@@ -118,7 +122,7 @@ class SyntheticState(FrozenModel):
 
 
 class AdvisoryCase(FrozenModel):
-    schema_version: Literal["A01-1.2"]
+    schema_version: Literal["A01-1.2", "A01-1.3"]
     case_id: Identifier
     snapshot_id: Identifier
     request_time: Timestamp
@@ -164,6 +168,12 @@ class AdvisoryCase(FrozenModel):
                     f"evidence {record.evidence_id} issued after request_time (future leakage)"
                 )
             # observed_at <= issued_at (record invariant), so observed_at <= request_time too.
+
+        if self.schema_version == "A01-1.2" and any(
+            c.trip is not None and c.trip.estimated_fuel_burden is not None
+            for c in self.candidate_plans
+        ):
+            raise ValueError("estimated_fuel_burden requires case schema_version A01-1.3")
 
         evidence_ids = {e.evidence_id for e in self.evidence}
         for cand in self.candidate_plans:
