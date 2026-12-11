@@ -24,6 +24,7 @@ from a01.domain.artifacts import ArtifactManifest
 from a01.domain.case import AdvisoryCase
 from a01.domain.contract import SyntheticContractSpec
 from a01.domain.reference import PreferenceInterpretation, ReferenceRecord, ReferenceRecordV11
+from a01.representations.base import RepresentationConfig, RepresentationResult, SolverPayload
 
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schemas"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
@@ -78,9 +79,27 @@ SCHEMAS: dict[str, tuple[type[BaseModel], Mode, str]] = {
     "b0_raw_proposal.schema.json": (
         RawAdvisoryProposal,
         "serialization",
-        "PROVISIONAL B0 raw advisory proposal A01-B0-RAW-0.1 (A005/BD-05). Unverified, offline, "
+        "PROVISIONAL B0 raw advisory proposal A01-B0-RAW-0.2 (A005/BD-05). Unverified, offline, "
         "ARTIFICIAL synthetic output; the final common output schema and delivery verification "
         "are P3.5. Not operational maritime advice.",
+    ),
+    "representation_config.schema.json": (
+        RepresentationConfig,
+        "validation",
+        "Versioned deployable T0-T3 representation configuration A01-REPR-CONFIG (A006). "
+        "T3 lists exactly the fixed delegation operations; no adaptive delegation.",
+    ),
+    "solver_payload.schema.json": (
+        SolverPayload,
+        "serialization",
+        "Solver-facing T0-T3 payload A01-REPR-PAYLOAD-0.1 (A006). Contains no administrative "
+        "metadata, hashes, family labels or protected reference data. ARTIFICIAL synthetic task.",
+    ),
+    "representation_result.schema.json": (
+        RepresentationResult,
+        "serialization",
+        "T0-T3 transformation result (A006): solver payload, SEPARATE administrative metadata "
+        "(A01-REPR-META-0.1; never solver-facing) and observed measurement.",
     ),
 }
 

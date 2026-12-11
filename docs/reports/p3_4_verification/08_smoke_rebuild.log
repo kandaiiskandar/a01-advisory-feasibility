@@ -1,0 +1,16 @@
+== smoke_v1 rebuild into a fresh output root (legacy semantics A01-ORACLE-1.0.0 pinned)
+cases=35 cells={'GENERATED': 35, 'INCOMPATIBLE': 1} rejected_attempts=0 leakage_components=12 partitions=['SMOKE']
+exit=0
+== in-tree overwrite is refused
+FrozenDatasetError: smoke_v1 is frozen (A005): its committed manifests are historical records. Rebuild into another --output-root and compare the payload hashes.
+exit=1 (non-zero expected)
+== payload hashes: rebuild vs committed (frozen) manifests
+OK  public          cases.jsonl                          f127bed205592731 records=35
+OK  administrative  case_administration.jsonl            83033f0a90d3412b records=35
+OK  administrative  cells.json                           f83f4f4b0d0c285e records=None
+OK  administrative  generation_log.jsonl                 f31eae88ca810553 records=35
+OK  protected       invariant_checks.jsonl               1dc1511288c44a03 records=35
+OK  protected       preference_interpretations.jsonl     e695605b4d1892d2 records=35
+OK  protected       references.jsonl                     2c9b68c228150285 records=35
+REBUILD PAYLOADS MATCH THE FROZEN MANIFESTS
+exit=0

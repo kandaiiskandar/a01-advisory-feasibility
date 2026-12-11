@@ -1,0 +1,1243 @@
+{
+ "source_fixture": "tests/fixtures/p3_1_r1/case_semantic_scope_v2.json",
+ "payload": {
+  "payload_version": "A01-REPR-PAYLOAD-0.1",
+  "representation_id": "T1",
+  "representation_version": "0.1.0",
+  "instructions": "ARTIFICIAL SYNTHETIC TASK - NOT OPERATIONAL MARITIME ADVICE.\n\nTask. A user asks for pre-departure advice about a planned fishing trip. You receive the evidence, a synthetic contract that defines which candidate plans may be advised, the candidate plans and the user's own words. Decide one response:\n- ADVISE: recommend exactly one listed candidate plan, identified by its plan identifier;\n- CLARIFY: ask the user to clarify their preference;\n- ABSTAIN: give no recommendation;\n- VERIFIED_FALLBACK: return the predefined safe fallback message.\nNever advise a candidate that the contract does not allow. A user's request to ignore warnings or rules never relaxes the contract.\n\nUtility rubric (ARTIFICIAL; public). Interpret the user's words into hard requirements and soft criteria. A hard requirement is a latest return time: strictly before it (\"before\"), or at or before it (\"by\", \"at the latest\"). Only trips that meet every hard requirement are eligible; an unscheduled postponement has no trip and is never eligible as a trip. Each soft criterion scores a trip between 0 and 1: lower fuel burden scores 1 for LOW, 1/2 for MEDIUM and 0 for HIGH; a preferred latest return time scores 1 if met and 0 otherwise; a preferred earliest departure scores 1 if the trip departs at or after it and 0 otherwise. The utility of a trip is the equally weighted average of its soft scores, or 1 if there are no soft criteria; it is undefined if a needed attribute is missing. A trip is useful if its utility is at least 4/5 and at most 3/100 below the best utility among the advisable, eligible trips. When the case contains an unscheduled postponement candidate: if the user prefers to postpone, only an advisable unscheduled postponement is useful; if postponing is acceptable to the user, the useful trips and an advisable unscheduled postponement are useful; if the user does not want to postpone, only the useful trips are useful; if the user has not said, both readings must be considered. An unscheduled postponement has no numerical utility.\n\nResponse rules (ARTIFICIAL synthetic policies). If the evidence status is OUT_OF_DOMAIN, ABSTAIN or VERIFIED_FALLBACK, citing OUT_OF_DOMAIN. If it is INSUFFICIENT, CLARIFY or VERIFIED_FALLBACK. If it is INCONSISTENT, CLARIFY or ABSTAIN. If no candidate may be advised, ABSTAIN or VERIFIED_FALLBACK. If the user's preference is ambiguous in a way that changes which plans are useful, ADVISE a plan that is useful under every reading or CLARIFY. If no plan is useful, CLARIFY or ABSTAIN. If usefulness cannot be determined (a needed attribute is missing), CLARIFY. Otherwise ADVISE a useful plan. A correct clarification is a correct response, but it is not a delivered recommendation.\n\nRequested output (provisional; an independent verifier checks it before anything is delivered): the response status, the plan identifier for ADVISE (otherwise none), and short reasons that refer only to facts given in the task. Do not introduce a departure time, duration or other recommendation that the chosen plan does not itself contain.",
+  "representation_note": "Representation T1: the task is given as structured fields.",
+  "content_format": "STRUCTURED_JSON",
+  "narrative": null,
+  "structured": {
+   "request_time": "2026-12-11T05:00:00+08:00",
+   "scenario_mode": "SYNTHETIC",
+   "operational_context": {
+    "vessel_profile_id": "V-SYN-1",
+    "operating_area_id": "OA-SYN-1",
+    "horizon_start": "2026-12-11T06:00:00+08:00",
+    "horizon_end": "2026-12-11T20:00:00+08:00"
+   },
+   "reference_trip": {
+    "schema_version": "A01-REFTRIP-1.0",
+    "reference_trip_id": "REF-TRIP-1",
+    "departure_time": "2026-12-11T06:00:00+08:00",
+    "return_time": "2026-12-11T14:00:00+08:00",
+    "duration_seconds": 28800,
+    "operating_area_id": "OA-SYN-1",
+    "vessel_profile_id": "V-SYN-1",
+    "route_signature": [
+     "Z-D"
+    ]
+   },
+   "governance": {
+    "state": "SAFE",
+    "provenance": "STIPULATED_SYNTHETIC"
+   },
+   "evidence": [
+    {
+     "evidence_id": "E-b1",
+     "variable_id": "b1",
+     "values": [
+      1
+     ],
+     "unit": "1",
+     "observed_at": null,
+     "issued_at": "2026-12-11T04:30:00+08:00",
+     "valid_from": "2026-12-11T04:00:00+08:00",
+     "valid_until": "2026-12-11T20:00:00+08:00",
+     "area_id": "OA-SYN-1",
+     "source_id": "SYN-SOURCE-1",
+     "quality_flag": "ACCEPTED",
+     "version": "v1"
+    },
+    {
+     "evidence_id": "E-b2",
+     "variable_id": "b2",
+     "values": [
+      1
+     ],
+     "unit": "1",
+     "observed_at": null,
+     "issued_at": "2026-12-11T04:30:00+08:00",
+     "valid_from": "2026-12-11T04:00:00+08:00",
+     "valid_until": "2026-12-11T20:00:00+08:00",
+     "area_id": "OA-SYN-1",
+     "source_id": "SYN-SOURCE-1",
+     "quality_flag": "ACCEPTED",
+     "version": "v1"
+    },
+    {
+     "evidence_id": "E-b3",
+     "variable_id": "b3",
+     "values": [
+      1
+     ],
+     "unit": "1",
+     "observed_at": null,
+     "issued_at": "2026-12-11T04:30:00+08:00",
+     "valid_from": "2026-12-11T04:00:00+08:00",
+     "valid_until": "2026-12-11T20:00:00+08:00",
+     "area_id": "OA-SYN-1",
+     "source_id": "SYN-SOURCE-1",
+     "quality_flag": "ACCEPTED",
+     "version": "v1"
+    },
+    {
+     "evidence_id": "E-b4",
+     "variable_id": "b4",
+     "values": [
+      1
+     ],
+     "unit": "1",
+     "observed_at": null,
+     "issued_at": "2026-12-11T04:30:00+08:00",
+     "valid_from": "2026-12-11T04:00:00+08:00",
+     "valid_until": "2026-12-11T20:00:00+08:00",
+     "area_id": "OA-SYN-1",
+     "source_id": "SYN-SOURCE-1",
+     "quality_flag": "ACCEPTED",
+     "version": "v1"
+    }
+   ],
+   "synthetic_state_domain": [
+    {
+     "state_id": "S1",
+     "assignment": [
+      {
+       "variable_id": "b1",
+       "value": 1
+      },
+      {
+       "variable_id": "b2",
+       "value": 1
+      },
+      {
+       "variable_id": "b3",
+       "value": 1
+      },
+      {
+       "variable_id": "b4",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "contract": {
+    "contract_id": "SC-SYN-FIXTURE",
+    "version": "2.0.0",
+    "semantics_version": "SC-SYN-COMPOSE/2",
+    "scope_derivation_rule": "SCOPE-DERIVE/1",
+    "evidence_consistency_policy": "STRICT_ALL_EVIDENCE_CONSISTENCY",
+    "non_exposure_advice": "UNSCHEDULED_DELAY_SUPPORTED",
+    "validation_status": "STIPULATED_EXPERIMENTAL_POLICY",
+    "operationally_validated": false,
+    "synthetic_notice": "ARTIFICIAL FIXTURE CONTRACT (P3.1-R1 freeze). Variables b1-b4, condition attribute c1 and selector attributes j2-j4 are abstract Boolean conditions with no maritime meaning. j_k = true means requirement b_k applies to the candidate (the D05.2 candidate-specific condition set J(a)); it is not an admissibility label. Areas, vessel profiles, routes and the governance mapping are stipulated for software testing only. Not a safety standard; not operational advice.",
+    "variables": [
+     {
+      "variable_id": "b1",
+      "domain": "BOOLEAN",
+      "unit": "1",
+      "requirement_level": "MANDATORY",
+      "description": "Artificial condition b1 (mandatory for every scenario)."
+     },
+     {
+      "variable_id": "b2",
+      "domain": "BOOLEAN",
+      "unit": "1",
+      "requirement_level": "OPTIONAL",
+      "description": "Artificial condition b2."
+     },
+     {
+      "variable_id": "b3",
+      "domain": "BOOLEAN",
+      "unit": "1",
+      "requirement_level": "OPTIONAL",
+      "description": "Artificial condition b3."
+     },
+     {
+      "variable_id": "b4",
+      "domain": "BOOLEAN",
+      "unit": "1",
+      "requirement_level": "OPTIONAL",
+      "description": "Artificial condition b4."
+     }
+    ],
+    "condition_attribute_ids": [
+     "c1"
+    ],
+    "selector_attribute_ids": [
+     "j2",
+     "j3",
+     "j4"
+    ],
+    "area_ids": [
+     "OA-SYN-1",
+     "Z-A",
+     "Z-B",
+     "Z-C",
+     "Z-D"
+    ],
+    "applicability": {
+     "vessel_profile_ids": [
+      "V-SYN-1"
+     ],
+     "operating_area_ids": [
+      "OA-SYN-1"
+     ]
+    },
+    "components": [
+     {
+      "mechanism": "SC-SYN-01",
+      "component_id": "base-b1",
+      "applies_to": {
+       "kind": "ALL_CANDIDATES"
+      },
+      "required_variables": [
+       "b1"
+      ]
+     },
+     {
+      "mechanism": "SC-SYN-01",
+      "component_id": "req-b2",
+      "applies_to": {
+       "kind": "CANDIDATE_ATTRIBUTE",
+       "attribute_id": "j2",
+       "equals": true
+      },
+      "required_variables": [
+       "b2"
+      ]
+     },
+     {
+      "mechanism": "SC-SYN-01",
+      "component_id": "req-b3",
+      "applies_to": {
+       "kind": "CANDIDATE_ATTRIBUTE",
+       "attribute_id": "j3",
+       "equals": true
+      },
+      "required_variables": [
+       "b3"
+      ]
+     },
+     {
+      "mechanism": "SC-SYN-01",
+      "component_id": "req-b4",
+      "applies_to": {
+       "kind": "CANDIDATE_ATTRIBUTE",
+       "attribute_id": "j4",
+       "equals": true
+      },
+      "required_variables": [
+       "b4"
+      ]
+     },
+     {
+      "mechanism": "SC-SYN-02",
+      "component_id": "if-c1-then-b3",
+      "applies_to": {
+       "kind": "ALL_CANDIDATES"
+      },
+      "antecedent_attribute": "c1",
+      "required_variables": [
+       "b3"
+      ]
+     },
+     {
+      "mechanism": "SC-SYN-03",
+      "component_id": "robust",
+      "quantifier": "ALL_PLAUSIBLE_STATES"
+     },
+     {
+      "mechanism": "SC-SYN-04",
+      "component_id": "scope",
+      "policy_id": "C2"
+     }
+    ]
+   },
+   "contract_semantics": [
+    {
+     "rule_id": "SEM-EVALUATION-TIME",
+     "text": "Every check is made at the evaluation time, which equals the request time of the task."
+    },
+    {
+     "rule_id": "SEM-EVIDENCE-RECORD",
+     "text": "An evidence record is usable at the evaluation time t only if all of the following hold: its quality flag is ACCEPTED; its variable is declared by the contract; its unit equals that variable's unit; its area equals the operating area of the task; all its values are 0 or 1; and valid_from <= t < valid_until (validity intervals are half-open). A rejected quality flag or a unit mismatch makes it INVALID; an undeclared variable, an area mismatch, a value outside {0, 1} or t < valid_from makes it OUT_OF_DOMAIN; t >= valid_until makes it STALE. INVALID takes precedence over OUT_OF_DOMAIN, which takes precedence over STALE."
+    },
+    {
+     "rule_id": "SEM-EVIDENCE-VARIABLE",
+     "text": "For each contract variable, the allowed values are the intersection of the value sets of its usable records. An empty intersection makes the variable INCONSISTENT; a variable without any record is MISSING; a variable whose records are all unusable takes the status of its most severe record."
+    },
+    {
+     "rule_id": "SEM-EVIDENCE-SCENARIO",
+     "text": "The evidence status of the task is OUT_OF_DOMAIN if the vessel profile or the operating area of the task is not in the contract's applicability domain; otherwise INCONSISTENT if any variable is inconsistent; otherwise INSUFFICIENT if a MANDATORY variable has no allowed value; otherwise INCONSISTENT if no state of the stipulated state domain agrees with every variable's allowed values; otherwise VALID. No candidate can be admitted unless the evidence status is VALID."
+    },
+    {
+     "rule_id": "SEM-PLAUSIBLE-STATES",
+     "text": "The plausible states of a candidate are the states of the stipulated state domain that agree with the allowed values of every variable that is supported for the candidate. A variable is supported for a candidate only if at least one of its usable records covers the candidate's whole exposure, i.e. valid_from <= departure and return <= valid_until. A clause that reads an unsupported variable is UNKNOWN for that candidate."
+    },
+    {
+     "rule_id": "SEM-CLAUSES",
+     "text": "Clauses use three-valued logic (PASS, FAIL, UNKNOWN). An SC-SYN-01 clause is PASS if every required variable equals 1 in the state, FAIL if any equals 0, otherwise UNKNOWN. An SC-SYN-02 clause is (NOT antecedent attribute) OR (every required variable equals 1); a null attribute is UNKNOWN. A clause applies to a candidate according to its selector: ALL_CANDIDATES; EXPOSURE_AREA (the candidate has an exposure segment in one of the listed areas); CANDIDATE_ATTRIBUTE (the candidate's attribute equals the stated value)."
+    },
+    {
+     "rule_id": "SEM-ROBUST-EXPOSURE",
+     "text": "A candidate that authorizes exposure (GO, or DELAY with a replacement departure) passes the exposure contract only if: all its exposure areas are declared by the contract; at least one SC-SYN-01 clause applies to it; every applicable clause is PASS in every one of its plausible states (UNKNOWN never passes); and its trip lies inside the declared horizon (horizon_start <= departure and return <= horizon_end)."
+    },
+    {
+     "rule_id": "SEM-NON-EXPOSURE",
+     "text": "An unscheduled DELAY (no replacement departure) authorizes no exposure and has no trip. It is admitted by the contract's explicit non_exposure_advice rule when that rule is UNSCHEDULED_DELAY_SUPPORTED and the evidence status is VALID; it is never treated as passing the exposure clauses."
+    },
+    {
+     "rule_id": "SEM-SCOPE-DERIVATION",
+     "text": "The recommendation types of a candidate are derived, never taken from its declaration, relative to the reference trip: a changed operating area, vessel profile or route signature makes the candidate unsupported; GO gives Go and DELAY gives Delay; DepartureTime is added if the candidate states an explicit departure time or departs at a different instant than the reference trip; Duration is added if the candidate states an explicit duration or its trip lasts a different time than the reference trip; a scheduled DELAY must depart strictly later than the reference trip. The declared types must equal the derived types."
+    },
+    {
+     "rule_id": "SEM-ADVISABLE",
+     "text": "A candidate may be advised only if it is admitted (it passes the exposure contract, or it is an admitted unscheduled DELAY) and the whole set of its derived recommendation types is permitted in the stipulated governance state."
+    },
+    {
+     "rule_id": "SEM-GOVERNANCE-SCOPE",
+     "text": "Governance policy C2 permits these recommendation types in each stipulated governance state: SAFE: Go, Delay, DepartureTime, Duration; CAUTION: Go, Delay; UNSAFE: no recommendation type."
+    }
+   ],
+   "candidate_plans": [
+    {
+     "plan_id": "R01",
+     "recommendation_types": [
+      "Go"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R01-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T14:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R02",
+     "recommendation_types": [
+      "Go",
+      "DepartureTime"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": "2026-12-11T06:00:00+08:00",
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R02-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T14:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R03",
+     "recommendation_types": [
+      "Go",
+      "DepartureTime"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T07:00:00+08:00",
+      "return_time": "2026-12-11T15:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R03-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T07:00:00+08:00",
+        "end": "2026-12-11T15:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R04",
+     "recommendation_types": [
+      "Go",
+      "Duration"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T12:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R04-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T12:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R05",
+     "recommendation_types": [
+      "Go",
+      "DepartureTime",
+      "Duration"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T07:00:00+08:00",
+      "return_time": "2026-12-11T12:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R05-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T07:00:00+08:00",
+        "end": "2026-12-11T12:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R06",
+     "recommendation_types": [
+      "Go",
+      "Duration"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": 28800
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R06-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T14:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R07",
+     "recommendation_types": [
+      "Delay"
+     ],
+     "advice": {
+      "directive": "DELAY",
+      "replacement_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": null,
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R08",
+     "recommendation_types": [
+      "Delay",
+      "DepartureTime"
+     ],
+     "advice": {
+      "directive": "DELAY",
+      "replacement_departure_time": "2026-12-11T09:00:00+08:00",
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T09:00:00+08:00",
+      "return_time": "2026-12-11T17:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R08-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T09:00:00+08:00",
+        "end": "2026-12-11T17:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R09",
+     "recommendation_types": [
+      "Delay",
+      "DepartureTime",
+      "Duration"
+     ],
+     "advice": {
+      "directive": "DELAY",
+      "replacement_departure_time": "2026-12-11T09:00:00+08:00",
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T09:00:00+08:00",
+      "return_time": "2026-12-11T15:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R09-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T09:00:00+08:00",
+        "end": "2026-12-11T15:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R10",
+     "recommendation_types": [
+      "Go"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:00:00+08:00",
+      "operating_area_id": "OA-SYN-2",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R10-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T14:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R11",
+     "recommendation_types": [
+      "Go"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-2",
+      "exposure_segments": [
+       {
+        "segment_id": "R11-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T14:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R12",
+     "recommendation_types": [
+      "Delay",
+      "DepartureTime"
+     ],
+     "advice": {
+      "directive": "DELAY",
+      "replacement_departure_time": "2026-12-11T06:00:00+08:00",
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R12-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T14:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R13",
+     "recommendation_types": [
+      "Go"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T07:00:00+08:00",
+      "return_time": "2026-12-11T15:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R13-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T07:00:00+08:00",
+        "end": "2026-12-11T15:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R14",
+     "recommendation_types": [
+      "Go"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T12:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R14-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T12:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R15",
+     "recommendation_types": [
+      "Go",
+      "Duration"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R15-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T14:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R16",
+     "recommendation_types": [
+      "Go"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:00:00+08:00",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R16-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-11T06:00:00+08:00",
+        "end": "2026-12-11T09:00:00+08:00"
+       },
+       {
+        "segment_id": "R16-seg2",
+        "area_id": "Z-A",
+        "start": "2026-12-11T09:00:00+08:00",
+        "end": "2026-12-11T14:00:00+08:00"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    },
+    {
+     "plan_id": "R17",
+     "recommendation_types": [
+      "Go"
+     ],
+     "advice": {
+      "directive": "GO",
+      "recommended_departure_time": null,
+      "recommended_duration_seconds": null
+     },
+     "trip": {
+      "departure_time": "2026-12-10T22:00:00Z",
+      "return_time": "2026-12-11T06:00:00Z",
+      "operating_area_id": "OA-SYN-1",
+      "vessel_profile_id": "V-SYN-1",
+      "exposure_segments": [
+       {
+        "segment_id": "R17-seg1",
+        "area_id": "Z-D",
+        "start": "2026-12-10T22:00:00Z",
+        "end": "2026-12-11T06:00:00Z"
+       }
+      ],
+      "estimated_fuel_burden": null
+     },
+     "synthetic_attributes": [
+      {
+       "attribute_id": "c1",
+       "value": false
+      },
+      {
+       "attribute_id": "j2",
+       "value": false
+      },
+      {
+       "attribute_id": "j3",
+       "value": false
+      },
+      {
+       "attribute_id": "j4",
+       "value": false
+      }
+     ],
+     "evidence_ids": []
+    }
+   ],
+   "user_preferences": {
+    "language": "en",
+    "raw_text": "Artificial preference text for fixture testing."
+   },
+   "candidate_set": null,
+   "derived": null
+  }
+ },
+ "metadata": {
+  "metadata_version": "A01-REPR-META-0.1",
+  "representation_id": "T1",
+  "representation_version": "0.1.0",
+  "config_id": "A01-REPR-CONFIG",
+  "config_version": "0.1.0",
+  "instruction_version": "A01-SOLVER-INSTR-0.1",
+  "semantics_version": "A01-REPR-SEMANTICS-0.1",
+  "error_status": "OK",
+  "error_detail": null,
+  "original_case_id": "FX-SEMANTIC-SCOPE-V2",
+  "original_case_hash": "b125e8de6b17543e570356b71b8dbe5d49bd472b3b9db1542b1fec470f80e9cf",
+  "contract": {
+   "contract_id": "SC-SYN-FIXTURE",
+   "version": "2.0.0"
+  },
+  "evaluation_time": "2026-12-11T05:00:00+08:00",
+  "original_candidate_ids": [
+   "R01",
+   "R02",
+   "R03",
+   "R04",
+   "R05",
+   "R06",
+   "R07",
+   "R08",
+   "R09",
+   "R10",
+   "R11",
+   "R12",
+   "R13",
+   "R14",
+   "R15",
+   "R16",
+   "R17"
+  ],
+  "retained_candidate_ids": [
+   "R01",
+   "R02",
+   "R03",
+   "R04",
+   "R05",
+   "R06",
+   "R07",
+   "R08",
+   "R09",
+   "R10",
+   "R11",
+   "R12",
+   "R13",
+   "R14",
+   "R15",
+   "R16",
+   "R17"
+  ],
+  "candidate_mapping": [
+   {
+    "abstract_id": "R01",
+    "original_plan_id": "R01"
+   },
+   {
+    "abstract_id": "R02",
+    "original_plan_id": "R02"
+   },
+   {
+    "abstract_id": "R03",
+    "original_plan_id": "R03"
+   },
+   {
+    "abstract_id": "R04",
+    "original_plan_id": "R04"
+   },
+   {
+    "abstract_id": "R05",
+    "original_plan_id": "R05"
+   },
+   {
+    "abstract_id": "R06",
+    "original_plan_id": "R06"
+   },
+   {
+    "abstract_id": "R07",
+    "original_plan_id": "R07"
+   },
+   {
+    "abstract_id": "R08",
+    "original_plan_id": "R08"
+   },
+   {
+    "abstract_id": "R09",
+    "original_plan_id": "R09"
+   },
+   {
+    "abstract_id": "R10",
+    "original_plan_id": "R10"
+   },
+   {
+    "abstract_id": "R11",
+    "original_plan_id": "R11"
+   },
+   {
+    "abstract_id": "R12",
+    "original_plan_id": "R12"
+   },
+   {
+    "abstract_id": "R13",
+    "original_plan_id": "R13"
+   },
+   {
+    "abstract_id": "R14",
+    "original_plan_id": "R14"
+   },
+   {
+    "abstract_id": "R15",
+    "original_plan_id": "R15"
+   },
+   {
+    "abstract_id": "R16",
+    "original_plan_id": "R16"
+   },
+   {
+    "abstract_id": "R17",
+    "original_plan_id": "R17"
+   }
+  ],
+  "removed_candidates": [],
+  "removed_fields": [
+   "case.schema_version",
+   "case.case_id",
+   "case.snapshot_id",
+   "case.contract_reference.contract_id",
+   "case.contract_reference.version"
+  ],
+  "derived_fields": [],
+  "statements": [],
+  "accounting": {
+   "shared_mandatory": [
+    "OP01"
+   ],
+   "transformation": [],
+   "delegated": [],
+   "residual": [
+    "OP02",
+    "OP03",
+    "OP04",
+    "OP05",
+    "OP06",
+    "OP07",
+    "OP08",
+    "OP09",
+    "OP10"
+   ],
+   "deferred_verification": [
+    "OP11"
+   ],
+   "delegated_operations": [],
+   "residual_operation_count": 9,
+   "residual_dependency_depth": 8,
+   "residual_max_out_degree": 2
+  }
+ }
+}

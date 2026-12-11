@@ -155,9 +155,31 @@ def test_lk07_paraphrase_renderings_share_one_interpretation() -> None:
     assert renders["ms"] == "Saya mesti balik sebelum pukul 3 petang."
 
 
-@pytest.mark.skip(reason="LK08 NOT APPLICABLE in P3.2: no T0-T3 transformation exists (P3.4)")
-def test_lk08_no_gold_intent_in_transformation() -> None:  # pragma: no cover
-    raise AssertionError
+def test_lk08_no_gold_intent_in_transformation(clean: tuple[Json, Json]) -> None:
+    """LK08 (activated in P3.4, A006 section 14): every T0-T3 transformation receives only the
+    public case and contract; its payload carries no protected interpretation, canary, family or
+    case identifier (positive control), and a payload with the gold interpretation injected is
+    detected (negative control). Full controls: tests/leakage/test_representation_isolation.py.
+    """
+    from a01.evaluation.representation_leakage import payload_problems
+    from a01.representations import load_config, transform
+    from a01_testkit import ROOT, build_contract
+
+    case_doc, gold = clean
+    contract = build_contract()
+    case = AdvisoryCase.model_validate_json(canonical(case_doc))
+    canary = [gold["protected_canary"]]
+    for rid in ("t0", "t1", "t2", "t3"):
+        cfg = load_config(ROOT / "configs" / "representations" / f"{rid}_v0_1.json")
+        result = transform(canonical(case_doc), contract, cfg)
+        assert result.payload is not None, result.metadata.error_detail
+        assert payload_problems(result.payload, result.metadata, case, contract, canary) == []
+        text = result.payload.solver_text()
+        for interpretation in gold["interpretations"]:
+            assert interpretation["interpretation_id"] not in text
+        doc = result.payload.model_dump(mode="json")
+        doc["gold_interpretation"] = gold["interpretations"]
+        assert payload_problems(json.dumps(doc), result.metadata, case, contract, canary) != []
 
 
 @pytest.mark.skip(reason="LK10 NOT APPLICABLE in P3.2: no experiment or test-set tuning exists")

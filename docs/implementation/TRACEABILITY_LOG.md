@@ -100,3 +100,17 @@ Base commit `852e795`. Decisions: A002, A003. Results were run in a fresh uv env
 | P33-07 | BD-06 diagnostic separation, no protected access, no shortcuts | `evaluation/b0_oracle_intent.py`; `B0_DIAGNOSTIC_PROTOCOL.md` | `tests/leakage/test_b0_isolation.py` (30); `test_module_boundaries.py` (132); `test_b0.py` interface, renaming, permutation and label tests | pass (static and interface level; runtime isolation **not** established) |
 | P33-08 | BD-07 development execution | `scripts/run_b0_development.py` | `tests/integration/test_b0_development.py` (5); `p3_3_verification/10_b0_development.log` | 0 implementation disagreements; B0 results reported, not asserted |
 | P33-09 | Originals and historical artifacts unchanged | `HISTORICAL_ARTIFACTS_P3_2.sha256` (new) | `verify_source_integrity.py`; `shasum -c` on all four manifests; `test_historical_artifacts.py` (64) | pass |
+
+## P3.4 (December 2026; Amendment 006)
+
+| ID | Requirement | Implementation | Verification | Result |
+|---|---|---|---|---|
+| P34-01 | A006 §3 bounded parser correction, versioning | `baselines/parser.py` (0.2.0), `intent.py` (0.2), `proposal.py` (RAW-0.2), `decision.py` (B0 0.2.0); `history/b0_v0_1_0/`; `B0_PARSER_AUDIT.md`; `B0_SUPPORTED_GRAMMAR.md` §7 | `tests/unit/baselines/test_parser_audit.py` (380); `test_parser.py` (1 row updated); B0 development figures unchanged | pass |
+| P34-02 | A006 §6 common interface, configs, schemas | `representations/base.py`, `facts.py`, `semantics.py`, `instructions.py`, `__init__.py`; `configs/representations/`; 3 new schemas | `tests/unit/representations/test_representations.py` (51); `test_json_schemas.py` | pass |
+| P34-03 | A006 §§7–8 T0, T1 | `t0_narrative.py`, `t1_structured.py` | unit tests (traceability, raw text, equivalence); preservation coverage on smoke | pass |
+| P34-04 | A006 §9 T2 | `t2_masked.py` | unit (robust states, CAUTION, UNSAFE/empty, INSUFFICIENT, OOD, permutation); `tests/property/test_representation_properties.py`; smoke 35/35 = production, 0 false admissions/restrictions vs oracle | pass |
+| P34-05 | A006 §10 T3 | `t3_delegated.py`; `operations.py`; `DELEGATION_OPERATION_REGISTER.md` | unit (scheduled/unscheduled Delay, exact duration, cross-midnight, evidence support, provenance, no ranking); independent recomputation | pass |
+| P34-06 | A006 §§11–12 preservation and empty sets | `evaluation/preservation.py`; `scripts/run_representations_development.py` | `tests/unit/representations/test_preservation.py` (13, hand-written reference views); `tests/integration/test_representations_development.py` (7) | pass (structural only) |
+| P34-07 | A006 §13 accounting | `operations.py`, `evaluation/representation_accounting.py`, `Measurement` | unit accounting-role test; smoke summary | pass |
+| P34-08 | A006 §14 leakage, LK08 | `evaluation/representation_leakage.py` | `tests/leakage/test_representation_isolation.py` (56: allowlist, no I/O, identifiers, 17 + 3 contaminations); LK08 activated in `test_public_export_isolation.py`; `test_module_boundaries.py` | pass (static; UR05 open) |
+| P34-09 | Freeze P3.3, preserve history | `HISTORICAL_ARTIFACTS_P3_3.sha256` (40); `schemas/history/p3_3/` | `test_historical_artifacts.py` (105); `shasum -c` on all five manifests; `verify_source_integrity.py` | pass |

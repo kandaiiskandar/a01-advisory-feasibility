@@ -91,3 +91,14 @@ The deployable baseline `a01.baselines` is covered by the same kind of **static*
 - the shared decision core imported only by B0 and the evaluation-only B0-ORACLE-INTENT diagnostic.
 
 These do not change the conclusion of §3. Runtime isolation and access-denial tests are still required before any held-out evaluation, and B0 must run inside that boundary like every other solver.
+
+## P3.4 addendum (A006 §14): representation static checks
+
+The representation package `a01.representations` has the same kind of **static** foundations (`tests/leakage/test_representation_isolation.py`):
+- an import allowlist (no oracle, protected, generator, evaluation or baseline modules);
+- no file-system or environment access, except `load_config` reading a supplied configuration path;
+- no protected identifiers in code.
+
+Every produced payload is checked by `a01.evaluation.representation_leakage.payload_problems` (key allowlist, protected vocabulary, canaries, case and hash markers, candidate-id and order agreement, removed-candidate visibility, derived-field provenance). Twenty contaminated fixtures must be detected. LK08 is active.
+
+The development driver evaluates the oracle only after every transformation result is final. That ordering is enforced by code structure, not by a process boundary. §3 still applies unchanged: runtime isolation (UR05) is required before any held-out evaluation.

@@ -153,3 +153,55 @@ The source phrases are the generator templates (`src/a01/generators/templates.py
 | One soft target per kind | Two different targets are reported as a conflict. |
 | Weights | Every parsed soft criterion has weight 1 (equal-weight policy). Text such as "fuel matters most" is not modelled. |
 | Development bias | The grammar was written with knowledge of the generator templates. Agreement on template-generated text (`smoke_v1`) is therefore **not** evidence of parser capability. No hidden or future held-out case was used to extend the grammar. |
+
+## 7. Version 0.2.0 (P3.4; A006 §3)
+
+Sections 1–6 describe `A01-B0-PARSER-0.1.0` as accepted in P3.3. That text is frozen as `docs/implementation/history/b0_v0_1_0/B0_SUPPORTED_GRAMMAR_v0_1_0.md`. Version `A01-B0-PARSER-0.2.0` keeps every rule above and adds a systematic **grammar boundary**. The audit that motivated it is in `B0_PARSER_AUDIT.md`.
+
+### 7.1 Clause coverage
+
+Each clause is classified as follows:
+
+| Coverage | Meaning | Effect on the clause |
+|---|---|---|
+| `COMPLETE` | completely covered by the grammar | contributes its statement |
+| `PARTIAL` | a topic keyword was recognized, but the clause is not completely covered | contributes **nothing**; an issue is recorded |
+| `NONE` | no topic | none |
+
+The parser no longer turns keyword recognition alone into an interpretation.
+
+### 7.2 Boundary checks (in order; first failure wins)
+
+| Check | Issue code (status UNSUPPORTED) | Examples |
+|---|---|---|
+| Day reference | `UNSUPPORTED_DAY_REFERENCE` | tomorrow, today, tonight, weekday names, next week, this afternoon, esok, besok, lusa, hari ini, pada hari Isnin, numeric dates |
+| Condition or exception (other than the supported hedges) | `UNSUPPORTED_CONDITION` | unless, only if, except, provided, as long as, when(ever), in case, assuming, kecuali, melainkan, asalkan, sekiranya, andai(kata), hanya jika/kalau; `if` / `kalau` / `jika` not followed by a supported hedge |
+| Supported hedges outside a postponement clause | `UNSUPPORTED_CONDITION` | `if needed`, `kalau perlu`: these are supported only in postponement clauses, because elsewhere they would turn a conditional requirement into an unconditional one |
+| Words outside the closed lexicon (§7.3) | `UNRECOGNIZED_WORDS` (the words are listed in `detail`) | "I really must …", "be home" |
+| Negation the clause rule cannot represent | `NEGATED_PREFERENCE` | negated fuel preference ("I do not prefer a plan that uses less fuel"); double negation; "not leave at or after" |
+| Vague term beside an explicit time | `VAGUE_TEMPORAL_TERM` (existing code) | "before noon or later" |
+
+**Supported hedges:** `if possible`, `if I can`, `if needed`, `if necessary`, `if required`, `kalau boleh` / `jika boleh`, `kalau dapat` / `jika dapat`, `kalau perlu` / `jika perlu`.
+
+**Supported complement:** "I don't mind if …" / "tak kisah kalau …" is a complement, not a condition.
+
+**Supported fuel negations:** "not … too much / a lot of fuel" and "tidak … banyak" are lower-fuel preferences.
+
+### 7.3 Closed lexicon
+
+`parser.LEXICON` is the closed English and Malay word list of the controlled grammar: function words, the topic and relation words of §3, time words, and the generator's Malay forms. It has 233 entries. Any other word makes the clause UNSUPPORTED. The lexicon is a development artifact: it was written with knowledge of the templates and the source-review rows. It deliberately contains no word that the boundary must reject (tested).
+
+### 7.4 What does not change
+
+- The time grammar (§3.1), topics, modality and statement rules (§3.2–3.4).
+- Combination and conflict handling (§4), and the phrase-table readings (§5).
+- The B0 decision core, ranking, templates and `configs/baselines/b0_v0_1.json`.
+- `smoke_v1` B0 results under v0.2.0 equal the P3.3 figures: 35/35 acceptable, 32/35 parse matches.
+
+### 7.5 Remaining limitations
+
+See `B0_PARSER_AUDIT.md`:
+- §5.1 false interpretations: coarsened postponement readings;
+- §5.2 unnecessary clarifications: lexical gaps, hedge/modality conflicts, unsupported relations and unmarked strength.
+
+The limitations of §6 still apply. There is no held-out language evaluation and no unrestricted NLU. UR10 remains open.

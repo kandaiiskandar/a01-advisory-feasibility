@@ -85,6 +85,16 @@
           "title": "Clause",
           "type": "string"
         },
+        "coverage": {
+          "description": "COMPLETE: the whole clause was interpreted by a supported rule. PARTIAL: a topic was recognized but the clause carries an issue (keyword recognition only). NONE: no rule applies. Only COMPLETE clauses contribute statements (A006 section 3).",
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "NONE"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
         "language": {
           "enum": [
             "en",
@@ -109,7 +119,8 @@
       "required": [
         "clause",
         "language",
-        "rule"
+        "rule",
+        "coverage"
       ],
       "title": "ClauseParse",
       "type": "object"
@@ -254,7 +265,11 @@
         "VAGUE_TEMPORAL_TERM",
         "CONFLICTING_MODALITY",
         "CONFLICTING_POSTPONEMENT",
-        "CONFLICTING_CRITERIA"
+        "CONFLICTING_CRITERIA",
+        "UNSUPPORTED_DAY_REFERENCE",
+        "UNSUPPORTED_CONDITION",
+        "NEGATED_PREFERENCE",
+        "UNRECOGNIZED_WORDS"
       ],
       "title": "IssueCode",
       "type": "string"
@@ -269,6 +284,19 @@
         },
         "code": {
           "$ref": "#/$defs/IssueCode"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
         }
       },
       "required": [
@@ -301,8 +329,8 @@
           "type": "array"
         },
         "intent_version": {
-          "const": "A01-B0-INTENT-0.1",
-          "default": "A01-B0-INTENT-0.1",
+          "const": "A01-B0-INTENT-0.2",
+          "default": "A01-B0-INTENT-0.2",
           "title": "Intent Version",
           "type": "string"
         },
@@ -326,6 +354,19 @@
           "default": false,
           "title": "Override Request",
           "type": "boolean"
+        },
+        "parser_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Parser version for B0_PARSER intents; null for the diagnostic.",
+          "title": "Parser Version"
         },
         "source": {
           "enum": [
@@ -634,7 +675,7 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "PROVISIONAL B0 raw advisory proposal A01-B0-RAW-0.1 (A005/BD-05). Unverified, offline, ARTIFICIAL synthetic output; the final common output schema and delivery verification are P3.5. Not operational maritime advice.",
+  "description": "PROVISIONAL B0 raw advisory proposal A01-B0-RAW-0.2 (A005/BD-05). Unverified, offline, ARTIFICIAL synthetic output; the final common output schema and delivery verification are P3.5. Not operational maritime advice.",
   "properties": {
     "case_id": {
       "anyOf": [
@@ -736,8 +777,8 @@
       "title": "Plan Id"
     },
     "proposal_version": {
-      "const": "A01-B0-RAW-0.1",
-      "default": "A01-B0-RAW-0.1",
+      "const": "A01-B0-RAW-0.2",
+      "default": "A01-B0-RAW-0.2",
       "title": "Proposal Version",
       "type": "string"
     },

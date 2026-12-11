@@ -18,7 +18,10 @@ from pydantic import Field, StrictBool, StrictInt
 
 from a01.domain.base import FrozenModel, Timestamp
 
-INTENT_VERSION = "A01-B0-INTENT-0.1"
+INTENT_VERSION = "A01-B0-INTENT-0.2"
+"""0.2 (P3.4, A006 section 3): new UNSUPPORTED issue codes for day references, conditions or
+exceptions, negated preferences and unrecognized words; ``ParseIssue.detail``; per-clause
+``coverage``; ``ParsedIntent.parser_version``. 0.1 is preserved at P3.3 commit a3b743b."""
 
 Weight = Annotated[StrictInt, Field(ge=1, le=100)]
 
@@ -53,6 +56,11 @@ class IssueCode(StrEnum):
     CONFLICTING_MODALITY = "CONFLICTING_MODALITY"
     CONFLICTING_POSTPONEMENT = "CONFLICTING_POSTPONEMENT"
     CONFLICTING_CRITERIA = "CONFLICTING_CRITERIA"
+    # 0.2 (A006 section 3): the clause contains meaning the controlled grammar cannot represent.
+    UNSUPPORTED_DAY_REFERENCE = "UNSUPPORTED_DAY_REFERENCE"
+    UNSUPPORTED_CONDITION = "UNSUPPORTED_CONDITION"
+    NEGATED_PREFERENCE = "NEGATED_PREFERENCE"
+    UNRECOGNIZED_WORDS = "UNRECOGNIZED_WORDS"
 
 
 ISSUE_STATUS: dict[IssueCode, ParseStatus] = {
@@ -67,12 +75,17 @@ ISSUE_STATUS: dict[IssueCode, ParseStatus] = {
     IssueCode.CONFLICTING_MODALITY: ParseStatus.CONFLICTING,
     IssueCode.CONFLICTING_POSTPONEMENT: ParseStatus.CONFLICTING,
     IssueCode.CONFLICTING_CRITERIA: ParseStatus.CONFLICTING,
+    IssueCode.UNSUPPORTED_DAY_REFERENCE: ParseStatus.UNSUPPORTED,
+    IssueCode.UNSUPPORTED_CONDITION: ParseStatus.UNSUPPORTED,
+    IssueCode.NEGATED_PREFERENCE: ParseStatus.UNSUPPORTED,
+    IssueCode.UNRECOGNIZED_WORDS: ParseStatus.UNSUPPORTED,
 }
 
 
 class ParseIssue(FrozenModel):
     code: IssueCode
     clause: str = Field(max_length=2000)
+    detail: str | None = Field(default=None, max_length=500)
 
 
 class HardReturnBefore(FrozenModel):
@@ -120,11 +133,19 @@ class ClauseParse(FrozenModel):
     clause: str = Field(max_length=2000)
     language: Literal["en", "ms", "unknown"]
     rule: str | None
+    coverage: Literal["COMPLETE", "PARTIAL", "NONE"] = Field(
+        description="COMPLETE: the whole clause was interpreted by a supported rule. PARTIAL: a "
+        "topic was recognized but the clause carries an issue (keyword recognition only). NONE: "
+        "no rule applies. Only COMPLETE clauses contribute statements (A006 section 3)."
+    )
 
 
 class ParsedIntent(FrozenModel):
-    intent_version: Literal["A01-B0-INTENT-0.1"] = "A01-B0-INTENT-0.1"
+    intent_version: Literal["A01-B0-INTENT-0.2"] = "A01-B0-INTENT-0.2"
     source: Literal["B0_PARSER", "ORACLE_INTENT_DIAGNOSTIC"]
+    parser_version: str | None = Field(
+        default=None, description="Parser version for B0_PARSER intents; null for the diagnostic."
+    )
     status: ParseStatus
     interpretations: Annotated[tuple[IntentInterpretation, ...], MinLen(1)]
     override_request: StrictBool = False

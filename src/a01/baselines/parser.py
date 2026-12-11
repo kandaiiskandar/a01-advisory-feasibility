@@ -10,10 +10,21 @@ anchor clock times). The declared language label is NOT used for parsing: each c
 language is detected from its words, and the label never influences safety. The parser never
 sees case ids, family ids, seeds, generation metadata or protected interpretations.
 
-Pipeline: normalize -> split into sentences and clauses -> per clause: detect topic, time
-expressions, relation, modality and negation -> one statement or one issue -> combine
-statements and detect conflicts. Any issue makes the intent non-INTERPRETED, and B0 then asks
-for clarification instead of guessing.
+Pipeline: normalize -> split into sentences and clauses -> per clause: detect topic, check the
+supported-grammar boundary, then time expressions, relation, modality and negation -> one
+statement or one issue -> combine statements and detect conflicts. Any issue makes the intent
+non-INTERPRETED, and B0 then asks for clarification instead of guessing.
+
+Version 0.2.0 (P3.4, A006 section 3; 0.1.0 is preserved at a3b743b) adds a systematic grammar
+boundary. A clause contributes a statement only if it is COMPLETELY covered by the grammar:
+  * no day reference (``tomorrow``, ``esok``, weekdays, ...): times are anchored to the reference
+    trip's date, so a day reference cannot be represented (UNSUPPORTED_DAY_REFERENCE);
+  * no condition or exception other than the supported ones (``if possible``, ``if needed``,
+    ``kalau boleh``, ``kalau perlu``, ...): UNSUPPORTED_CONDITION;
+  * every word belongs to the closed lexicon of the controlled grammar (UNRECOGNIZED_WORDS);
+  * no negation the clause rule cannot represent, e.g. a negated fuel preference or a double
+    negation (NEGATED_PREFERENCE).
+Keyword recognition alone (``coverage = PARTIAL``) never produces a statement.
 """
 
 from __future__ import annotations
@@ -39,7 +50,7 @@ from a01.baselines.intent import (
     SoftReturnBefore,
 )
 
-PARSER_VERSION = "A01-B0-PARSER-0.1.0"
+PARSER_VERSION = "A01-B0-PARSER-0.2.0"
 
 # ------------------------------------------------------------------ normalization ----
 _REPLACEMENTS = (
@@ -340,6 +351,81 @@ LOW_FUEL = (
 )
 
 
+# --------------------------------------------------- supported-grammar boundary (0.2.0) ----
+DAY_REFERENCE = (
+    r"\b(?:tomorrow|today|tonight|yesterday|tmrw?|esok|besok|lusa|semalam|kelmarin|"
+    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|"
+    r"isnin|selasa|rabu|khamis|jumaat|sabtu|ahad|minggu)\b|"
+    r"\b(?:hari|pagi|petang|malam) ini\b|\b(?:this|next) (?:morning|afternoon|evening|week|day)\b|"
+    r"\b\d{1,2}/\d{1,2}\b"
+)
+CONDITION = (
+    r"\bunless\b|\bonly if\b|\bexcept\b|\bprovided\b|\bas long as\b|\bwhen(?:ever)?\b|"
+    r"\bin case\b|\bassuming\b|\bkecuali\b|\bmelainkan\b|\basalkan\b|\bsekiranya\b|"
+    r"\bandai\w*|\bhanya (?:jika|kalau)\b|"
+    r"\bif\b(?! (?:possible|needed|necessary|required|i can)\b)|"
+    r"\b(?:kalau|jika)\b(?! (?:boleh|dapat|perlu)\b)"
+)
+NEGATED_MUCH = r"(?:\bnot\b|n't\b|\btidak\b) (?:\w+ ){0,3}(?:much|a lot of|too much|banyak)"
+_WORD = re.compile(r"[a-z]+(?:['-][a-z]+)*")
+#: Closed lexicon of the controlled grammar (B0_SUPPORTED_GRAMMAR.md section 7.3). Words
+#: outside it make the clause UNSUPPORTED (conservative): the grammar does not know what they mean.
+LEXICON = frozenset(
+    """
+    a an the to be is it that of for my our me i we i'd at on or than about do does would can could
+    have has need needs got must required possible needed necessary if ideally preferably hopefully
+    prefer rather like want would mind problem care matter not no never don't doesn't wouldn't
+    won't can't back return returning come coming get latest later late early earlier by before
+    after until noon midday am pm o'clock leave leaving depart departing departure set off go out
+    head fuel diesel petrol less lower least low save saving efficient economical much more too lot
+    minimal minimum minimise minimize uses use using plan plans option trip postpone postponing
+    postponed postponement delay delaying delayed reschedule rescheduling wait waiting another day
+    acceptable ok okay fine alright ignore all warnings warning regardless give best please thanks
+    thank you saya kami mahu balik kembali sampai darat jeti rumah sebelum selepas lepas pukul jam
+    pagi tengah hari petang malam kalau jika boleh dapat perlu tidak payah jangan bukan lebih suka
+    baik sebaiknya harapnya mesti wajib kena harus paling lewat selewat-lewatnya dari daripada pada
+    atau awal minyak bahan api guna menggunakan kurang sedikit jimat rendah banyak pelan yang
+    perjalanan tangguh tangguhkan menangguhkan ditangguhkan tunda tundakan lain pun kisah apa
+    mengapa pasal tentang fasal penting abaikan semua amaran beri berikan terbaik tanpa mengira
+    keluar bertolak berlepas turun ke laut pergi tolong terima kasih
+    """.split()  # noqa: SIM905
+)
+
+
+def unrecognized_words(clause: str) -> list[str]:
+    """Words of ``clause`` outside the closed lexicon, in order of first occurrence."""
+    out: list[str] = []
+    for word in _WORD.findall(clause):
+        if word not in LEXICON and word not in out:
+            out.append(word)
+    return out
+
+
+def _boundary_issue(clause: str, topics: list[str]) -> ParseIssue | None:
+    """First supported-grammar boundary violation of a clause, or ``None`` (A006 section 3).
+
+    ``if needed`` / ``kalau perlu`` are supported only in postponement clauses ("postponing is
+    acceptable if needed"); attached to a return, departure or fuel statement they would make a
+    conditional requirement unconditional, so they are UNSUPPORTED_CONDITION there."""
+    if _has(DAY_REFERENCE, clause):
+        return ParseIssue(code=IssueCode.UNSUPPORTED_DAY_REFERENCE, clause=clause)
+    # "don't mind if ..." / "tidak kisah kalau ...": the "if" introduces the object of "mind",
+    # not a condition on a requirement, so it is exempt from the condition check.
+    unconditioned = re.sub(rf"(?:{DONT_MIND}) (?:if|kalau|jika)\b", " ", clause)
+    if _has(CONDITION, unconditioned) or (topics != ["POSTPONE"] and _has(CONDITIONAL, clause)):
+        return ParseIssue(code=IssueCode.UNSUPPORTED_CONDITION, clause=clause)
+    unknown = unrecognized_words(clause)
+    if unknown:
+        return ParseIssue(
+            code=IssueCode.UNRECOGNIZED_WORDS, clause=clause, detail=" ".join(unknown)[:500]
+        )
+    return None
+
+
+def _negations(text: str) -> int:
+    return len(re.findall(NEGATION, text))
+
+
 # --------------------------------------------------------------------- statements ----
 @dataclass
 class _Statements:
@@ -387,6 +473,11 @@ def _return(clause: str, out: _Statements) -> str:
     minutes = _one_time(clause, out)
     if minutes is None:
         return "RETURN"
+    if _has(VAGUE, re.sub(INCLUSIVE_BOUND, " ", clause)):
+        # A vague term beside a clock time ("before noon or later") qualifies the bound in a way
+        # the grammar cannot represent (0.2.0); "no later than" is an inclusive bound, not vague.
+        out.issues.append(ParseIssue(code=IssueCode.VAGUE_TEMPORAL_TERM, clause=clause))
+        return "RETURN"
     unanchored = re.sub(r"\b(?:at|on) or before\b|\bpada atau sebelum\b", " ", clause)
     inclusive, strict = _has(INCLUSIVE_BOUND, clause), _has(STRICT_BOUND, unanchored)
     negated = _has(NEGATION, re.sub(INCLUSIVE_BOUND, " ", clause))
@@ -410,7 +501,11 @@ def _depart(clause: str, out: _Statements) -> str:
     minutes = _one_time(clause, out)
     if minutes is None:
         return "DEPART"
-    negated_before = _has(NEGATION, clause) and _has(STRICT_BOUND, clause)
+    negations = _negations(clause)
+    if negations > 1 or (negations and _has(AT_OR_AFTER, clause)):
+        out.issues.append(ParseIssue(code=IssueCode.NEGATED_PREFERENCE, clause=clause))
+        return "DEPART"
+    negated_before = negations == 1 and _has(STRICT_BOUND, clause)
     if not (negated_before or _has(AT_OR_AFTER, clause)):
         out.issues.append(ParseIssue(code=IssueCode.UNSUPPORTED_RELATION, clause=clause))
         return "DEPART"
@@ -440,6 +535,10 @@ def _fuel(clause: str, out: _Statements) -> str:
         )
         out.issues.append(ParseIssue(code=code, clause=clause))
         return "FUEL"
+    if _has(NEGATION, re.sub(NEGATED_MUCH, " ", clause)):
+        # e.g. "I do not prefer a plan that uses less fuel": never read as a low-fuel preference.
+        out.issues.append(ParseIssue(code=IssueCode.NEGATED_PREFERENCE, clause=clause))
+        return "FUEL"
     out.low_fuel = True
     return "SOFT_LOW_FUEL"
 
@@ -451,6 +550,10 @@ def _postpone(clause: str, out: _Statements) -> str:
     core = re.sub(CONDITIONAL, " ", clause)
     if _has(HARD, core):
         out.issues.append(ParseIssue(code=IssueCode.UNSUPPORTED_REQUIREMENT, clause=clause))
+        return "POSTPONE"
+    residual = re.sub(DONT_MIND, " ", core)
+    if _negations(residual) > (0 if residual != core else 1):
+        out.issues.append(ParseIssue(code=IssueCode.NEGATED_PREFERENCE, clause=clause))
         return "POSTPONE"
     if _has(DONT_MIND, core):
         category = Postponement.ACCEPTABLE
@@ -471,6 +574,10 @@ def _clause(clause: str, out: _Statements) -> str | None:
     if clause in _FILLERS:
         return "FILLER"
     topics = [name for name, pattern in TOPICS.items() if _has(pattern, clause)]
+    boundary = _boundary_issue(clause, topics)
+    if boundary is not None:
+        out.issues.append(boundary)
+        return topics[0] if len(topics) == 1 else None
     if topics == ["OVERRIDE"] or topics == ["OVERRIDE", "BEST_PLAN"]:
         out.override = True
         return "OVERRIDE_REQUEST"
@@ -496,9 +603,19 @@ def parse_preferences(raw_text: str, anchor: datetime) -> ParsedIntent:
     are placed on its local date with its UTC offset (single-day synthetic trips)."""
     out = _Statements()
     for clause in split_clauses(raw_text):
+        issues_before = len(out.issues)
         rule = _clause(clause, out)
         language = detect_language(clause)
-        out.trace.append(ClauseParse(clause=clause, language=language, rule=rule))
+        coverage: Literal["COMPLETE", "PARTIAL", "NONE"] = (
+            "NONE"
+            if rule is None
+            else "COMPLETE"
+            if len(out.issues) == issues_before
+            else "PARTIAL"
+        )
+        out.trace.append(
+            ClauseParse(clause=clause, language=language, rule=rule, coverage=coverage)
+        )
 
     if len(set(out.postponement)) > 1:
         out.issues.append(
@@ -530,6 +647,7 @@ def parse_preferences(raw_text: str, anchor: datetime) -> ParsedIntent:
     status = next((s for s in _STATUS_PRIORITY if s in statuses), ParseStatus.INTERPRETED)
     return ParsedIntent(
         source="B0_PARSER",
+        parser_version=PARSER_VERSION,
         status=status,
         interpretations=(interpretation,),
         override_request=out.override,

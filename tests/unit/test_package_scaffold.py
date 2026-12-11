@@ -13,10 +13,15 @@ import a01
 
 pytestmark = pytest.mark.unit
 
-IMPLEMENTED_SUBPACKAGES = ("domain", "contracts", "generators", "baselines")  # P3.1-P3.3
-PARTIAL_SUBPACKAGES = ("evaluation",)  # P3.3: B0-ORACLE-INTENT diagnostic only
-PLANNED_SUBPACKAGES = (
+IMPLEMENTED_SUBPACKAGES = (
+    "domain",
+    "contracts",
+    "generators",
+    "baselines",
     "representations",
+)  # P3.1-P3.4
+PARTIAL_SUBPACKAGES = ("evaluation",)  # P3.3-P3.4: diagnostics, preservation, leakage only
+PLANNED_SUBPACKAGES = (
     "verification",
     "adapters",
     "experiments",

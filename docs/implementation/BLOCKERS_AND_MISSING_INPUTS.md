@@ -102,3 +102,14 @@ Status changes only; earlier rows are not edited.
 | UR11 | OPEN. B0 reason codes are provisional; predicates and verification are P3.5 | A005/BD-05 |
 | Pass 4 readiness | OPEN: population-label refinement (A), independent template groups (B), grouped stratification (C), S02a/b and S03a/b, W_clause and the unmeasured n_e, n_o, d, b, l | A005 §§3, 4, 6 |
 | HIST/DOM | Still BLOCKED pending source data and domain validation | unchanged |
+
+## P3.4 update (December 2026)
+
+| ID | Status | Basis |
+|---|---|---|
+| UR10 | **PARTIAL, OPEN.** The phrase table is accepted with qualifications by the researcher (A006 §2). Six template variants are proposed (not applied). The parser boundary is corrected. Native-speaker validation remains open and is not claimed | A006 §§2–3 |
+| UR11 | OPEN (P3.5). Final common output schema, reason-code predicates and delivery verifier | A006 §4 |
+| UR11-A | **NEW, mandatory for P3.5.** Rendering is bounded by ρ(a) and the permission set; existing facts are distinguished from new recommendations; an unscheduled Delay never authorizes a replacement time | A006 §4 |
+| UR05 | **OPEN and blocking held-out evaluation.** P3.4 adds static representation isolation and LK08 only | A006 §14 |
+| Pass 4 | OPEN: invocation policy for empty sets (forced vs short-circuit); tokenizer selection for token counts; metric separation of correct response vs useful advisory availability; earlier A005 readiness items | A006 §§1, 12, 13 |
+| HIST/DOM | Still BLOCKED pending source data and domain validation | unchanged |

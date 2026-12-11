@@ -249,7 +249,8 @@ def test_empty_text_is_indifference() -> None:
             IssueCode.UNSUPPORTED_STATEMENT,
             ParseStatus.UNSUPPORTED,
         ),
-        ("What is the tide like?", IssueCode.UNSUPPORTED_STATEMENT, ParseStatus.UNSUPPORTED),
+        # 0.2.0: words outside the closed lexicon are reported first (A006 section 3).
+        ("What is the tide like?", IssueCode.UNRECOGNIZED_WORDS, ParseStatus.UNSUPPORTED),
         (
             "Saya mesti balik sebelum pukul 12 malam.",
             IssueCode.UNSUPPORTED_TIME,

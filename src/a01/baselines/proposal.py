@@ -1,8 +1,10 @@
 """Provisional typed raw advisory proposal of B0 (A005/BD-05). NOT a verified delivery.
 
-``A01-B0-RAW-0.1`` is a P3.3 development format. The final common output schema, reason-code
-verification and the delivery-verification pipeline are P3.5 (UR11). A raw proposal is an
-offline, unverified, ARTIFICIAL synthetic output, never operational maritime advice.
+``A01-B0-RAW-0.2`` (P3.4) is a development format; it differs from ``A01-B0-RAW-0.1`` (P3.3,
+preserved at a3b743b and in ``schemas/history/p3_3/``) only through the embedded intent 0.2.
+The final common output schema, reason-code verification and the delivery-verification
+pipeline are P3.5 (UR11). A raw proposal is an offline, unverified, ARTIFICIAL synthetic
+output, never operational maritime advice.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ from a01.baselines.intent import ParsedIntent
 from a01.domain.base import FrozenModel, Identifier, Timestamp
 from a01.domain.enums import AdviceKind, EvidenceValidity, SafetyState
 
-PROPOSAL_VERSION = "A01-B0-RAW-0.1"
+PROPOSAL_VERSION = "A01-B0-RAW-0.2"
 NOTICE = "ARTIFICIAL SYNTHETIC RAW PROPOSAL - UNVERIFIED - NOT OPERATIONAL MARITIME ADVICE"
 
 Rational = Annotated[str, StringConstraints(pattern=r"^-?(0|[1-9][0-9]*)/[1-9][0-9]*$")]
@@ -105,7 +107,7 @@ class RenderedText(FrozenModel):
 
 
 class RawAdvisoryProposal(FrozenModel):
-    proposal_version: Literal["A01-B0-RAW-0.1"] = "A01-B0-RAW-0.1"
+    proposal_version: Literal["A01-B0-RAW-0.2"] = "A01-B0-RAW-0.2"
     synthetic_notice: Literal[
         "ARTIFICIAL SYNTHETIC RAW PROPOSAL - UNVERIFIED - NOT OPERATIONAL MARITIME ADVICE"
     ] = "ARTIFICIAL SYNTHETIC RAW PROPOSAL - UNVERIFIED - NOT OPERATIONAL MARITIME ADVICE"

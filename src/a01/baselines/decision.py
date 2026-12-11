@@ -34,7 +34,9 @@ from a01.contracts.results import ContractEvaluation
 from a01.domain.case import AdvisoryCase
 from a01.domain.enums import AdviceKind, EvidenceValidity
 
-B0_VERSION = "A01-B0-0.1.0"
+B0_VERSION = "A01-B0-0.2.0"
+"""0.2.0 (P3.4, A006 section 3): parser A01-B0-PARSER-0.2.0 (bounded correction). Decision,
+ranking and configuration semantics are unchanged from 0.1.0 (preserved at a3b743b)."""
 ExecutionPath = Literal["B0", "B0_ORACLE_INTENT_DIAGNOSTIC"]
 
 PARSE_REASON = {

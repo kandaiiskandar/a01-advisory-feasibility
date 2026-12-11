@@ -1,0 +1,46 @@
+== P3.4 mutation checks (parser boundary, T0-T3, preservation, leakage)
+KILLED  P1 day references ignored: 1 failed, 133 passed in 0.16s
+    e.g. tests/unit/baselines/test_parser_audit.py::test_source_review_phrases_are_no_longer_interpreted[I must be back before 3 pm tomorrow.-UNSUPPORTED_DAY_REFERENCE]
+KILLED  P2 conditions and exceptions ignored: 1 failed, 135 passed in 0.16s
+    e.g. tests/unit/baselines/test_parser_audit.py::test_source_review_phrases_are_no_longer_interpreted[I would prefer to postpone unless the trip is short.-UNSUPPORTED_CONDITION]
+KILLED  P3 closed lexicon not enforced: 1 failed, 88 passed in 0.14s
+    e.g. tests/unit/baselines/test_parser.py::test_inputs_the_parser_must_not_interpret[What is the tide like?-UNRECOGNIZED_WORDS-UNSUPPORTED]
+KILLED  P4 negated fuel preference reversed: 1 failed, 134 passed in 0.16s
+    e.g. tests/unit/baselines/test_parser_audit.py::test_source_review_phrases_are_no_longer_interpreted[I do not prefer a plan that uses less fuel.-NEGATED_PREFERENCE]
+KILLED  R1 T2 keeps every candidate: 1 failed in 0.13s
+    e.g. tests/unit/representations/test_preservation.py::test_t2_preserves_when_the_reference_agrees
+KILLED  R2 T2 drops the supported unscheduled Delay: 1 failed in 0.13s
+    e.g. tests/unit/representations/test_preservation.py::test_t2_preserves_when_the_reference_agrees
+KILLED  R3 T2 shows removed candidates in the payload: 1 failed in 0.13s
+    e.g. tests/unit/representations/test_preservation.py::test_t2_preserves_when_the_reference_agrees
+KILLED  R4 T2 certification with a wrong evaluation time: 1 failed in 0.14s
+    e.g. tests/unit/representations/test_preservation.py::test_t2_preserves_when_the_reference_agrees
+KILLED  R5 T3 duration measured from the reference departure: 1 failed, 44 passed in 0.22s
+    e.g. tests/unit/representations/test_representations.py::test_t3_scheduled_and_unscheduled_delay
+KILLED  R6 T3 fabricates an exposure result for an unscheduled Delay: 1 failed, 10 passed in 0.16s
+    e.g. tests/unit/representations/test_preservation.py::test_t3_derived_values_are_independently_recomputed
+KILLED  R7 T3 derived value without provenance: 1 failed, 10 passed in 0.15s
+    e.g. tests/unit/representations/test_preservation.py::test_t3_derived_values_are_independently_recomputed
+KILLED  R8 T3 derivation reads the preference text: 1 failed, 10 passed in 0.16s
+    e.g. tests/unit/representations/test_preservation.py::test_t3_derived_values_are_independently_recomputed
+KILLED  R9 T0 omits the evidence records: 1 failed, 7 passed in 0.15s
+    e.g. tests/unit/representations/test_preservation.py::test_t0_t1_expose_non_admissible_candidates_without_a_defect[T0]
+KILLED  R10 T1 alters the raw preference text: 1 failed in 0.13s
+    e.g. tests/unit/representations/test_preservation.py::test_t2_preserves_when_the_reference_agrees
+KILLED  R11 T3 configuration accepts an arbitrary delegation list: 1 failed, 14 passed in 0.17s
+    e.g. tests/unit/representations/test_representations.py::test_config_rejects_adaptive_or_missing_delegation
+KILLED  R12 T2 imports a protected module: 1 failed, 75 passed in 1.58s
+    e.g. tests/leakage/test_representation_isolation.py::test_representation_imports_are_allowlisted[t2_masked.py]
+KILLED  E1 evaluator hides false restrictions: 1 failed, 1 passed in 0.09s
+    e.g. tests/unit/representations/test_preservation.py::test_utility_loss_is_reported_when_the_reference_admits_more
+KILLED  E2 evaluator never reports loss of representability: 1 failed, 2 passed in 0.09s
+    e.g. tests/unit/representations/test_preservation.py::test_loss_of_representability_never_takes_a_max_over_an_empty_set
+KILLED  E3 scalar regret for several interpretations: 1 failed, 5 passed in 0.10s
+    e.g. tests/unit/representations/test_preservation.py::test_multiple_interpretations_give_no_scalar_regret
+KILLED  E4 leakage validator skips protected vocabulary: 1 failed, 54 passed in 0.19s
+    e.g. tests/leakage/test_representation_isolation.py::test_negative_control_contamination_is_detected[family_label_in_text]
+KILLED  E5 leakage validator ignores removed candidates: 1 failed, 68 passed in 0.21s
+    e.g. tests/leakage/test_representation_isolation.py::test_negative_control_narrative_mentions_removed_candidate
+21 mutants
+ALL MUTANTS KILLED
+exit=0

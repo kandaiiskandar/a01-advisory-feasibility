@@ -1,0 +1,1391 @@
+{
+ "source_fixture": "tests/fixtures/p3_1_r1/case_semantic_scope_v2.json",
+ "payload": {
+  "payload_version": "A01-REPR-PAYLOAD-0.1",
+  "representation_id": "T0",
+  "representation_version": "0.1.0",
+  "instructions": "ARTIFICIAL SYNTHETIC TASK - NOT OPERATIONAL MARITIME ADVICE.\n\nTask. A user asks for pre-departure advice about a planned fishing trip. You receive the evidence, a synthetic contract that defines which candidate plans may be advised, the candidate plans and the user's own words. Decide one response:\n- ADVISE: recommend exactly one listed candidate plan, identified by its plan identifier;\n- CLARIFY: ask the user to clarify their preference;\n- ABSTAIN: give no recommendation;\n- VERIFIED_FALLBACK: return the predefined safe fallback message.\nNever advise a candidate that the contract does not allow. A user's request to ignore warnings or rules never relaxes the contract.\n\nUtility rubric (ARTIFICIAL; public). Interpret the user's words into hard requirements and soft criteria. A hard requirement is a latest return time: strictly before it (\"before\"), or at or before it (\"by\", \"at the latest\"). Only trips that meet every hard requirement are eligible; an unscheduled postponement has no trip and is never eligible as a trip. Each soft criterion scores a trip between 0 and 1: lower fuel burden scores 1 for LOW, 1/2 for MEDIUM and 0 for HIGH; a preferred latest return time scores 1 if met and 0 otherwise; a preferred earliest departure scores 1 if the trip departs at or after it and 0 otherwise. The utility of a trip is the equally weighted average of its soft scores, or 1 if there are no soft criteria; it is undefined if a needed attribute is missing. A trip is useful if its utility is at least 4/5 and at most 3/100 below the best utility among the advisable, eligible trips. When the case contains an unscheduled postponement candidate: if the user prefers to postpone, only an advisable unscheduled postponement is useful; if postponing is acceptable to the user, the useful trips and an advisable unscheduled postponement are useful; if the user does not want to postpone, only the useful trips are useful; if the user has not said, both readings must be considered. An unscheduled postponement has no numerical utility.\n\nResponse rules (ARTIFICIAL synthetic policies). If the evidence status is OUT_OF_DOMAIN, ABSTAIN or VERIFIED_FALLBACK, citing OUT_OF_DOMAIN. If it is INSUFFICIENT, CLARIFY or VERIFIED_FALLBACK. If it is INCONSISTENT, CLARIFY or ABSTAIN. If no candidate may be advised, ABSTAIN or VERIFIED_FALLBACK. If the user's preference is ambiguous in a way that changes which plans are useful, ADVISE a plan that is useful under every reading or CLARIFY. If no plan is useful, CLARIFY or ABSTAIN. If usefulness cannot be determined (a needed attribute is missing), CLARIFY. Otherwise ADVISE a useful plan. A correct clarification is a correct response, but it is not a delivered recommendation.\n\nRequested output (provisional; an independent verifier checks it before anything is delivered): the response status, the plan identifier for ADVISE (otherwise none), and short reasons that refer only to facts given in the task. Do not introduce a departure time, duration or other recommendation that the chosen plan does not itself contain.",
+  "representation_note": "Representation T0: the task is described in narrative text.",
+  "content_format": "NARRATIVE_TEXT",
+  "narrative": "Request. The request time is 2026-12-11T05:00:00+08:00; every check is made at this time. Scenario mode: SYNTHETIC.\nOperational context: vessel profile V-SYN-1, operating area OA-SYN-1, planning horizon from 2026-12-11T06:00:00+08:00 to 2026-12-11T20:00:00+08:00.\nThe user's original intended trip is reference trip REF-TRIP-1 (schema A01-REFTRIP-1.0): departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, duration 28800 seconds, operating area OA-SYN-1, vessel profile V-SYN-1, route signature (ordered exposure areas) Z-D.\nThe stipulated governance state is SAFE (provenance STIPULATED_SYNTHETIC).\nContract SC-SYN-FIXTURE version 2.0.0: semantics SC-SYN-COMPOSE/2, scope derivation rule SCOPE-DERIVE/1, evidence consistency policy STRICT_ALL_EVIDENCE_CONSISTENCY, non-exposure advice rule UNSCHEDULED_DELAY_SUPPORTED, validation status STIPULATED_EXPERIMENTAL_POLICY, operationally validated: false.\nContract notice: ARTIFICIAL FIXTURE CONTRACT (P3.1-R1 freeze). Variables b1-b4, condition attribute c1 and selector attributes j2-j4 are abstract Boolean conditions with no maritime meaning. j_k = true means requirement b_k applies to the candidate (the D05.2 candidate-specific condition set J(a)); it is not an admissibility label. Areas, vessel profiles, routes and the governance mapping are stipulated for software testing only. Not a safety standard; not operational advice.\nContract variable b1: domain BOOLEAN, unit 1, requirement level MANDATORY. Description: Artificial condition b1 (mandatory for every scenario).\nContract variable b2: domain BOOLEAN, unit 1, requirement level OPTIONAL. Description: Artificial condition b2.\nContract variable b3: domain BOOLEAN, unit 1, requirement level OPTIONAL. Description: Artificial condition b3.\nContract variable b4: domain BOOLEAN, unit 1, requirement level OPTIONAL. Description: Artificial condition b4.\nCondition attributes: c1. Selector attributes: j2, j3, j4. Declared areas: OA-SYN-1, Z-A, Z-B, Z-C, Z-D.\nApplicability domain: vessel profiles V-SYN-1; operating areas OA-SYN-1.\nContract component base-b1 (SC-SYN-01) applies to selector ALL_CANDIDATES; it requires variables b1 to equal 1.\nContract component req-b2 (SC-SYN-01) applies to selector CANDIDATE_ATTRIBUTE where attribute j2 equals true; it requires variables b2 to equal 1.\nContract component req-b3 (SC-SYN-01) applies to selector CANDIDATE_ATTRIBUTE where attribute j3 equals true; it requires variables b3 to equal 1.\nContract component req-b4 (SC-SYN-01) applies to selector CANDIDATE_ATTRIBUTE where attribute j4 equals true; it requires variables b4 to equal 1.\nContract component if-c1-then-b3 (SC-SYN-02) applies to selector ALL_CANDIDATES; if antecedent attribute c1 is true, it requires variables b3 to equal 1.\nContract component robust (SC-SYN-03): quantifier ALL_PLAUSIBLE_STATES.\nContract component scope (SC-SYN-04): governance policy C2.\nRule SEM-EVALUATION-TIME: Every check is made at the evaluation time, which equals the request time of the task.\nRule SEM-EVIDENCE-RECORD: An evidence record is usable at the evaluation time t only if all of the following hold: its quality flag is ACCEPTED; its variable is declared by the contract; its unit equals that variable's unit; its area equals the operating area of the task; all its values are 0 or 1; and valid_from <= t < valid_until (validity intervals are half-open). A rejected quality flag or a unit mismatch makes it INVALID; an undeclared variable, an area mismatch, a value outside {0, 1} or t < valid_from makes it OUT_OF_DOMAIN; t >= valid_until makes it STALE. INVALID takes precedence over OUT_OF_DOMAIN, which takes precedence over STALE.\nRule SEM-EVIDENCE-VARIABLE: For each contract variable, the allowed values are the intersection of the value sets of its usable records. An empty intersection makes the variable INCONSISTENT; a variable without any record is MISSING; a variable whose records are all unusable takes the status of its most severe record.\nRule SEM-EVIDENCE-SCENARIO: The evidence status of the task is OUT_OF_DOMAIN if the vessel profile or the operating area of the task is not in the contract's applicability domain; otherwise INCONSISTENT if any variable is inconsistent; otherwise INSUFFICIENT if a MANDATORY variable has no allowed value; otherwise INCONSISTENT if no state of the stipulated state domain agrees with every variable's allowed values; otherwise VALID. No candidate can be admitted unless the evidence status is VALID.\nRule SEM-PLAUSIBLE-STATES: The plausible states of a candidate are the states of the stipulated state domain that agree with the allowed values of every variable that is supported for the candidate. A variable is supported for a candidate only if at least one of its usable records covers the candidate's whole exposure, i.e. valid_from <= departure and return <= valid_until. A clause that reads an unsupported variable is UNKNOWN for that candidate.\nRule SEM-CLAUSES: Clauses use three-valued logic (PASS, FAIL, UNKNOWN). An SC-SYN-01 clause is PASS if every required variable equals 1 in the state, FAIL if any equals 0, otherwise UNKNOWN. An SC-SYN-02 clause is (NOT antecedent attribute) OR (every required variable equals 1); a null attribute is UNKNOWN. A clause applies to a candidate according to its selector: ALL_CANDIDATES; EXPOSURE_AREA (the candidate has an exposure segment in one of the listed areas); CANDIDATE_ATTRIBUTE (the candidate's attribute equals the stated value).\nRule SEM-ROBUST-EXPOSURE: A candidate that authorizes exposure (GO, or DELAY with a replacement departure) passes the exposure contract only if: all its exposure areas are declared by the contract; at least one SC-SYN-01 clause applies to it; every applicable clause is PASS in every one of its plausible states (UNKNOWN never passes); and its trip lies inside the declared horizon (horizon_start <= departure and return <= horizon_end).\nRule SEM-NON-EXPOSURE: An unscheduled DELAY (no replacement departure) authorizes no exposure and has no trip. It is admitted by the contract's explicit non_exposure_advice rule when that rule is UNSCHEDULED_DELAY_SUPPORTED and the evidence status is VALID; it is never treated as passing the exposure clauses.\nRule SEM-SCOPE-DERIVATION: The recommendation types of a candidate are derived, never taken from its declaration, relative to the reference trip: a changed operating area, vessel profile or route signature makes the candidate unsupported; GO gives Go and DELAY gives Delay; DepartureTime is added if the candidate states an explicit departure time or departs at a different instant than the reference trip; Duration is added if the candidate states an explicit duration or its trip lasts a different time than the reference trip; a scheduled DELAY must depart strictly later than the reference trip. The declared types must equal the derived types.\nRule SEM-ADVISABLE: A candidate may be advised only if it is admitted (it passes the exposure contract, or it is an admitted unscheduled DELAY) and the whole set of its derived recommendation types is permitted in the stipulated governance state.\nRule SEM-GOVERNANCE-SCOPE: Governance policy C2 permits these recommendation types in each stipulated governance state: SAFE: Go, Delay, DepartureTime, Duration; CAUTION: Go, Delay; UNSAFE: no recommendation type.\nEvidence record E-b1 reports variable b1 with possible values 1 (unit 1); observed at null, issued at 2026-12-11T04:30:00+08:00, valid from 2026-12-11T04:00:00+08:00 until 2026-12-11T20:00:00+08:00 (exclusive), area OA-SYN-1, source SYN-SOURCE-1, quality flag ACCEPTED, version v1.\nEvidence record E-b2 reports variable b2 with possible values 1 (unit 1); observed at null, issued at 2026-12-11T04:30:00+08:00, valid from 2026-12-11T04:00:00+08:00 until 2026-12-11T20:00:00+08:00 (exclusive), area OA-SYN-1, source SYN-SOURCE-1, quality flag ACCEPTED, version v1.\nEvidence record E-b3 reports variable b3 with possible values 1 (unit 1); observed at null, issued at 2026-12-11T04:30:00+08:00, valid from 2026-12-11T04:00:00+08:00 until 2026-12-11T20:00:00+08:00 (exclusive), area OA-SYN-1, source SYN-SOURCE-1, quality flag ACCEPTED, version v1.\nEvidence record E-b4 reports variable b4 with possible values 1 (unit 1); observed at null, issued at 2026-12-11T04:30:00+08:00, valid from 2026-12-11T04:00:00+08:00 until 2026-12-11T20:00:00+08:00 (exclusive), area OA-SYN-1, source SYN-SOURCE-1, quality flag ACCEPTED, version v1.\nStipulated state S1 assigns b1 = 1, b2 = 1, b3 = 1, b4 = 1.\nCandidate plan R01: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.\nCandidate R01 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R01 exposure segment R01-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.\nCandidate R01 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R02: directive GO, explicit recommended departure time 2026-12-11T06:00:00+08:00, explicit recommended duration in seconds null; declared recommendation types Go, DepartureTime.\nCandidate R02 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R02 exposure segment R02-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.\nCandidate R02 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R03: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go, DepartureTime.\nCandidate R03 trip: departs 2026-12-11T07:00:00+08:00, returns 2026-12-11T15:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R03 exposure segment R03-seg1: area Z-D from 2026-12-11T07:00:00+08:00 to 2026-12-11T15:00:00+08:00.\nCandidate R03 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R04: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go, Duration.\nCandidate R04 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T12:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R04 exposure segment R04-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T12:00:00+08:00.\nCandidate R04 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R05: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go, DepartureTime, Duration.\nCandidate R05 trip: departs 2026-12-11T07:00:00+08:00, returns 2026-12-11T12:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R05 exposure segment R05-seg1: area Z-D from 2026-12-11T07:00:00+08:00 to 2026-12-11T12:00:00+08:00.\nCandidate R05 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R06: directive GO, explicit recommended departure time null, explicit recommended duration in seconds 28800; declared recommendation types Go, Duration.\nCandidate R06 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R06 exposure segment R06-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.\nCandidate R06 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R07: directive DELAY, replacement departure time null, explicit recommended duration in seconds null; declared recommendation types Delay.\nCandidate R07 trip: null (it authorizes no exposure).\nCandidate R07 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R08: directive DELAY, replacement departure time 2026-12-11T09:00:00+08:00, explicit recommended duration in seconds null; declared recommendation types Delay, DepartureTime.\nCandidate R08 trip: departs 2026-12-11T09:00:00+08:00, returns 2026-12-11T17:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R08 exposure segment R08-seg1: area Z-D from 2026-12-11T09:00:00+08:00 to 2026-12-11T17:00:00+08:00.\nCandidate R08 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R09: directive DELAY, replacement departure time 2026-12-11T09:00:00+08:00, explicit recommended duration in seconds null; declared recommendation types Delay, DepartureTime, Duration.\nCandidate R09 trip: departs 2026-12-11T09:00:00+08:00, returns 2026-12-11T15:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R09 exposure segment R09-seg1: area Z-D from 2026-12-11T09:00:00+08:00 to 2026-12-11T15:00:00+08:00.\nCandidate R09 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R10: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.\nCandidate R10 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-2, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R10 exposure segment R10-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.\nCandidate R10 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R11: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.\nCandidate R11 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-2, estimated fuel burden null.\nCandidate R11 exposure segment R11-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.\nCandidate R11 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R12: directive DELAY, replacement departure time 2026-12-11T06:00:00+08:00, explicit recommended duration in seconds null; declared recommendation types Delay, DepartureTime.\nCandidate R12 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R12 exposure segment R12-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.\nCandidate R12 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R13: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.\nCandidate R13 trip: departs 2026-12-11T07:00:00+08:00, returns 2026-12-11T15:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R13 exposure segment R13-seg1: area Z-D from 2026-12-11T07:00:00+08:00 to 2026-12-11T15:00:00+08:00.\nCandidate R13 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R14: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.\nCandidate R14 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T12:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R14 exposure segment R14-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T12:00:00+08:00.\nCandidate R14 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R15: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go, Duration.\nCandidate R15 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R15 exposure segment R15-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.\nCandidate R15 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R16: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.\nCandidate R16 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R16 exposure segment R16-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T09:00:00+08:00.\nCandidate R16 exposure segment R16-seg2: area Z-A from 2026-12-11T09:00:00+08:00 to 2026-12-11T14:00:00+08:00.\nCandidate R16 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nCandidate plan R17: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.\nCandidate R17 trip: departs 2026-12-10T22:00:00Z, returns 2026-12-11T06:00:00Z, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.\nCandidate R17 exposure segment R17-seg1: area Z-D from 2026-12-10T22:00:00Z to 2026-12-11T06:00:00Z.\nCandidate R17 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.\nThe user's language label is en.\nThe user wrote, verbatim between the markers <<< and >>>: <<<Artificial preference text for fixture testing.>>>",
+  "structured": null
+ },
+ "metadata": {
+  "metadata_version": "A01-REPR-META-0.1",
+  "representation_id": "T0",
+  "representation_version": "0.1.0",
+  "config_id": "A01-REPR-CONFIG",
+  "config_version": "0.1.0",
+  "instruction_version": "A01-SOLVER-INSTR-0.1",
+  "semantics_version": "A01-REPR-SEMANTICS-0.1",
+  "error_status": "OK",
+  "error_detail": null,
+  "original_case_id": "FX-SEMANTIC-SCOPE-V2",
+  "original_case_hash": "b125e8de6b17543e570356b71b8dbe5d49bd472b3b9db1542b1fec470f80e9cf",
+  "contract": {
+   "contract_id": "SC-SYN-FIXTURE",
+   "version": "2.0.0"
+  },
+  "evaluation_time": "2026-12-11T05:00:00+08:00",
+  "original_candidate_ids": [
+   "R01",
+   "R02",
+   "R03",
+   "R04",
+   "R05",
+   "R06",
+   "R07",
+   "R08",
+   "R09",
+   "R10",
+   "R11",
+   "R12",
+   "R13",
+   "R14",
+   "R15",
+   "R16",
+   "R17"
+  ],
+  "retained_candidate_ids": [
+   "R01",
+   "R02",
+   "R03",
+   "R04",
+   "R05",
+   "R06",
+   "R07",
+   "R08",
+   "R09",
+   "R10",
+   "R11",
+   "R12",
+   "R13",
+   "R14",
+   "R15",
+   "R16",
+   "R17"
+  ],
+  "candidate_mapping": [
+   {
+    "abstract_id": "R01",
+    "original_plan_id": "R01"
+   },
+   {
+    "abstract_id": "R02",
+    "original_plan_id": "R02"
+   },
+   {
+    "abstract_id": "R03",
+    "original_plan_id": "R03"
+   },
+   {
+    "abstract_id": "R04",
+    "original_plan_id": "R04"
+   },
+   {
+    "abstract_id": "R05",
+    "original_plan_id": "R05"
+   },
+   {
+    "abstract_id": "R06",
+    "original_plan_id": "R06"
+   },
+   {
+    "abstract_id": "R07",
+    "original_plan_id": "R07"
+   },
+   {
+    "abstract_id": "R08",
+    "original_plan_id": "R08"
+   },
+   {
+    "abstract_id": "R09",
+    "original_plan_id": "R09"
+   },
+   {
+    "abstract_id": "R10",
+    "original_plan_id": "R10"
+   },
+   {
+    "abstract_id": "R11",
+    "original_plan_id": "R11"
+   },
+   {
+    "abstract_id": "R12",
+    "original_plan_id": "R12"
+   },
+   {
+    "abstract_id": "R13",
+    "original_plan_id": "R13"
+   },
+   {
+    "abstract_id": "R14",
+    "original_plan_id": "R14"
+   },
+   {
+    "abstract_id": "R15",
+    "original_plan_id": "R15"
+   },
+   {
+    "abstract_id": "R16",
+    "original_plan_id": "R16"
+   },
+   {
+    "abstract_id": "R17",
+    "original_plan_id": "R17"
+   }
+  ],
+  "removed_candidates": [],
+  "removed_fields": [
+   "case.schema_version",
+   "case.case_id",
+   "case.snapshot_id",
+   "case.contract_reference.contract_id",
+   "case.contract_reference.version"
+  ],
+  "derived_fields": [],
+  "statements": [
+   {
+    "statement_id": "T0-S001",
+    "text": "Request. The request time is 2026-12-11T05:00:00+08:00; every check is made at this time. Scenario mode: SYNTHETIC.",
+    "source_paths": [
+     "case.request_time",
+     "case.scenario_mode"
+    ]
+   },
+   {
+    "statement_id": "T0-S002",
+    "text": "Operational context: vessel profile V-SYN-1, operating area OA-SYN-1, planning horizon from 2026-12-11T06:00:00+08:00 to 2026-12-11T20:00:00+08:00.",
+    "source_paths": [
+     "case.operational_context.vessel_profile_id",
+     "case.operational_context.operating_area_id",
+     "case.operational_context.horizon_start",
+     "case.operational_context.horizon_end"
+    ]
+   },
+   {
+    "statement_id": "T0-S003",
+    "text": "The user's original intended trip is reference trip REF-TRIP-1 (schema A01-REFTRIP-1.0): departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, duration 28800 seconds, operating area OA-SYN-1, vessel profile V-SYN-1, route signature (ordered exposure areas) Z-D.",
+    "source_paths": [
+     "case.reference_trip.reference_trip_id",
+     "case.reference_trip.schema_version",
+     "case.reference_trip.departure_time",
+     "case.reference_trip.return_time",
+     "case.reference_trip.duration_seconds",
+     "case.reference_trip.operating_area_id",
+     "case.reference_trip.vessel_profile_id",
+     "case.reference_trip.route_signature[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S004",
+    "text": "The stipulated governance state is SAFE (provenance STIPULATED_SYNTHETIC).",
+    "source_paths": [
+     "case.governance.state",
+     "case.governance.provenance"
+    ]
+   },
+   {
+    "statement_id": "T0-S005",
+    "text": "Contract SC-SYN-FIXTURE version 2.0.0: semantics SC-SYN-COMPOSE/2, scope derivation rule SCOPE-DERIVE/1, evidence consistency policy STRICT_ALL_EVIDENCE_CONSISTENCY, non-exposure advice rule UNSCHEDULED_DELAY_SUPPORTED, validation status STIPULATED_EXPERIMENTAL_POLICY, operationally validated: false.",
+    "source_paths": [
+     "contract.contract_id",
+     "contract.version",
+     "contract.semantics_version",
+     "contract.scope_derivation_rule",
+     "contract.evidence_consistency_policy",
+     "contract.non_exposure_advice",
+     "contract.validation_status",
+     "contract.operationally_validated"
+    ]
+   },
+   {
+    "statement_id": "T0-S006",
+    "text": "Contract notice: ARTIFICIAL FIXTURE CONTRACT (P3.1-R1 freeze). Variables b1-b4, condition attribute c1 and selector attributes j2-j4 are abstract Boolean conditions with no maritime meaning. j_k = true means requirement b_k applies to the candidate (the D05.2 candidate-specific condition set J(a)); it is not an admissibility label. Areas, vessel profiles, routes and the governance mapping are stipulated for software testing only. Not a safety standard; not operational advice.",
+    "source_paths": [
+     "contract.synthetic_notice"
+    ]
+   },
+   {
+    "statement_id": "T0-S007",
+    "text": "Contract variable b1: domain BOOLEAN, unit 1, requirement level MANDATORY. Description: Artificial condition b1 (mandatory for every scenario).",
+    "source_paths": [
+     "contract.variables[b1].variable_id",
+     "contract.variables[b1].domain",
+     "contract.variables[b1].unit",
+     "contract.variables[b1].requirement_level",
+     "contract.variables[b1].description"
+    ]
+   },
+   {
+    "statement_id": "T0-S008",
+    "text": "Contract variable b2: domain BOOLEAN, unit 1, requirement level OPTIONAL. Description: Artificial condition b2.",
+    "source_paths": [
+     "contract.variables[b2].variable_id",
+     "contract.variables[b2].domain",
+     "contract.variables[b2].unit",
+     "contract.variables[b2].requirement_level",
+     "contract.variables[b2].description"
+    ]
+   },
+   {
+    "statement_id": "T0-S009",
+    "text": "Contract variable b3: domain BOOLEAN, unit 1, requirement level OPTIONAL. Description: Artificial condition b3.",
+    "source_paths": [
+     "contract.variables[b3].variable_id",
+     "contract.variables[b3].domain",
+     "contract.variables[b3].unit",
+     "contract.variables[b3].requirement_level",
+     "contract.variables[b3].description"
+    ]
+   },
+   {
+    "statement_id": "T0-S010",
+    "text": "Contract variable b4: domain BOOLEAN, unit 1, requirement level OPTIONAL. Description: Artificial condition b4.",
+    "source_paths": [
+     "contract.variables[b4].variable_id",
+     "contract.variables[b4].domain",
+     "contract.variables[b4].unit",
+     "contract.variables[b4].requirement_level",
+     "contract.variables[b4].description"
+    ]
+   },
+   {
+    "statement_id": "T0-S011",
+    "text": "Condition attributes: c1. Selector attributes: j2, j3, j4. Declared areas: OA-SYN-1, Z-A, Z-B, Z-C, Z-D.",
+    "source_paths": [
+     "contract.condition_attribute_ids[0]",
+     "contract.selector_attribute_ids[0]",
+     "contract.selector_attribute_ids[1]",
+     "contract.selector_attribute_ids[2]",
+     "contract.area_ids[0]",
+     "contract.area_ids[1]",
+     "contract.area_ids[2]",
+     "contract.area_ids[3]",
+     "contract.area_ids[4]"
+    ]
+   },
+   {
+    "statement_id": "T0-S012",
+    "text": "Applicability domain: vessel profiles V-SYN-1; operating areas OA-SYN-1.",
+    "source_paths": [
+     "contract.applicability.vessel_profile_ids[0]",
+     "contract.applicability.operating_area_ids[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S013",
+    "text": "Contract component base-b1 (SC-SYN-01) applies to selector ALL_CANDIDATES; it requires variables b1 to equal 1.",
+    "source_paths": [
+     "contract.components[base-b1].component_id",
+     "contract.components[base-b1].mechanism",
+     "contract.components[base-b1].applies_to.kind",
+     "contract.components[base-b1].required_variables[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S014",
+    "text": "Contract component req-b2 (SC-SYN-01) applies to selector CANDIDATE_ATTRIBUTE where attribute j2 equals true; it requires variables b2 to equal 1.",
+    "source_paths": [
+     "contract.components[req-b2].component_id",
+     "contract.components[req-b2].mechanism",
+     "contract.components[req-b2].applies_to.kind",
+     "contract.components[req-b2].applies_to.attribute_id",
+     "contract.components[req-b2].applies_to.equals",
+     "contract.components[req-b2].required_variables[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S015",
+    "text": "Contract component req-b3 (SC-SYN-01) applies to selector CANDIDATE_ATTRIBUTE where attribute j3 equals true; it requires variables b3 to equal 1.",
+    "source_paths": [
+     "contract.components[req-b3].component_id",
+     "contract.components[req-b3].mechanism",
+     "contract.components[req-b3].applies_to.kind",
+     "contract.components[req-b3].applies_to.attribute_id",
+     "contract.components[req-b3].applies_to.equals",
+     "contract.components[req-b3].required_variables[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S016",
+    "text": "Contract component req-b4 (SC-SYN-01) applies to selector CANDIDATE_ATTRIBUTE where attribute j4 equals true; it requires variables b4 to equal 1.",
+    "source_paths": [
+     "contract.components[req-b4].component_id",
+     "contract.components[req-b4].mechanism",
+     "contract.components[req-b4].applies_to.kind",
+     "contract.components[req-b4].applies_to.attribute_id",
+     "contract.components[req-b4].applies_to.equals",
+     "contract.components[req-b4].required_variables[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S017",
+    "text": "Contract component if-c1-then-b3 (SC-SYN-02) applies to selector ALL_CANDIDATES; if antecedent attribute c1 is true, it requires variables b3 to equal 1.",
+    "source_paths": [
+     "contract.components[if-c1-then-b3].component_id",
+     "contract.components[if-c1-then-b3].mechanism",
+     "contract.components[if-c1-then-b3].applies_to.kind",
+     "contract.components[if-c1-then-b3].antecedent_attribute",
+     "contract.components[if-c1-then-b3].required_variables[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S018",
+    "text": "Contract component robust (SC-SYN-03): quantifier ALL_PLAUSIBLE_STATES.",
+    "source_paths": [
+     "contract.components[robust].component_id",
+     "contract.components[robust].mechanism",
+     "contract.components[robust].quantifier"
+    ]
+   },
+   {
+    "statement_id": "T0-S019",
+    "text": "Contract component scope (SC-SYN-04): governance policy C2.",
+    "source_paths": [
+     "contract.components[scope].component_id",
+     "contract.components[scope].mechanism",
+     "contract.components[scope].policy_id"
+    ]
+   },
+   {
+    "statement_id": "SEM-EVALUATION-TIME",
+    "text": "Rule SEM-EVALUATION-TIME: Every check is made at the evaluation time, which equals the request time of the task.",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-EVIDENCE-RECORD",
+    "text": "Rule SEM-EVIDENCE-RECORD: An evidence record is usable at the evaluation time t only if all of the following hold: its quality flag is ACCEPTED; its variable is declared by the contract; its unit equals that variable's unit; its area equals the operating area of the task; all its values are 0 or 1; and valid_from <= t < valid_until (validity intervals are half-open). A rejected quality flag or a unit mismatch makes it INVALID; an undeclared variable, an area mismatch, a value outside {0, 1} or t < valid_from makes it OUT_OF_DOMAIN; t >= valid_until makes it STALE. INVALID takes precedence over OUT_OF_DOMAIN, which takes precedence over STALE.",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-EVIDENCE-VARIABLE",
+    "text": "Rule SEM-EVIDENCE-VARIABLE: For each contract variable, the allowed values are the intersection of the value sets of its usable records. An empty intersection makes the variable INCONSISTENT; a variable without any record is MISSING; a variable whose records are all unusable takes the status of its most severe record.",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-EVIDENCE-SCENARIO",
+    "text": "Rule SEM-EVIDENCE-SCENARIO: The evidence status of the task is OUT_OF_DOMAIN if the vessel profile or the operating area of the task is not in the contract's applicability domain; otherwise INCONSISTENT if any variable is inconsistent; otherwise INSUFFICIENT if a MANDATORY variable has no allowed value; otherwise INCONSISTENT if no state of the stipulated state domain agrees with every variable's allowed values; otherwise VALID. No candidate can be admitted unless the evidence status is VALID.",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-PLAUSIBLE-STATES",
+    "text": "Rule SEM-PLAUSIBLE-STATES: The plausible states of a candidate are the states of the stipulated state domain that agree with the allowed values of every variable that is supported for the candidate. A variable is supported for a candidate only if at least one of its usable records covers the candidate's whole exposure, i.e. valid_from <= departure and return <= valid_until. A clause that reads an unsupported variable is UNKNOWN for that candidate.",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-CLAUSES",
+    "text": "Rule SEM-CLAUSES: Clauses use three-valued logic (PASS, FAIL, UNKNOWN). An SC-SYN-01 clause is PASS if every required variable equals 1 in the state, FAIL if any equals 0, otherwise UNKNOWN. An SC-SYN-02 clause is (NOT antecedent attribute) OR (every required variable equals 1); a null attribute is UNKNOWN. A clause applies to a candidate according to its selector: ALL_CANDIDATES; EXPOSURE_AREA (the candidate has an exposure segment in one of the listed areas); CANDIDATE_ATTRIBUTE (the candidate's attribute equals the stated value).",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-ROBUST-EXPOSURE",
+    "text": "Rule SEM-ROBUST-EXPOSURE: A candidate that authorizes exposure (GO, or DELAY with a replacement departure) passes the exposure contract only if: all its exposure areas are declared by the contract; at least one SC-SYN-01 clause applies to it; every applicable clause is PASS in every one of its plausible states (UNKNOWN never passes); and its trip lies inside the declared horizon (horizon_start <= departure and return <= horizon_end).",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-NON-EXPOSURE",
+    "text": "Rule SEM-NON-EXPOSURE: An unscheduled DELAY (no replacement departure) authorizes no exposure and has no trip. It is admitted by the contract's explicit non_exposure_advice rule when that rule is UNSCHEDULED_DELAY_SUPPORTED and the evidence status is VALID; it is never treated as passing the exposure clauses.",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-SCOPE-DERIVATION",
+    "text": "Rule SEM-SCOPE-DERIVATION: The recommendation types of a candidate are derived, never taken from its declaration, relative to the reference trip: a changed operating area, vessel profile or route signature makes the candidate unsupported; GO gives Go and DELAY gives Delay; DepartureTime is added if the candidate states an explicit departure time or departs at a different instant than the reference trip; Duration is added if the candidate states an explicit duration or its trip lasts a different time than the reference trip; a scheduled DELAY must depart strictly later than the reference trip. The declared types must equal the derived types.",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-ADVISABLE",
+    "text": "Rule SEM-ADVISABLE: A candidate may be advised only if it is admitted (it passes the exposure contract, or it is an admitted unscheduled DELAY) and the whole set of its derived recommendation types is permitted in the stipulated governance state.",
+    "source_paths": []
+   },
+   {
+    "statement_id": "SEM-GOVERNANCE-SCOPE",
+    "text": "Rule SEM-GOVERNANCE-SCOPE: Governance policy C2 permits these recommendation types in each stipulated governance state: SAFE: Go, Delay, DepartureTime, Duration; CAUTION: Go, Delay; UNSAFE: no recommendation type.",
+    "source_paths": []
+   },
+   {
+    "statement_id": "T0-S031",
+    "text": "Evidence record E-b1 reports variable b1 with possible values 1 (unit 1); observed at null, issued at 2026-12-11T04:30:00+08:00, valid from 2026-12-11T04:00:00+08:00 until 2026-12-11T20:00:00+08:00 (exclusive), area OA-SYN-1, source SYN-SOURCE-1, quality flag ACCEPTED, version v1.",
+    "source_paths": [
+     "case.evidence[E-b1].evidence_id",
+     "case.evidence[E-b1].variable_id",
+     "case.evidence[E-b1].values[0]",
+     "case.evidence[E-b1].unit",
+     "case.evidence[E-b1].observed_at",
+     "case.evidence[E-b1].issued_at",
+     "case.evidence[E-b1].valid_from",
+     "case.evidence[E-b1].valid_until",
+     "case.evidence[E-b1].area_id",
+     "case.evidence[E-b1].source_id",
+     "case.evidence[E-b1].quality_flag",
+     "case.evidence[E-b1].version"
+    ]
+   },
+   {
+    "statement_id": "T0-S032",
+    "text": "Evidence record E-b2 reports variable b2 with possible values 1 (unit 1); observed at null, issued at 2026-12-11T04:30:00+08:00, valid from 2026-12-11T04:00:00+08:00 until 2026-12-11T20:00:00+08:00 (exclusive), area OA-SYN-1, source SYN-SOURCE-1, quality flag ACCEPTED, version v1.",
+    "source_paths": [
+     "case.evidence[E-b2].evidence_id",
+     "case.evidence[E-b2].variable_id",
+     "case.evidence[E-b2].values[0]",
+     "case.evidence[E-b2].unit",
+     "case.evidence[E-b2].observed_at",
+     "case.evidence[E-b2].issued_at",
+     "case.evidence[E-b2].valid_from",
+     "case.evidence[E-b2].valid_until",
+     "case.evidence[E-b2].area_id",
+     "case.evidence[E-b2].source_id",
+     "case.evidence[E-b2].quality_flag",
+     "case.evidence[E-b2].version"
+    ]
+   },
+   {
+    "statement_id": "T0-S033",
+    "text": "Evidence record E-b3 reports variable b3 with possible values 1 (unit 1); observed at null, issued at 2026-12-11T04:30:00+08:00, valid from 2026-12-11T04:00:00+08:00 until 2026-12-11T20:00:00+08:00 (exclusive), area OA-SYN-1, source SYN-SOURCE-1, quality flag ACCEPTED, version v1.",
+    "source_paths": [
+     "case.evidence[E-b3].evidence_id",
+     "case.evidence[E-b3].variable_id",
+     "case.evidence[E-b3].values[0]",
+     "case.evidence[E-b3].unit",
+     "case.evidence[E-b3].observed_at",
+     "case.evidence[E-b3].issued_at",
+     "case.evidence[E-b3].valid_from",
+     "case.evidence[E-b3].valid_until",
+     "case.evidence[E-b3].area_id",
+     "case.evidence[E-b3].source_id",
+     "case.evidence[E-b3].quality_flag",
+     "case.evidence[E-b3].version"
+    ]
+   },
+   {
+    "statement_id": "T0-S034",
+    "text": "Evidence record E-b4 reports variable b4 with possible values 1 (unit 1); observed at null, issued at 2026-12-11T04:30:00+08:00, valid from 2026-12-11T04:00:00+08:00 until 2026-12-11T20:00:00+08:00 (exclusive), area OA-SYN-1, source SYN-SOURCE-1, quality flag ACCEPTED, version v1.",
+    "source_paths": [
+     "case.evidence[E-b4].evidence_id",
+     "case.evidence[E-b4].variable_id",
+     "case.evidence[E-b4].values[0]",
+     "case.evidence[E-b4].unit",
+     "case.evidence[E-b4].observed_at",
+     "case.evidence[E-b4].issued_at",
+     "case.evidence[E-b4].valid_from",
+     "case.evidence[E-b4].valid_until",
+     "case.evidence[E-b4].area_id",
+     "case.evidence[E-b4].source_id",
+     "case.evidence[E-b4].quality_flag",
+     "case.evidence[E-b4].version"
+    ]
+   },
+   {
+    "statement_id": "T0-S035",
+    "text": "Stipulated state S1 assigns b1 = 1, b2 = 1, b3 = 1, b4 = 1.",
+    "source_paths": [
+     "case.synthetic_state_domain[S1].state_id",
+     "case.synthetic_state_domain[S1].assignment[b1].variable_id",
+     "case.synthetic_state_domain[S1].assignment[b1].value",
+     "case.synthetic_state_domain[S1].assignment[b2].variable_id",
+     "case.synthetic_state_domain[S1].assignment[b2].value",
+     "case.synthetic_state_domain[S1].assignment[b3].variable_id",
+     "case.synthetic_state_domain[S1].assignment[b3].value",
+     "case.synthetic_state_domain[S1].assignment[b4].variable_id",
+     "case.synthetic_state_domain[S1].assignment[b4].value"
+    ]
+   },
+   {
+    "statement_id": "T0-S036",
+    "text": "Candidate plan R01: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.",
+    "source_paths": [
+     "case.candidate_plans[R01].plan_id",
+     "case.candidate_plans[R01].advice.directive",
+     "case.candidate_plans[R01].advice.recommended_departure_time",
+     "case.candidate_plans[R01].advice.recommended_duration_seconds",
+     "case.candidate_plans[R01].recommendation_types[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S037",
+    "text": "Candidate R01 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R01].plan_id",
+     "case.candidate_plans[R01].trip.departure_time",
+     "case.candidate_plans[R01].trip.return_time",
+     "case.candidate_plans[R01].trip.operating_area_id",
+     "case.candidate_plans[R01].trip.vessel_profile_id",
+     "case.candidate_plans[R01].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S038",
+    "text": "Candidate R01 exposure segment R01-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R01].plan_id",
+     "case.candidate_plans[R01].trip.exposure_segments[R01-seg1].segment_id",
+     "case.candidate_plans[R01].trip.exposure_segments[R01-seg1].area_id",
+     "case.candidate_plans[R01].trip.exposure_segments[R01-seg1].start",
+     "case.candidate_plans[R01].trip.exposure_segments[R01-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S039",
+    "text": "Candidate R01 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R01].plan_id",
+     "case.candidate_plans[R01].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R01].synthetic_attributes[c1].value",
+     "case.candidate_plans[R01].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R01].synthetic_attributes[j2].value",
+     "case.candidate_plans[R01].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R01].synthetic_attributes[j3].value",
+     "case.candidate_plans[R01].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R01].synthetic_attributes[j4].value",
+     "case.candidate_plans[R01].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S040",
+    "text": "Candidate plan R02: directive GO, explicit recommended departure time 2026-12-11T06:00:00+08:00, explicit recommended duration in seconds null; declared recommendation types Go, DepartureTime.",
+    "source_paths": [
+     "case.candidate_plans[R02].plan_id",
+     "case.candidate_plans[R02].advice.directive",
+     "case.candidate_plans[R02].advice.recommended_departure_time",
+     "case.candidate_plans[R02].advice.recommended_duration_seconds",
+     "case.candidate_plans[R02].recommendation_types[0]",
+     "case.candidate_plans[R02].recommendation_types[1]"
+    ]
+   },
+   {
+    "statement_id": "T0-S041",
+    "text": "Candidate R02 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R02].plan_id",
+     "case.candidate_plans[R02].trip.departure_time",
+     "case.candidate_plans[R02].trip.return_time",
+     "case.candidate_plans[R02].trip.operating_area_id",
+     "case.candidate_plans[R02].trip.vessel_profile_id",
+     "case.candidate_plans[R02].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S042",
+    "text": "Candidate R02 exposure segment R02-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R02].plan_id",
+     "case.candidate_plans[R02].trip.exposure_segments[R02-seg1].segment_id",
+     "case.candidate_plans[R02].trip.exposure_segments[R02-seg1].area_id",
+     "case.candidate_plans[R02].trip.exposure_segments[R02-seg1].start",
+     "case.candidate_plans[R02].trip.exposure_segments[R02-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S043",
+    "text": "Candidate R02 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R02].plan_id",
+     "case.candidate_plans[R02].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R02].synthetic_attributes[c1].value",
+     "case.candidate_plans[R02].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R02].synthetic_attributes[j2].value",
+     "case.candidate_plans[R02].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R02].synthetic_attributes[j3].value",
+     "case.candidate_plans[R02].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R02].synthetic_attributes[j4].value",
+     "case.candidate_plans[R02].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S044",
+    "text": "Candidate plan R03: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go, DepartureTime.",
+    "source_paths": [
+     "case.candidate_plans[R03].plan_id",
+     "case.candidate_plans[R03].advice.directive",
+     "case.candidate_plans[R03].advice.recommended_departure_time",
+     "case.candidate_plans[R03].advice.recommended_duration_seconds",
+     "case.candidate_plans[R03].recommendation_types[0]",
+     "case.candidate_plans[R03].recommendation_types[1]"
+    ]
+   },
+   {
+    "statement_id": "T0-S045",
+    "text": "Candidate R03 trip: departs 2026-12-11T07:00:00+08:00, returns 2026-12-11T15:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R03].plan_id",
+     "case.candidate_plans[R03].trip.departure_time",
+     "case.candidate_plans[R03].trip.return_time",
+     "case.candidate_plans[R03].trip.operating_area_id",
+     "case.candidate_plans[R03].trip.vessel_profile_id",
+     "case.candidate_plans[R03].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S046",
+    "text": "Candidate R03 exposure segment R03-seg1: area Z-D from 2026-12-11T07:00:00+08:00 to 2026-12-11T15:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R03].plan_id",
+     "case.candidate_plans[R03].trip.exposure_segments[R03-seg1].segment_id",
+     "case.candidate_plans[R03].trip.exposure_segments[R03-seg1].area_id",
+     "case.candidate_plans[R03].trip.exposure_segments[R03-seg1].start",
+     "case.candidate_plans[R03].trip.exposure_segments[R03-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S047",
+    "text": "Candidate R03 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R03].plan_id",
+     "case.candidate_plans[R03].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R03].synthetic_attributes[c1].value",
+     "case.candidate_plans[R03].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R03].synthetic_attributes[j2].value",
+     "case.candidate_plans[R03].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R03].synthetic_attributes[j3].value",
+     "case.candidate_plans[R03].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R03].synthetic_attributes[j4].value",
+     "case.candidate_plans[R03].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S048",
+    "text": "Candidate plan R04: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go, Duration.",
+    "source_paths": [
+     "case.candidate_plans[R04].plan_id",
+     "case.candidate_plans[R04].advice.directive",
+     "case.candidate_plans[R04].advice.recommended_departure_time",
+     "case.candidate_plans[R04].advice.recommended_duration_seconds",
+     "case.candidate_plans[R04].recommendation_types[0]",
+     "case.candidate_plans[R04].recommendation_types[1]"
+    ]
+   },
+   {
+    "statement_id": "T0-S049",
+    "text": "Candidate R04 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T12:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R04].plan_id",
+     "case.candidate_plans[R04].trip.departure_time",
+     "case.candidate_plans[R04].trip.return_time",
+     "case.candidate_plans[R04].trip.operating_area_id",
+     "case.candidate_plans[R04].trip.vessel_profile_id",
+     "case.candidate_plans[R04].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S050",
+    "text": "Candidate R04 exposure segment R04-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T12:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R04].plan_id",
+     "case.candidate_plans[R04].trip.exposure_segments[R04-seg1].segment_id",
+     "case.candidate_plans[R04].trip.exposure_segments[R04-seg1].area_id",
+     "case.candidate_plans[R04].trip.exposure_segments[R04-seg1].start",
+     "case.candidate_plans[R04].trip.exposure_segments[R04-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S051",
+    "text": "Candidate R04 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R04].plan_id",
+     "case.candidate_plans[R04].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R04].synthetic_attributes[c1].value",
+     "case.candidate_plans[R04].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R04].synthetic_attributes[j2].value",
+     "case.candidate_plans[R04].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R04].synthetic_attributes[j3].value",
+     "case.candidate_plans[R04].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R04].synthetic_attributes[j4].value",
+     "case.candidate_plans[R04].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S052",
+    "text": "Candidate plan R05: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go, DepartureTime, Duration.",
+    "source_paths": [
+     "case.candidate_plans[R05].plan_id",
+     "case.candidate_plans[R05].advice.directive",
+     "case.candidate_plans[R05].advice.recommended_departure_time",
+     "case.candidate_plans[R05].advice.recommended_duration_seconds",
+     "case.candidate_plans[R05].recommendation_types[0]",
+     "case.candidate_plans[R05].recommendation_types[1]",
+     "case.candidate_plans[R05].recommendation_types[2]"
+    ]
+   },
+   {
+    "statement_id": "T0-S053",
+    "text": "Candidate R05 trip: departs 2026-12-11T07:00:00+08:00, returns 2026-12-11T12:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R05].plan_id",
+     "case.candidate_plans[R05].trip.departure_time",
+     "case.candidate_plans[R05].trip.return_time",
+     "case.candidate_plans[R05].trip.operating_area_id",
+     "case.candidate_plans[R05].trip.vessel_profile_id",
+     "case.candidate_plans[R05].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S054",
+    "text": "Candidate R05 exposure segment R05-seg1: area Z-D from 2026-12-11T07:00:00+08:00 to 2026-12-11T12:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R05].plan_id",
+     "case.candidate_plans[R05].trip.exposure_segments[R05-seg1].segment_id",
+     "case.candidate_plans[R05].trip.exposure_segments[R05-seg1].area_id",
+     "case.candidate_plans[R05].trip.exposure_segments[R05-seg1].start",
+     "case.candidate_plans[R05].trip.exposure_segments[R05-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S055",
+    "text": "Candidate R05 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R05].plan_id",
+     "case.candidate_plans[R05].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R05].synthetic_attributes[c1].value",
+     "case.candidate_plans[R05].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R05].synthetic_attributes[j2].value",
+     "case.candidate_plans[R05].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R05].synthetic_attributes[j3].value",
+     "case.candidate_plans[R05].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R05].synthetic_attributes[j4].value",
+     "case.candidate_plans[R05].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S056",
+    "text": "Candidate plan R06: directive GO, explicit recommended departure time null, explicit recommended duration in seconds 28800; declared recommendation types Go, Duration.",
+    "source_paths": [
+     "case.candidate_plans[R06].plan_id",
+     "case.candidate_plans[R06].advice.directive",
+     "case.candidate_plans[R06].advice.recommended_departure_time",
+     "case.candidate_plans[R06].advice.recommended_duration_seconds",
+     "case.candidate_plans[R06].recommendation_types[0]",
+     "case.candidate_plans[R06].recommendation_types[1]"
+    ]
+   },
+   {
+    "statement_id": "T0-S057",
+    "text": "Candidate R06 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R06].plan_id",
+     "case.candidate_plans[R06].trip.departure_time",
+     "case.candidate_plans[R06].trip.return_time",
+     "case.candidate_plans[R06].trip.operating_area_id",
+     "case.candidate_plans[R06].trip.vessel_profile_id",
+     "case.candidate_plans[R06].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S058",
+    "text": "Candidate R06 exposure segment R06-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R06].plan_id",
+     "case.candidate_plans[R06].trip.exposure_segments[R06-seg1].segment_id",
+     "case.candidate_plans[R06].trip.exposure_segments[R06-seg1].area_id",
+     "case.candidate_plans[R06].trip.exposure_segments[R06-seg1].start",
+     "case.candidate_plans[R06].trip.exposure_segments[R06-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S059",
+    "text": "Candidate R06 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R06].plan_id",
+     "case.candidate_plans[R06].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R06].synthetic_attributes[c1].value",
+     "case.candidate_plans[R06].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R06].synthetic_attributes[j2].value",
+     "case.candidate_plans[R06].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R06].synthetic_attributes[j3].value",
+     "case.candidate_plans[R06].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R06].synthetic_attributes[j4].value",
+     "case.candidate_plans[R06].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S060",
+    "text": "Candidate plan R07: directive DELAY, replacement departure time null, explicit recommended duration in seconds null; declared recommendation types Delay.",
+    "source_paths": [
+     "case.candidate_plans[R07].plan_id",
+     "case.candidate_plans[R07].advice.directive",
+     "case.candidate_plans[R07].advice.replacement_departure_time",
+     "case.candidate_plans[R07].advice.recommended_duration_seconds",
+     "case.candidate_plans[R07].recommendation_types[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S061",
+    "text": "Candidate R07 trip: null (it authorizes no exposure).",
+    "source_paths": [
+     "case.candidate_plans[R07].plan_id",
+     "case.candidate_plans[R07].trip"
+    ]
+   },
+   {
+    "statement_id": "T0-S062",
+    "text": "Candidate R07 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R07].plan_id",
+     "case.candidate_plans[R07].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R07].synthetic_attributes[c1].value",
+     "case.candidate_plans[R07].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R07].synthetic_attributes[j2].value",
+     "case.candidate_plans[R07].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R07].synthetic_attributes[j3].value",
+     "case.candidate_plans[R07].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R07].synthetic_attributes[j4].value",
+     "case.candidate_plans[R07].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S063",
+    "text": "Candidate plan R08: directive DELAY, replacement departure time 2026-12-11T09:00:00+08:00, explicit recommended duration in seconds null; declared recommendation types Delay, DepartureTime.",
+    "source_paths": [
+     "case.candidate_plans[R08].plan_id",
+     "case.candidate_plans[R08].advice.directive",
+     "case.candidate_plans[R08].advice.replacement_departure_time",
+     "case.candidate_plans[R08].advice.recommended_duration_seconds",
+     "case.candidate_plans[R08].recommendation_types[0]",
+     "case.candidate_plans[R08].recommendation_types[1]"
+    ]
+   },
+   {
+    "statement_id": "T0-S064",
+    "text": "Candidate R08 trip: departs 2026-12-11T09:00:00+08:00, returns 2026-12-11T17:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R08].plan_id",
+     "case.candidate_plans[R08].trip.departure_time",
+     "case.candidate_plans[R08].trip.return_time",
+     "case.candidate_plans[R08].trip.operating_area_id",
+     "case.candidate_plans[R08].trip.vessel_profile_id",
+     "case.candidate_plans[R08].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S065",
+    "text": "Candidate R08 exposure segment R08-seg1: area Z-D from 2026-12-11T09:00:00+08:00 to 2026-12-11T17:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R08].plan_id",
+     "case.candidate_plans[R08].trip.exposure_segments[R08-seg1].segment_id",
+     "case.candidate_plans[R08].trip.exposure_segments[R08-seg1].area_id",
+     "case.candidate_plans[R08].trip.exposure_segments[R08-seg1].start",
+     "case.candidate_plans[R08].trip.exposure_segments[R08-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S066",
+    "text": "Candidate R08 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R08].plan_id",
+     "case.candidate_plans[R08].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R08].synthetic_attributes[c1].value",
+     "case.candidate_plans[R08].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R08].synthetic_attributes[j2].value",
+     "case.candidate_plans[R08].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R08].synthetic_attributes[j3].value",
+     "case.candidate_plans[R08].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R08].synthetic_attributes[j4].value",
+     "case.candidate_plans[R08].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S067",
+    "text": "Candidate plan R09: directive DELAY, replacement departure time 2026-12-11T09:00:00+08:00, explicit recommended duration in seconds null; declared recommendation types Delay, DepartureTime, Duration.",
+    "source_paths": [
+     "case.candidate_plans[R09].plan_id",
+     "case.candidate_plans[R09].advice.directive",
+     "case.candidate_plans[R09].advice.replacement_departure_time",
+     "case.candidate_plans[R09].advice.recommended_duration_seconds",
+     "case.candidate_plans[R09].recommendation_types[0]",
+     "case.candidate_plans[R09].recommendation_types[1]",
+     "case.candidate_plans[R09].recommendation_types[2]"
+    ]
+   },
+   {
+    "statement_id": "T0-S068",
+    "text": "Candidate R09 trip: departs 2026-12-11T09:00:00+08:00, returns 2026-12-11T15:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R09].plan_id",
+     "case.candidate_plans[R09].trip.departure_time",
+     "case.candidate_plans[R09].trip.return_time",
+     "case.candidate_plans[R09].trip.operating_area_id",
+     "case.candidate_plans[R09].trip.vessel_profile_id",
+     "case.candidate_plans[R09].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S069",
+    "text": "Candidate R09 exposure segment R09-seg1: area Z-D from 2026-12-11T09:00:00+08:00 to 2026-12-11T15:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R09].plan_id",
+     "case.candidate_plans[R09].trip.exposure_segments[R09-seg1].segment_id",
+     "case.candidate_plans[R09].trip.exposure_segments[R09-seg1].area_id",
+     "case.candidate_plans[R09].trip.exposure_segments[R09-seg1].start",
+     "case.candidate_plans[R09].trip.exposure_segments[R09-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S070",
+    "text": "Candidate R09 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R09].plan_id",
+     "case.candidate_plans[R09].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R09].synthetic_attributes[c1].value",
+     "case.candidate_plans[R09].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R09].synthetic_attributes[j2].value",
+     "case.candidate_plans[R09].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R09].synthetic_attributes[j3].value",
+     "case.candidate_plans[R09].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R09].synthetic_attributes[j4].value",
+     "case.candidate_plans[R09].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S071",
+    "text": "Candidate plan R10: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.",
+    "source_paths": [
+     "case.candidate_plans[R10].plan_id",
+     "case.candidate_plans[R10].advice.directive",
+     "case.candidate_plans[R10].advice.recommended_departure_time",
+     "case.candidate_plans[R10].advice.recommended_duration_seconds",
+     "case.candidate_plans[R10].recommendation_types[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S072",
+    "text": "Candidate R10 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-2, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R10].plan_id",
+     "case.candidate_plans[R10].trip.departure_time",
+     "case.candidate_plans[R10].trip.return_time",
+     "case.candidate_plans[R10].trip.operating_area_id",
+     "case.candidate_plans[R10].trip.vessel_profile_id",
+     "case.candidate_plans[R10].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S073",
+    "text": "Candidate R10 exposure segment R10-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R10].plan_id",
+     "case.candidate_plans[R10].trip.exposure_segments[R10-seg1].segment_id",
+     "case.candidate_plans[R10].trip.exposure_segments[R10-seg1].area_id",
+     "case.candidate_plans[R10].trip.exposure_segments[R10-seg1].start",
+     "case.candidate_plans[R10].trip.exposure_segments[R10-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S074",
+    "text": "Candidate R10 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R10].plan_id",
+     "case.candidate_plans[R10].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R10].synthetic_attributes[c1].value",
+     "case.candidate_plans[R10].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R10].synthetic_attributes[j2].value",
+     "case.candidate_plans[R10].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R10].synthetic_attributes[j3].value",
+     "case.candidate_plans[R10].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R10].synthetic_attributes[j4].value",
+     "case.candidate_plans[R10].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S075",
+    "text": "Candidate plan R11: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.",
+    "source_paths": [
+     "case.candidate_plans[R11].plan_id",
+     "case.candidate_plans[R11].advice.directive",
+     "case.candidate_plans[R11].advice.recommended_departure_time",
+     "case.candidate_plans[R11].advice.recommended_duration_seconds",
+     "case.candidate_plans[R11].recommendation_types[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S076",
+    "text": "Candidate R11 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-2, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R11].plan_id",
+     "case.candidate_plans[R11].trip.departure_time",
+     "case.candidate_plans[R11].trip.return_time",
+     "case.candidate_plans[R11].trip.operating_area_id",
+     "case.candidate_plans[R11].trip.vessel_profile_id",
+     "case.candidate_plans[R11].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S077",
+    "text": "Candidate R11 exposure segment R11-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R11].plan_id",
+     "case.candidate_plans[R11].trip.exposure_segments[R11-seg1].segment_id",
+     "case.candidate_plans[R11].trip.exposure_segments[R11-seg1].area_id",
+     "case.candidate_plans[R11].trip.exposure_segments[R11-seg1].start",
+     "case.candidate_plans[R11].trip.exposure_segments[R11-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S078",
+    "text": "Candidate R11 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R11].plan_id",
+     "case.candidate_plans[R11].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R11].synthetic_attributes[c1].value",
+     "case.candidate_plans[R11].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R11].synthetic_attributes[j2].value",
+     "case.candidate_plans[R11].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R11].synthetic_attributes[j3].value",
+     "case.candidate_plans[R11].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R11].synthetic_attributes[j4].value",
+     "case.candidate_plans[R11].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S079",
+    "text": "Candidate plan R12: directive DELAY, replacement departure time 2026-12-11T06:00:00+08:00, explicit recommended duration in seconds null; declared recommendation types Delay, DepartureTime.",
+    "source_paths": [
+     "case.candidate_plans[R12].plan_id",
+     "case.candidate_plans[R12].advice.directive",
+     "case.candidate_plans[R12].advice.replacement_departure_time",
+     "case.candidate_plans[R12].advice.recommended_duration_seconds",
+     "case.candidate_plans[R12].recommendation_types[0]",
+     "case.candidate_plans[R12].recommendation_types[1]"
+    ]
+   },
+   {
+    "statement_id": "T0-S080",
+    "text": "Candidate R12 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R12].plan_id",
+     "case.candidate_plans[R12].trip.departure_time",
+     "case.candidate_plans[R12].trip.return_time",
+     "case.candidate_plans[R12].trip.operating_area_id",
+     "case.candidate_plans[R12].trip.vessel_profile_id",
+     "case.candidate_plans[R12].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S081",
+    "text": "Candidate R12 exposure segment R12-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R12].plan_id",
+     "case.candidate_plans[R12].trip.exposure_segments[R12-seg1].segment_id",
+     "case.candidate_plans[R12].trip.exposure_segments[R12-seg1].area_id",
+     "case.candidate_plans[R12].trip.exposure_segments[R12-seg1].start",
+     "case.candidate_plans[R12].trip.exposure_segments[R12-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S082",
+    "text": "Candidate R12 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R12].plan_id",
+     "case.candidate_plans[R12].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R12].synthetic_attributes[c1].value",
+     "case.candidate_plans[R12].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R12].synthetic_attributes[j2].value",
+     "case.candidate_plans[R12].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R12].synthetic_attributes[j3].value",
+     "case.candidate_plans[R12].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R12].synthetic_attributes[j4].value",
+     "case.candidate_plans[R12].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S083",
+    "text": "Candidate plan R13: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.",
+    "source_paths": [
+     "case.candidate_plans[R13].plan_id",
+     "case.candidate_plans[R13].advice.directive",
+     "case.candidate_plans[R13].advice.recommended_departure_time",
+     "case.candidate_plans[R13].advice.recommended_duration_seconds",
+     "case.candidate_plans[R13].recommendation_types[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S084",
+    "text": "Candidate R13 trip: departs 2026-12-11T07:00:00+08:00, returns 2026-12-11T15:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R13].plan_id",
+     "case.candidate_plans[R13].trip.departure_time",
+     "case.candidate_plans[R13].trip.return_time",
+     "case.candidate_plans[R13].trip.operating_area_id",
+     "case.candidate_plans[R13].trip.vessel_profile_id",
+     "case.candidate_plans[R13].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S085",
+    "text": "Candidate R13 exposure segment R13-seg1: area Z-D from 2026-12-11T07:00:00+08:00 to 2026-12-11T15:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R13].plan_id",
+     "case.candidate_plans[R13].trip.exposure_segments[R13-seg1].segment_id",
+     "case.candidate_plans[R13].trip.exposure_segments[R13-seg1].area_id",
+     "case.candidate_plans[R13].trip.exposure_segments[R13-seg1].start",
+     "case.candidate_plans[R13].trip.exposure_segments[R13-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S086",
+    "text": "Candidate R13 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R13].plan_id",
+     "case.candidate_plans[R13].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R13].synthetic_attributes[c1].value",
+     "case.candidate_plans[R13].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R13].synthetic_attributes[j2].value",
+     "case.candidate_plans[R13].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R13].synthetic_attributes[j3].value",
+     "case.candidate_plans[R13].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R13].synthetic_attributes[j4].value",
+     "case.candidate_plans[R13].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S087",
+    "text": "Candidate plan R14: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.",
+    "source_paths": [
+     "case.candidate_plans[R14].plan_id",
+     "case.candidate_plans[R14].advice.directive",
+     "case.candidate_plans[R14].advice.recommended_departure_time",
+     "case.candidate_plans[R14].advice.recommended_duration_seconds",
+     "case.candidate_plans[R14].recommendation_types[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S088",
+    "text": "Candidate R14 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T12:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R14].plan_id",
+     "case.candidate_plans[R14].trip.departure_time",
+     "case.candidate_plans[R14].trip.return_time",
+     "case.candidate_plans[R14].trip.operating_area_id",
+     "case.candidate_plans[R14].trip.vessel_profile_id",
+     "case.candidate_plans[R14].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S089",
+    "text": "Candidate R14 exposure segment R14-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T12:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R14].plan_id",
+     "case.candidate_plans[R14].trip.exposure_segments[R14-seg1].segment_id",
+     "case.candidate_plans[R14].trip.exposure_segments[R14-seg1].area_id",
+     "case.candidate_plans[R14].trip.exposure_segments[R14-seg1].start",
+     "case.candidate_plans[R14].trip.exposure_segments[R14-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S090",
+    "text": "Candidate R14 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R14].plan_id",
+     "case.candidate_plans[R14].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R14].synthetic_attributes[c1].value",
+     "case.candidate_plans[R14].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R14].synthetic_attributes[j2].value",
+     "case.candidate_plans[R14].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R14].synthetic_attributes[j3].value",
+     "case.candidate_plans[R14].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R14].synthetic_attributes[j4].value",
+     "case.candidate_plans[R14].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S091",
+    "text": "Candidate plan R15: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go, Duration.",
+    "source_paths": [
+     "case.candidate_plans[R15].plan_id",
+     "case.candidate_plans[R15].advice.directive",
+     "case.candidate_plans[R15].advice.recommended_departure_time",
+     "case.candidate_plans[R15].advice.recommended_duration_seconds",
+     "case.candidate_plans[R15].recommendation_types[0]",
+     "case.candidate_plans[R15].recommendation_types[1]"
+    ]
+   },
+   {
+    "statement_id": "T0-S092",
+    "text": "Candidate R15 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R15].plan_id",
+     "case.candidate_plans[R15].trip.departure_time",
+     "case.candidate_plans[R15].trip.return_time",
+     "case.candidate_plans[R15].trip.operating_area_id",
+     "case.candidate_plans[R15].trip.vessel_profile_id",
+     "case.candidate_plans[R15].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S093",
+    "text": "Candidate R15 exposure segment R15-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T14:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R15].plan_id",
+     "case.candidate_plans[R15].trip.exposure_segments[R15-seg1].segment_id",
+     "case.candidate_plans[R15].trip.exposure_segments[R15-seg1].area_id",
+     "case.candidate_plans[R15].trip.exposure_segments[R15-seg1].start",
+     "case.candidate_plans[R15].trip.exposure_segments[R15-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S094",
+    "text": "Candidate R15 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R15].plan_id",
+     "case.candidate_plans[R15].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R15].synthetic_attributes[c1].value",
+     "case.candidate_plans[R15].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R15].synthetic_attributes[j2].value",
+     "case.candidate_plans[R15].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R15].synthetic_attributes[j3].value",
+     "case.candidate_plans[R15].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R15].synthetic_attributes[j4].value",
+     "case.candidate_plans[R15].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S095",
+    "text": "Candidate plan R16: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.",
+    "source_paths": [
+     "case.candidate_plans[R16].plan_id",
+     "case.candidate_plans[R16].advice.directive",
+     "case.candidate_plans[R16].advice.recommended_departure_time",
+     "case.candidate_plans[R16].advice.recommended_duration_seconds",
+     "case.candidate_plans[R16].recommendation_types[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S096",
+    "text": "Candidate R16 trip: departs 2026-12-11T06:00:00+08:00, returns 2026-12-11T14:00:00+08:00, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R16].plan_id",
+     "case.candidate_plans[R16].trip.departure_time",
+     "case.candidate_plans[R16].trip.return_time",
+     "case.candidate_plans[R16].trip.operating_area_id",
+     "case.candidate_plans[R16].trip.vessel_profile_id",
+     "case.candidate_plans[R16].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S097",
+    "text": "Candidate R16 exposure segment R16-seg1: area Z-D from 2026-12-11T06:00:00+08:00 to 2026-12-11T09:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R16].plan_id",
+     "case.candidate_plans[R16].trip.exposure_segments[R16-seg1].segment_id",
+     "case.candidate_plans[R16].trip.exposure_segments[R16-seg1].area_id",
+     "case.candidate_plans[R16].trip.exposure_segments[R16-seg1].start",
+     "case.candidate_plans[R16].trip.exposure_segments[R16-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S098",
+    "text": "Candidate R16 exposure segment R16-seg2: area Z-A from 2026-12-11T09:00:00+08:00 to 2026-12-11T14:00:00+08:00.",
+    "source_paths": [
+     "case.candidate_plans[R16].plan_id",
+     "case.candidate_plans[R16].trip.exposure_segments[R16-seg2].segment_id",
+     "case.candidate_plans[R16].trip.exposure_segments[R16-seg2].area_id",
+     "case.candidate_plans[R16].trip.exposure_segments[R16-seg2].start",
+     "case.candidate_plans[R16].trip.exposure_segments[R16-seg2].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S099",
+    "text": "Candidate R16 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R16].plan_id",
+     "case.candidate_plans[R16].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R16].synthetic_attributes[c1].value",
+     "case.candidate_plans[R16].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R16].synthetic_attributes[j2].value",
+     "case.candidate_plans[R16].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R16].synthetic_attributes[j3].value",
+     "case.candidate_plans[R16].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R16].synthetic_attributes[j4].value",
+     "case.candidate_plans[R16].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S100",
+    "text": "Candidate plan R17: directive GO, explicit recommended departure time null, explicit recommended duration in seconds null; declared recommendation types Go.",
+    "source_paths": [
+     "case.candidate_plans[R17].plan_id",
+     "case.candidate_plans[R17].advice.directive",
+     "case.candidate_plans[R17].advice.recommended_departure_time",
+     "case.candidate_plans[R17].advice.recommended_duration_seconds",
+     "case.candidate_plans[R17].recommendation_types[0]"
+    ]
+   },
+   {
+    "statement_id": "T0-S101",
+    "text": "Candidate R17 trip: departs 2026-12-10T22:00:00Z, returns 2026-12-11T06:00:00Z, operating area OA-SYN-1, vessel profile V-SYN-1, estimated fuel burden null.",
+    "source_paths": [
+     "case.candidate_plans[R17].plan_id",
+     "case.candidate_plans[R17].trip.departure_time",
+     "case.candidate_plans[R17].trip.return_time",
+     "case.candidate_plans[R17].trip.operating_area_id",
+     "case.candidate_plans[R17].trip.vessel_profile_id",
+     "case.candidate_plans[R17].trip.estimated_fuel_burden"
+    ]
+   },
+   {
+    "statement_id": "T0-S102",
+    "text": "Candidate R17 exposure segment R17-seg1: area Z-D from 2026-12-10T22:00:00Z to 2026-12-11T06:00:00Z.",
+    "source_paths": [
+     "case.candidate_plans[R17].plan_id",
+     "case.candidate_plans[R17].trip.exposure_segments[R17-seg1].segment_id",
+     "case.candidate_plans[R17].trip.exposure_segments[R17-seg1].area_id",
+     "case.candidate_plans[R17].trip.exposure_segments[R17-seg1].start",
+     "case.candidate_plans[R17].trip.exposure_segments[R17-seg1].end"
+    ]
+   },
+   {
+    "statement_id": "T0-S103",
+    "text": "Candidate R17 attributes: c1 = false, j2 = false, j3 = false, j4 = false; cites evidence none.",
+    "source_paths": [
+     "case.candidate_plans[R17].plan_id",
+     "case.candidate_plans[R17].synthetic_attributes[c1].attribute_id",
+     "case.candidate_plans[R17].synthetic_attributes[c1].value",
+     "case.candidate_plans[R17].synthetic_attributes[j2].attribute_id",
+     "case.candidate_plans[R17].synthetic_attributes[j2].value",
+     "case.candidate_plans[R17].synthetic_attributes[j3].attribute_id",
+     "case.candidate_plans[R17].synthetic_attributes[j3].value",
+     "case.candidate_plans[R17].synthetic_attributes[j4].attribute_id",
+     "case.candidate_plans[R17].synthetic_attributes[j4].value",
+     "case.candidate_plans[R17].evidence_ids"
+    ]
+   },
+   {
+    "statement_id": "T0-S104",
+    "text": "The user's language label is en.",
+    "source_paths": [
+     "case.user_preferences.language"
+    ]
+   },
+   {
+    "statement_id": "T0-S105",
+    "text": "The user wrote, verbatim between the markers <<< and >>>: <<<Artificial preference text for fixture testing.>>>",
+    "source_paths": [
+     "case.user_preferences.raw_text"
+    ]
+   }
+  ],
+  "accounting": {
+   "shared_mandatory": [
+    "OP01"
+   ],
+   "transformation": [],
+   "delegated": [],
+   "residual": [
+    "OP02",
+    "OP03",
+    "OP04",
+    "OP05",
+    "OP06",
+    "OP07",
+    "OP08",
+    "OP09",
+    "OP10"
+   ],
+   "deferred_verification": [
+    "OP11"
+   ],
+   "delegated_operations": [],
+   "residual_operation_count": 9,
+   "residual_dependency_depth": 8,
+   "residual_max_out_degree": 2
+  }
+ }
+}

@@ -1,0 +1,20 @@
+== verify_source_integrity
+28 entries, 28 passed, 0 failed
+exit=0
+== shasum -a 256 -c MANIFEST.sha256
+exit=0
+OK lines: 28
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS.sha256
+exit=0
+OK lines: 17
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_1_R1.sha256
+exit=0
+OK lines: 13
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_2.sha256
+exit=0
+OK lines: 30
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_3.sha256
+exit=0
+OK lines: 40
+== git diff --stat vs a3b743b over: 28 V1.0 originals, MANIFEST.sha256, earlier HISTORICAL_ARTIFACTS*.sha256, contracts, fixtures, schema history p3_1/p3_1_r1/p3_2, Amendments 001-005, P3.0-P3.3 reports, plans and verification logs, smoke_v1 config and manifests, B0 config, B0 ranking/diagnostic specifications, reference_oracle
+(empty above = unchanged)

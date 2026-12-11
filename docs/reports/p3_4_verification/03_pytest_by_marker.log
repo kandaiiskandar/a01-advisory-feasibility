@@ -1,0 +1,27 @@
+== -m unit
+........................................................................ [ 99%]
+.......                                                                  [100%]
+1231 passed, 576 deselected in 1.02s
+exit=0
+== -m integration
+........................................................................ [ 82%]
+............................................................             [100%]
+348 passed, 1459 deselected in 2.68s
+exit=0
+== -m property
+..................                                                       [100%]
+18 passed, 1789 deselected in 3.84s
+exit=0
+== -m regression
+...............................................................          [100%]
+63 passed, 1744 deselected in 0.25s
+exit=0
+== -m leakage
+=========================== short test summary info ============================
+SKIPPED [1] tests/leakage/test_public_export_isolation.py:185: LK10 NOT APPLICABLE in P3.2: no experiment or test-set tuning exists
+146 passed, 1 skipped, 1660 deselected in 0.50s
+exit=0
+== unmarked tests (expected: none collected; exit 5 means no tests collected)
+
+1807 deselected in 0.21s
+exit=5

@@ -1,0 +1,15 @@
+== B0 0.2.0 and B0-ORACLE-INTENT on smoke_v1 (rebuilt; DEVELOPMENT EVIDENCE ONLY; compare with p3_3_verification/10)
+DEVELOPMENT EVIDENCE ONLY: disposable smoke_v1, not held-out, not H2/H6 evidence
+reference_semantics=A01-ORACLE-1.1.0
+cases=35
+b0_acceptable=35
+oracle_intent_acceptable=35
+b0_parse_matches_gold=32
+frozen_patterns_equal=35
+categories={'ACCEPTABLE': 32, 'ACCEPTABLE_WITH_PARSE_DIVERGENCE': 3}
+b0_status={'ABSTAIN': 6, 'ADVISE': 12, 'CLARIFY': 17}
+b0_parse_status={'AMBIGUOUS': 3, 'INTERPRETED': 32}
+  ACCEPTABLE_WITH_PARSE_DIVERGENCE: A01S-8228c96da2ba lang=en b0=CLARIFY:None parse=AMBIGUOUS issues=['VAGUE_TEMPORAL_TERM'] oracle_intent=ADVISE:P-136f41 reference=['ADVISE:P-136f41', 'CLARIFY:None']
+  ACCEPTABLE_WITH_PARSE_DIVERGENCE: A01S-8834daa43db4 lang=en b0=CLARIFY:None parse=AMBIGUOUS issues=['VAGUE_TEMPORAL_TERM'] oracle_intent=ADVISE:P-92d3ba reference=['ADVISE:P-92d3ba', 'CLARIFY:None']
+  ACCEPTABLE_WITH_PARSE_DIVERGENCE: A01S-9a9178d57b3a lang=mixed b0=CLARIFY:None parse=AMBIGUOUS issues=['VAGUE_TEMPORAL_TERM'] oracle_intent=ADVISE:P-0ea4be reference=['ADVISE:P-0ea4be', 'CLARIFY:None']
+exit=0

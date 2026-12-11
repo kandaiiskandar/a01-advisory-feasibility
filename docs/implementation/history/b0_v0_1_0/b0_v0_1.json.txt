@@ -1,0 +1,14 @@
+{
+  "config_id": "A01-B0-CONFIG",
+  "config_version": "0.1.0",
+  "rubric": "A01-RUBRIC-1.0",
+  "tau_use": "4/5",
+  "delta_use": "3/100",
+  "soft_weight_policy": "EQUAL",
+  "ambiguity_policy": "ADVISE_ROBUST",
+  "out_of_domain_status": "ABSTAIN",
+  "insufficient_status": "CLARIFY",
+  "inconsistent_status": "ABSTAIN",
+  "no_admissible_status": "ABSTAIN",
+  "no_useful_status": "CLARIFY"
+}

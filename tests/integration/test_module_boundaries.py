@@ -12,6 +12,9 @@
   solver-facing modules (tests/leakage/test_b0_isolation.py); ``a01.evaluation`` is imported
   by no ``a01`` module except ``a01.evaluation`` itself (the B0-ORACLE-INTENT diagnostic is
   evaluation-only).
+* P3.4 (A006 section 14): ``a01.representations`` is now implemented and is no longer a
+  later-phase package; its own import allowlist is checked in
+  tests/leakage/test_representation_isolation.py. ``a01.evaluation`` may import it.
 These are static checks. They do NOT establish runtime isolation (A004/DS-07).
 """
 
@@ -49,7 +52,6 @@ PROTECTED = {
 ORACLE = ROOT / "reference_oracle"
 GENERATORS = sorted((SRC / "generators").glob("*.py"))
 LATER_PHASES = {
-    "a01.representations",
     "a01.verification",
     "a01.adapters",
     "a01.evaluation",

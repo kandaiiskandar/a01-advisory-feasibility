@@ -8,6 +8,10 @@ V1.0 originals and is checked by scripts/verify_source_integrity.py).
 P3.2 (A004) additionally freezes the P3.1-R1 records (v2 contract, R1 fixtures, R1 schemas,
 Amendment 003, R1 report) in the companion HISTORICAL_ARTIFACTS_P3_1_R1.sha256. The P3.1 manifest
 itself is unchanged.
+
+P3.4 (A006 section 15) freezes the P3.3 records (A005, P3.3 plan/report/logs, B0 ranking and
+diagnostic specifications, the B0 configuration, the B0 v0.1.0 source and grammar copies and the
+P3.3 schema copies) in HISTORICAL_ARTIFACTS_P3_3.sha256.
 """
 
 from __future__ import annotations
@@ -22,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS.sha256"
 R1_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_1_R1.sha256"
 P32_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_2.sha256"
+P33_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_3.sha256"
 
 
 def _entries(manifest: Path = MANIFEST) -> list[tuple[str, str]]:
@@ -86,7 +91,33 @@ def test_p3_2_manifest_covers_the_frozen_p3_2_records() -> None:
     assert len(expected) == 30
 
 
-ALL_ENTRIES = _entries() + _entries(R1_MANIFEST) + _entries(P32_MANIFEST)
+def test_p3_3_manifest_covers_the_frozen_p3_3_records() -> None:
+    """A006 section 15: the P3.3 records and the B0 v0.1.0 source identity."""
+    paths = {p for _, p in _entries(P33_MANIFEST)}
+    history = ROOT / "docs/implementation/history/b0_v0_1_0"
+    expected = {
+        "docs/implementation/amendments/AMENDMENT_005_DETERMINISTIC_BASELINE_PROTOCOL.md",
+        "docs/reports/P3_3_REPORT.md",
+        "docs/implementation/P3_3_IMPLEMENTATION_PLAN.md",
+        "docs/implementation/B0_RANKING_SPECIFICATION.md",
+        "docs/implementation/B0_DIAGNOSTIC_PROTOCOL.md",
+        "configs/baselines/b0_v0_1.json",
+        *(
+            f"docs/reports/p3_3_verification/{f.name}"
+            for f in (ROOT / "docs/reports/p3_3_verification").iterdir()
+        ),
+        *(
+            f"docs/implementation/history/b0_v0_1_0/{f.name}"
+            for f in history.iterdir()
+            if f.name != "SOURCE_IDENTITY.md"
+        ),
+        *(f"schemas/history/p3_3/{f.name}" for f in (ROOT / "schemas/history/p3_3").glob("*.json")),
+    }
+    assert expected == paths
+    assert len(expected) == 40
+
+
+ALL_ENTRIES = _entries() + _entries(R1_MANIFEST) + _entries(P32_MANIFEST) + _entries(P33_MANIFEST)
 
 
 @pytest.mark.parametrize(("digest", "path"), ALL_ENTRIES, ids=[p for _, p in ALL_ENTRIES])
@@ -97,7 +128,7 @@ def test_historical_artifact_is_unchanged(digest: str, path: str) -> None:
 def test_historical_schemas_are_not_regenerated() -> None:
     """The exporter writes only to schemas/*.json; history/ is outside its output set."""
     current = {p.name for p in (ROOT / "schemas").glob("*.schema.json")}
-    for phase, count in (("p3_1", 4), ("p3_1_r1", 4), ("p3_2", 7)):
+    for phase, count in (("p3_1", 4), ("p3_1_r1", 4), ("p3_2", 7), ("p3_3", 9)):
         historical = {p.name for p in (ROOT / f"schemas/history/{phase}").glob("*.schema.json")}
         assert len(historical) == count
         assert historical <= current  # same artifact kinds still exported; P3.2 adds new kinds
