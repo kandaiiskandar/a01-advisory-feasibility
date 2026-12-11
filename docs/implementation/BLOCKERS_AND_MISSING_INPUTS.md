@@ -1,0 +1,38 @@
+# Blockers, missing inputs and unresolved requirements (append-only)
+
+Supplements `KNOWN_LIMITATIONS.md` V1.0 (unchanged; DR17). Status: OPEN unless stated otherwise. "Blocks" names the earliest phase that cannot proceed as specified without the item. Synthetic work may proceed only with approved, visibly artificial fixtures. Nothing below may be filled with invented maritime values.
+
+## P3.0 inventory (11 December 2026)
+
+### A. Missing source artifacts (researcher must supply)
+| ID | Item | Evidence of absence | Blocks |
+|---|---|---|---|
+| MI01 | P01 PDF (Abel et al. 2016) | SOURCE_REGISTER; not in `references/` | Nothing in P3.1–P3.7; citation verification only |
+| MI02 | AAI2026 final manuscript PDF (original bytes) | SOURCE_REGISTER; summary only | A01-HIST; exact classifier reconstruction |
+| MI03 | `10_A18_1_STEP2_AUDIT_REPORT.md` (original bytes) | SOURCE_REGISTER; summary only | A01-HIST provenance checks (DT12, R17) |
+| MI04 | Raw CSVs `raw_weather_sea.csv`, `raw_marine_era5_sea.csv`, `raw_marine_mfwam.csv`, `prediction-register.csv`; original classifier scripts; provenance manifest | `data/raw/aai2026/` holds only a README | A01-HIST (all); HIST leakage/provenance checks stay NOT APPLICABLE, not passed |
+
+### B. Domain decisions (D05.1 DV01–DV11): all open
+Vessel envelope, area/horizon, mandatory evidence, authoritative restrictions, vessel-specific thresholds, freshness/coverage, uncertainty/missing-data policy, graduated scope, fallback, independent assessors, utility rubric. These block **A01-DOM and any domain-grounded claim**. They do not block A01-SYN if synthetic fixtures are approved.
+
+### C. Specification decisions needed for upcoming phases
+| ID | Unresolved requirement | Source | Blocks |
+|---|---|---|---|
+| UR01 | Explicit composition and version of SC-SYN-01…04 for a single case (CF06) | D05.2, D05.3 | P3.1 |
+| UR02 | Evidence-status enums at three levels and the record→scenario mapping (CF03) | D04 §4.1, D05.1–3 | P3.1 |
+| UR03 | Synthetic freshness/expiry rule for S06 ("expired synthetic policy") and snapshot expiry semantics. Must be an artificial parameter, not a maritime τ_j. | D05.1, D05.2 | P3.1 (CT07, schema), P3.5 (VT03) |
+| UR04 | Schema technology: Pydantic models as source of truth with exported JSON Schema, or hand-written `schemas/*.schema.json` (with a `jsonschema` dependency); schema version string (D05.2 gives `A01-1.1`) | D05.2, D05.3 | P3.1 |
+| UR05 | Which shared schema module the reference oracle may import, and how the import/process boundary is enforced (DR25) | D05.3, LK02 | P3.1 design, P3.2 |
+| UR06 | Synthetic utility rubric: weights w_j, fuel-burden score mapping ("specify actual fuel score mapping before testing"), return/departure-time component mappings. Provisional fixed-point scale 10000, τ_use=8000, δ_use=300 need explicit approval as **artificial** fixture values. | D05.3, DR07 | P3.2 (hand-worked fixture Y={A}; DT06) |
+| UR07 | Split interpretation (CF01) and group/split sizes | D04 §11, D05.2 | P3.2 |
+| UR08 | Complexity counting rules: branching measure b ("fix definition"), tokenizer for l | D04 §8, D05.2 | P3.2 (K profiles), P3.4 |
+| UR09 | Interpretation of USEFUL vs ACCEPTABLE labels | DECISION_REGISTER open issues, D05.2 | P3.2 |
+| UR10 | Controlled Malay/English grammar, am/pm context rule, ambiguity and fallback policy | D05.1, D05.3 | P3.3 |
+| UR11 | Explicit predicate for every reason code, including comparative codes (e.g. PREFERRED_FUEL_BURDEN) | D05.1 | P3.5 |
+| UR12 | Peak-memory method on target hardware (process tree, unified memory) | D05.3 | P3.6 |
+| UR13 | D05 Pass 4: model families/quantization/runtime, target device, τQ, εs, τA, B, Lmax, cost objective, ΔC_min, statistical design | D04 §§9, 11; DR12 | Pass 4 / any held-out evaluation |
+| UR14 | Version-control policy for `data/` and `results/` (DR20); initial git commit (DR21) | P3.0 | P3.2 (manifests need commit hashes) |
+
+### D. Environment findings
+- EF01: the host's Homebrew Python 3.12.15 and 3.14 have a broken `pyexpat`/libexpat link. The project uses a uv-managed CPython (DR18). Other projects on this machine that use Homebrew Python and need `xml`/`plistlib` will hit the same failure. Not repaired here.
+- EF02: the development machine is an Apple M3 Pro with 36 GiB RAM, running macOS 26.2 (25C56). Observed, but **not** declared as the target device; target hardware is pending (UR13).

@@ -1,0 +1,29 @@
+# A01 research context — V1.0 (11 December 2026)
+
+## Current decision
+Conditional GO for formal specification and baseline-first feasibility. No-go for committing to a new SPATA algorithm or novelty claim. SPATA means Safety-Preserving Adaptive Task Abstraction, a provisional research direction. The original PhD context is graduated safety-state-gated AI advisory for low-resource coastal fisheries in Sabah, with human decision authority, intermittent connectivity and constrained devices. The task is offline pre-departure selection from finite predefined plans, not autonomous control or emergency navigation.
+
+Central question: How does a property-preserving transformation of a safety-critical advisory task affect the least-cost sufficient tested computational configuration under equivalent operational safety, advisory utility and resource requirements?
+
+## Evidence lineage
+D01: six-pass exploratory SLM literature review (not a systematic review; no field-wide novelty assertion). D02: P01–P05 establish approximate state and state-action value preservation, decision-focused folding, reducts and robust specification abstraction. D03: P06 ADaPT establishes adaptive decomposition; P07 minimal learned parameter budget relates controlled training complexity to capacity; P08 CogTree combines decomposition and trained reflection; P09 Conformal Thinking controls predictive risk and inference budget; P10 RouteLLM performs proactive preference-based model routing. These are competing mechanisms, not new SPATA contributions. Their assumptions, proof concerns and limitations remain in the full exports. A conventional abstraction + routing + stopping combination may solve the problem. D04 formalizes task, contract, utility, representation, cost and independent reference. D05 defines executable benchmark preparation. AAI2026 establishes governance activation only, not correctness, physical safety or avoided harm.
+
+## Formal core (D04 and D05 refinements)
+Let T=(e,A,S,U) with context θ=(v,H,p_raw,D,k) for vessel, horizon, raw preference, domain, contract version. X(e,θ) is a justified nonempty set of plausible states/trajectories; x_true∈X is an assumption, not guaranteed. V is evidence validity. As={a∈A: ∀x∈X,Sθ(x,a)=1}, only when V valid and X nonempty. Effective C=As∩P(G,e). AAI2026 type scope: FULL={Go,Delay,DepartureTime,Duration}; C2 SAFE FULL, CAUTION {Go,Delay}, UNSAFE ∅. Require nonempty semantic type set ρ(a)⊆allowed scope. Missing evidence is not automatically observed danger. Unknown mandatory clause cannot pass.
+
+Robust utility Ubar_e(a)=inf_x U(x,a). Hard non-safety preferences H_p(a) checked separately. C_H={a∈C:H_p(a)=1}. U*=max_C Ubar; U_H*=max_C_H Ubar. Useful set Y={a∈C_H:Ubar≥τ_use, U_H*−Ubar≤δ_use}. No maxima on empty sets. F(T)=(r_F,B_F,h_F,meta_F); soundness h_F(B_F)⊆C; preserve representable utility ΔUF=U*−UF*≤δF and useful-set intersection when applicable. Also measure hard-eligible variant ΔUF,H. Total regret for valid retained output â is (U*−UF*)+(UF*−Ubar(â)); do not impute losses for abstentions. All comparisons must use original-task utility. T0/T1 can expose full A for diagnostics; common verifier constrains delivery. T2 masks to C; T3 additionally delegates static conventional operations without gold or final-answer leakage.
+
+z=(F,M,π,W,h,κ): representation, solver, inference policy, verifier, hardware/runtime, decoding/quantization. Feasibility: applicable preservation, quality≥τQ, independent unsafe risk≤εs, useful availability≥τA, RAM≤B, p95 latency≤Lmax, fallback/offline obligations. Thresholds pending. z*=argmin feasible C(z) over finite tested configurations; no universal parameter lower bound. No feasible set => report infeasible. Measure end-to-end cost and Pareto trade-offs, including overhead. Residual task must be meaningful; if deterministic ranking already solves it, language model may be unnecessary.
+
+## Questions and hypotheses
+RQ1 preservation under uncertain evidence; RQ2 effect on sufficient inference configuration; RQ3 benefit beyond conventional selection. H1 preservation plus structural reduction; H2 meaningful lower least-cost feasible configuration (primary); H3 structural depth/interactions explain beyond token count; H4 effects persist under matched model/budget/verifier; H5 future conditional advantage over abstraction+router/grid; H6 meaningful residual language benefit over B0. No effect, deterministic dominance, excessive overhead or equivalent conventional performance may justify no-go for SPATA. Inconclusive results are not proof of no effect.
+
+## Evaluation and dataset
+Three tracks: A01-SYN artificial exact logic; A01-HIST retrospective AAI2026 environmental/semi-synthetic advisory; A01-DOM independent domain review. Start SYN only. Separate R_contract, R_adm and R_util; independent operational labels unavailable for synthetic cases. S01–S12 families, K1–K3 controlled profiles, group-disjoint splits. Initial target up to 36 smoke fixtures, 360 pilot cases (108 dev/72 calibration/180 test target), 60 HIST diagnostic cases later. Not power calculations or safety certificates. Pilot sample size, hardware, cost objective, thresholds and model selection pending Pass 4. No dataset yet generated.
+
+## Reading map
+- `docs/research/D01_LITERATURE_FINDINGS.md` through `D04_FORMAL_SPECIFICATION.md`: direct Markdown exports, preserved as source records.
+- `docs/research/D05_PASS_1_ADVISORY_TASK.md`, `D05_PASS_2_DATASET_DESIGN.md`, `D05_PASS_3_IMPLEMENTATION.md`: consolidated conversation specifications, not verbatim exports.
+- `docs/prior_research/`: AAI2026 context and audit summary with exact source names/locators, missing-original notice.
+- `references/`: nine available competing PDFs; P01 link in source register. Raw historical CSVs not supplied here.
+- `IMPLEMENTATION_PLAN.md`, `ACCEPTANCE_CRITERIA.md`, `docs/implementation/`: current execution controls and traceability.

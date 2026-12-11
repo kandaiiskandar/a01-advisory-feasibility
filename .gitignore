@@ -1,0 +1,20 @@
+# Python / tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
+
+# NOTE: data/ and results/ are intentionally NOT ignored at P3.0.
+# Whether large raw AAI2026 CSVs and run outputs are version-controlled is an
+# open researcher decision (see DECISION_REGISTER.md, DR20).
