@@ -13,9 +13,8 @@ import a01
 
 pytestmark = pytest.mark.unit
 
+IMPLEMENTED_SUBPACKAGES = ("domain", "contracts")  # P3.1
 PLANNED_SUBPACKAGES = (
-    "domain",
-    "contracts",
     "generators",
     "baselines",
     "representations",
@@ -69,6 +68,13 @@ def test_planned_subpackage_importable(name: str) -> None:
     module = importlib.import_module(f"a01.{name}")
     assert module.__doc__ is not None
     assert "Not implemented" in module.__doc__
+
+
+@pytest.mark.parametrize("name", IMPLEMENTED_SUBPACKAGES)
+def test_implemented_subpackage_importable(name: str) -> None:
+    module = importlib.import_module(f"a01.{name}")
+    assert module.__doc__ is not None
+    assert "Not implemented" not in module.__doc__
 
 
 @pytest.mark.parametrize("rel", PLANNED_DIRECTORIES)

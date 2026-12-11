@@ -36,3 +36,19 @@ Vessel envelope, area/horizon, mandatory evidence, authoritative restrictions, v
 ### D. Environment findings
 - EF01: the host's Homebrew Python 3.12.15 and 3.14 have a broken `pyexpat`/libexpat link. The project uses a uv-managed CPython (DR18). Other projects on this machine that use Homebrew Python and need `xml`/`plistlib` will hit the same failure. Not repaired here.
 - EF02: the development machine is an Apple M3 Pro with 36 GiB RAM, running macOS 26.2 (25C56). Observed, but **not** declared as the target device; target hardware is pending (UR13).
+
+## P3.1 update (11 December 2026)
+
+Status changes only; P3.0 rows above are not edited.
+
+| ID | New status | Basis |
+|---|---|---|
+| UR01 | RESOLVED: A001/DR-003, implemented as `SC-SYN-COMPOSE/1` | Amendment 001 |
+| UR02 | RESOLVED: A001/DR-002. Record→scenario precedence is proposal P-01, pending review | Amendment 001 |
+| UR03 | RESOLVED for P3.1: A001/DR-004 (fixture timestamps, half-open validity, injected clock). No forecast-age limit or uncertainty-growth model was introduced. S06 "expired synthetic policy" generation remains P3.2 | Amendment 001 |
+| UR04 | RESOLVED: A001/DR-005 (Pydantic canonical, generated JSON Schema). Case schema version `A01-1.1` | Amendment 001 |
+| UR14 | PARTIAL: initial commit made (DR21-A1). The `data/`/`results/` policy (DR20) is still OPEN and needed before P3.2 | P3.0 review |
+| UR05 | OPEN: oracle import boundary. P3.1 provides the solver-facing/administrative/annotation module split and AST boundary tests; the oracle process boundary is P3.2 | |
+| **RD-01** | **NEW, OPEN (blocks complete S11b bypass prevention):** semantic types derived from candidate content. See DR27 | `P3_1_IMPLEMENTATION_PLAN.md` §9 |
+| RD-02 | NEW, proposed: composed fixture contract file layout (DR28) | |
+| UR06, UR07, UR08, UR09, UR10, UR11, UR12, UR13 | Unchanged, OPEN (later phases) | |

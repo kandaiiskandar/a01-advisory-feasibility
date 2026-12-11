@@ -18,3 +18,26 @@ Commit: **none**. The git repository is initialized but has no commit; the initi
 | P30-08 | R17 HIST provenance | `data/raw/aai2026/README.md` | none; source data absent | NOT APPLICABLE until MI04 supplied; not passed |
 
 Planned mappings R01–R19: all remain **not implemented** (unchanged from V1.0).
+
+## P3.1: deterministic schema and synthetic contract infrastructure (11 December 2026)
+
+Base commit: `25497f2` (P3.0). P3.1 is committed as one commit on top of it; `git log -1 -- docs/reports/P3_1_REPORT.md` gives the hash, which cannot be written into its own commit. Environment: CPython 3.12.16, uv 0.13.14, 28 locked packages, `uv.lock` sha256 `8f4d41111018646d9c0d68ec4f4d71fa17b9f8d575a36bff37080781b3352a6b`. Every command below was run on a freshly created `.venv` (`rm -rf .venv && uv sync --locked`). All values are ARTIFICIAL; no test establishes operational safety.
+
+| Trace ID | Requirement | Actual path(s) | Test ID / command | Result |
+|---|---|---|---|---|
+| P31-01 | R01: nonempty uncertainty, evidence applicability (CT03, CT06, CT07; A001/DR-002, DR-004) | `src/a01/contracts/validity.py`, `uncertainty.py` | `tests/unit/contracts/test_validity.py` (25), `test_uncertainty.py` (6); `test_admissibility.py::test_ct03_*`; `tests/property/…::test_p4_*`, `test_p5_*` | pass |
+| P31-02 | R02: relative soundness, robust admission (CT01–CT05) | `src/a01/contracts/admissibility.py` | `test_admissibility.py::test_ct01_*`…`test_ct05_*`, Kleene tables, `test_empty_conjunction_is_never_pass`; property P1, P6, P8 (monotonicity, soundness re-check, intersection over singletons) | pass; mutation checks below |
+| P31-03 | R03: governance scope C0–C3 (CT08, CT09, CT10) | `src/a01/contracts/governance.py`, `domain/candidate.py` | `tests/unit/contracts/test_governance.py` (47); `test_case_schema.py::test_empty_or_unknown_recommendation_types_rejected` (CT10); property P2 | pass. **Partial:** declared types only (RD-01) |
+| P31-04 | R04: immutable original case (CT11, hash equality) | `src/a01/domain/*.py` | `tests/unit/domain/test_immutability.py` (41, including `test_evaluation_never_mutates_the_case` and a negative control for the walker); `test_case_schema.py::test_duplicate_identifiers_rejected` (CT11) | pass |
+| P31-05 | CT12: unsupported contract version / mismatch | `src/a01/contracts/registry.py`, `domain/contract.py` | `tests/unit/contracts/test_binding.py` (9); `test_contract_schema.py::test_invalid_contract_configuration_rejected` | pass |
+| P31-06 | A001/DR-005: generated JSON Schema consistency | `scripts/export_schemas.py`, `schemas/*.schema.json`, `schemas/README.md` | `tests/integration/test_json_schemas.py` (27); `python scripts/export_schemas.py --check` | pass; 4 schemas, 0 stale |
+| P31-07 | A001/DR-001, CF02, LK03 (partial): administrative fields separated from solver input | `src/a01/domain/administration.py`, `annotations.py` | `tests/unit/domain/test_administration_schema.py` (10); `tests/integration/test_module_boundaries.py` (53, including a negative control); solver schema vocabulary test | pass. LK01–LK10 proper are P3.2 |
+| P31-08 | A001/DR-004: injected clock, half-open expiry boundaries | `src/a01/contracts/clock.py`, `validity.py` | `test_validity.py::test_record_expiry_boundaries`, `test_expiry_end_to_end_with_injected_clock`; `test_module_boundaries.py::test_contract_code_never_reads_system_clock` | pass |
+| P31-09 | D05 hand-worked examples (regression) | `tests/fixtures/p3_1/*.json` | `tests/regression/test_hand_worked_fixtures.py` (5) | pass |
+| P31-10 | AC00.1 originals preserved (A001/DR-006) | — | `verify_source_integrity.py`; `shasum -a 256 -c MANIFEST.sha256`; `git diff --stat 25497f2 -- <28 manifest paths> MANIFEST.sha256` | 28/28 OK; empty diff |
+
+Aggregate: `uv run --locked pytest`: **419 passed** (unit 316, integration 90, property 8, regression 5, leakage 0, i.e. not run; no leakage tests are in P3.1 scope). `ruff check .`: 0 findings. `ruff format --check .`: 57 files formatted. `mypy` (strict): 0 issues in 48 files. `make check`: exit 0. Property tests with `--hypothesis-profile=a01-thorough` (2000 examples each): 8 passed.
+
+Mutation checks (manual, temporary edits restored and verified by sha256): (a) replacing robust ∀-state conjunction with "PASS if any state passes" fails 29 of 419 tests (including property tests P1, P6 and P8, three regression fixtures, CT02/CT03/CT05 and 12 Kleene parametrizations); (b) making an empty conjunction PASS while skipping the SC-SYN-01 presence check fails `test_empty_conjunction_is_never_pass` and `test_candidate_without_applicable_sc_syn_01_is_unsupported`.
+
+Planned mappings R05–R19: **not implemented** (later phases).

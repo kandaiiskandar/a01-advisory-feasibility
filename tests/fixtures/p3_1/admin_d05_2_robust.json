@@ -1,0 +1,12 @@
+{
+  "schema_version": "A01-ADMIN-1.0",
+  "case_id": "FX-D05-2-ROBUST",
+  "track": "A01-SYN",
+  "scenario_family_id": "S08",
+  "template_group_id": "TPL-D05-2-ROBUST",
+  "parent_group_id": "PG-D05-2-ROBUST",
+  "complexity_profile_id": null,
+  "source_provenance": {
+    "kind": "HAND_WORKED_FIXTURE"
+  }
+}

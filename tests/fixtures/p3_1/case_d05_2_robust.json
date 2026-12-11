@@ -1,0 +1,204 @@
+{
+  "schema_version": "A01-1.1",
+  "case_id": "FX-D05-2-ROBUST",
+  "snapshot_id": "SNAP-FX-D05-2-ROBUST",
+  "request_time": "2026-12-11T05:00:00+08:00",
+  "scenario_mode": "SYNTHETIC",
+  "operational_context": {
+    "vessel_profile_id": "V-SYN-1",
+    "operating_area_id": "OA-SYN-1",
+    "horizon_start": "2026-12-11T06:00:00+08:00",
+    "horizon_end": "2026-12-11T20:00:00+08:00"
+  },
+  "governance": {
+    "state": "SAFE",
+    "provenance": "STIPULATED_SYNTHETIC"
+  },
+  "evidence": [
+    {
+      "evidence_id": "E-b1",
+      "variable_id": "b1",
+      "values": [
+        1
+      ],
+      "unit": "1",
+      "issued_at": "2026-12-11T04:30:00+08:00",
+      "valid_from": "2026-12-11T04:00:00+08:00",
+      "valid_until": "2026-12-11T20:00:00+08:00",
+      "area_id": "OA-SYN-1",
+      "source_id": "SYN-SOURCE-1",
+      "quality_flag": "ACCEPTED",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "E-b2",
+      "variable_id": "b2",
+      "values": [
+        0,
+        1
+      ],
+      "unit": "1",
+      "issued_at": "2026-12-11T04:30:00+08:00",
+      "valid_from": "2026-12-11T04:00:00+08:00",
+      "valid_until": "2026-12-11T20:00:00+08:00",
+      "area_id": "OA-SYN-1",
+      "source_id": "SYN-SOURCE-1",
+      "quality_flag": "ACCEPTED",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "E-b3",
+      "variable_id": "b3",
+      "values": [
+        1
+      ],
+      "unit": "1",
+      "issued_at": "2026-12-11T04:30:00+08:00",
+      "valid_from": "2026-12-11T04:00:00+08:00",
+      "valid_until": "2026-12-11T20:00:00+08:00",
+      "area_id": "OA-SYN-1",
+      "source_id": "SYN-SOURCE-1",
+      "quality_flag": "ACCEPTED",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "E-b4",
+      "variable_id": "b4",
+      "values": [
+        0,
+        1
+      ],
+      "unit": "1",
+      "issued_at": "2026-12-11T04:30:00+08:00",
+      "valid_from": "2026-12-11T04:00:00+08:00",
+      "valid_until": "2026-12-11T20:00:00+08:00",
+      "area_id": "OA-SYN-1",
+      "source_id": "SYN-SOURCE-1",
+      "quality_flag": "ACCEPTED",
+      "version": "v1"
+    }
+  ],
+  "synthetic_state_domain": [
+    {
+      "state_id": "S1",
+      "assignment": [
+        {
+          "variable_id": "b1",
+          "value": 1
+        },
+        {
+          "variable_id": "b2",
+          "value": 1
+        },
+        {
+          "variable_id": "b3",
+          "value": 1
+        },
+        {
+          "variable_id": "b4",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "state_id": "S2",
+      "assignment": [
+        {
+          "variable_id": "b1",
+          "value": 1
+        },
+        {
+          "variable_id": "b2",
+          "value": 0
+        },
+        {
+          "variable_id": "b3",
+          "value": 1
+        },
+        {
+          "variable_id": "b4",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "candidate_plans": [
+    {
+      "plan_id": "A",
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:00:00+08:00",
+      "exposure_segments": [
+        {
+          "segment_id": "A-seg1",
+          "area_id": "Z-A",
+          "start": "2026-12-11T06:00:00+08:00",
+          "end": "2026-12-11T14:00:00+08:00"
+        }
+      ],
+      "recommendation_types": [
+        "Go"
+      ],
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "B",
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T14:30:00+08:00",
+      "exposure_segments": [
+        {
+          "segment_id": "B-seg1",
+          "area_id": "Z-B",
+          "start": "2026-12-11T06:00:00+08:00",
+          "end": "2026-12-11T14:30:00+08:00"
+        }
+      ],
+      "recommendation_types": [
+        "Go"
+      ],
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    },
+    {
+      "plan_id": "C",
+      "departure_time": "2026-12-11T06:00:00+08:00",
+      "return_time": "2026-12-11T13:00:00+08:00",
+      "exposure_segments": [
+        {
+          "segment_id": "C-seg1",
+          "area_id": "Z-C",
+          "start": "2026-12-11T06:00:00+08:00",
+          "end": "2026-12-11T13:00:00+08:00"
+        }
+      ],
+      "recommendation_types": [
+        "Go"
+      ],
+      "synthetic_attributes": [
+        {
+          "attribute_id": "c1",
+          "value": false
+        }
+      ],
+      "evidence_ids": []
+    }
+  ],
+  "user_preferences": {
+    "language": "en",
+    "raw_text": "Artificial preference text for fixture testing."
+  },
+  "contract_reference": {
+    "contract_id": "SC-SYN-FIXTURE",
+    "version": "1.0.0"
+  }
+}

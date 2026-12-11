@@ -1,4 +1,7 @@
-"""Typed immutable domain models (evidence, candidate, preferences, contract, case, output).
+"""Typed immutable domain models (P3.1; A001/DR-005).
 
-Not implemented. Scheduled for P3.1; requires explicit researcher authorization.
+Solver-facing original task: :mod:`a01.domain.case` (with evidence, candidate, preferences,
+contract reference). Administrative metadata: :mod:`a01.domain.administration`. Protected
+annotation vocabulary: :mod:`a01.domain.annotations`. Advisory output, protected reference and
+run records are deferred to P3.2/P3.5+.
 """

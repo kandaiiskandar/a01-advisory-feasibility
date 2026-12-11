@@ -18,9 +18,11 @@ dependencies = [
 [dependency-groups]
 dev = [
     "hypothesis>=6.170.44",
+    "jsonschema>=4.26.0",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
+    "types-jsonschema>=4.26.0.20261006",
     "types-psutil>=7.2.2.20261206",
 ]
 
@@ -42,7 +44,7 @@ python-downloads = "manual"
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
-pythonpath = ["scripts"]
+pythonpath = ["scripts", "tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
 xfail_strict = true
 markers = [
@@ -79,7 +81,7 @@ select = [
 ignore = []
 
 [tool.ruff.lint.isort]
-known-first-party = ["a01", "verify_source_integrity"]
+known-first-party = ["a01", "a01_testkit", "export_schemas", "verify_source_integrity"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]  # assert is the pytest idiom
@@ -92,7 +94,7 @@ quote-style = "double"
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
 strict = true
-mypy_path = "src:scripts"
+mypy_path = "src:scripts:tests"
 files = ["src", "tests", "scripts"]
 warn_unreachable = true
 extra_checks = true

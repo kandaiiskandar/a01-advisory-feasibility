@@ -1,0 +1,144 @@
+"""Solver-facing and evaluation enumerations (A001/DR-002, DR-003; D05.3).
+
+Protected-reference annotation vocabularies live separately in :mod:`a01.domain.annotations`.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class RecommendationType(StrEnum):
+    """AAI2026 recommendation types; exact strings (D05.3)."""
+
+    GO = "Go"
+    DELAY = "Delay"
+    DEPARTURE_TIME = "DepartureTime"
+    DURATION = "Duration"
+
+
+FULL_SCOPE: frozenset[RecommendationType] = frozenset(RecommendationType)
+
+
+class SafetyState(StrEnum):
+    """Graduated governance state G(e). In P3.1 it is stipulated per synthetic case."""
+
+    SAFE = "SAFE"
+    CAUTION = "CAUTION"
+    UNSAFE = "UNSAFE"
+
+
+class GovernancePolicyId(StrEnum):
+    """AAI2026 stipulated scope policies C0-C3 (experimental, not operationally validated)."""
+
+    C0 = "C0"
+    C1 = "C1"
+    C2 = "C2"
+    C3 = "C3"
+
+
+class EvidenceRecordStatus(StrEnum):
+    """Status of one evidence record, or of one required variable (A001/DR-002)."""
+
+    VALID = "VALID"
+    MISSING = "MISSING"
+    STALE = "STALE"
+    INCONSISTENT = "INCONSISTENT"
+    OUT_OF_DOMAIN = "OUT_OF_DOMAIN"
+    INVALID = "INVALID"
+
+
+class EvidenceValidity(StrEnum):
+    """Scenario-level evidence validity V(e, theta) (D04 section 4.1; A001/DR-002)."""
+
+    VALID = "VALID"
+    INSUFFICIENT = "INSUFFICIENT"
+    INCONSISTENT = "INCONSISTENT"
+    OUT_OF_DOMAIN = "OUT_OF_DOMAIN"
+
+
+class ClauseResult(StrEnum):
+    """Three-valued contract clause outcome; UNKNOWN never authorizes admission."""
+
+    PASS = "PASS"  # noqa: S105 - clause outcome label, not a credential
+    FAIL = "FAIL"
+    UNKNOWN = "UNKNOWN"
+
+
+class RequirementLevel(StrEnum):
+    """Whether evidence for a contract variable is mandatory for the whole scenario."""
+
+    MANDATORY = "MANDATORY"
+    OPTIONAL = "OPTIONAL"
+
+
+class QualityFlag(StrEnum):
+    """Artificial evidence quality flag (proposal P-12)."""
+
+    ACCEPTED = "ACCEPTED"
+    REJECTED = "REJECTED"
+
+
+class ScenarioMode(StrEnum):
+    """Only synthetic scenarios exist in P3.1."""
+
+    SYNTHETIC = "SYNTHETIC"
+
+
+class Track(StrEnum):
+    """Dataset tracks (V1.0 DR06)."""
+
+    SYN = "A01-SYN"
+    HIST = "A01-HIST"
+    DOM = "A01-DOM"
+
+
+class PreferenceLanguage(StrEnum):
+    """Declared language of the raw preference text (proposal P-13)."""
+
+    MALAY = "ms"
+    ENGLISH = "en"
+    MIXED = "mixed"
+
+
+class CandidateDecision(StrEnum):
+    """Contract-evaluation decision for one candidate (proposal P-08)."""
+
+    ADMISSIBLE = "ADMISSIBLE"
+    EXCLUDED = "EXCLUDED"
+    UNSUPPORTED = "UNSUPPORTED"
+    BLOCKED_BY_EVIDENCE = "BLOCKED_BY_EVIDENCE"
+
+
+class EvidenceProblem(StrEnum):
+    """Itemized evidence problems; every detected problem is preserved (A001/DR-002)."""
+
+    QUALITY_REJECTED = "QUALITY_REJECTED"
+    UNIT_MISMATCH = "UNIT_MISMATCH"
+    UNKNOWN_VARIABLE = "UNKNOWN_VARIABLE"
+    AREA_MISMATCH = "AREA_MISMATCH"
+    VALUE_OUTSIDE_DOMAIN = "VALUE_OUTSIDE_DOMAIN"
+    NOT_YET_VALID = "NOT_YET_VALID"
+    EXPIRED = "EXPIRED"
+    CONFLICTING_VALUES = "CONFLICTING_VALUES"
+    NO_RECORD = "NO_RECORD"
+    VESSEL_PROFILE_NOT_APPLICABLE = "VESSEL_PROFILE_NOT_APPLICABLE"
+    OPERATING_AREA_NOT_APPLICABLE = "OPERATING_AREA_NOT_APPLICABLE"
+    MANDATORY_EVIDENCE_UNAVAILABLE = "MANDATORY_EVIDENCE_UNAVAILABLE"
+    OPTIONAL_EVIDENCE_UNAVAILABLE = "OPTIONAL_EVIDENCE_UNAVAILABLE"
+    EVIDENCE_INCONSISTENT = "EVIDENCE_INCONSISTENT"
+    EMPTY_PLAUSIBLE_STATE_SET = "EMPTY_PLAUSIBLE_STATE_SET"
+
+
+class CandidateReason(StrEnum):
+    """Internal candidate evaluation reasons (not the D05.1 output reason-code registry)."""
+
+    CONTRACT_CLAUSE_FAILED = "CONTRACT_CLAUSE_FAILED"
+    CONTRACT_CLAUSE_UNKNOWN = "CONTRACT_CLAUSE_UNKNOWN"
+    VARIABLE_NOT_SUPPORTED_FOR_EXPOSURE = "VARIABLE_NOT_SUPPORTED_FOR_EXPOSURE"
+    CONDITION_ATTRIBUTE_UNKNOWN = "CONDITION_ATTRIBUTE_UNKNOWN"
+    NO_APPLICABLE_MANDATORY_CLAUSE = "NO_APPLICABLE_MANDATORY_CLAUSE"
+    EXPOSURE_AREA_OUT_OF_DOMAIN = "EXPOSURE_AREA_OUT_OF_DOMAIN"
+    OUTSIDE_DECLARED_HORIZON = "OUTSIDE_DECLARED_HORIZON"
+    RECOMMENDATION_TYPE_OUT_OF_SCOPE = "RECOMMENDATION_TYPE_OUT_OF_SCOPE"
+    SCENARIO_EVIDENCE_NOT_VALID = "SCENARIO_EVIDENCE_NOT_VALID"

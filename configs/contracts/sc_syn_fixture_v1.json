@@ -1,0 +1,26 @@
+{
+  "contract_id": "SC-SYN-FIXTURE",
+  "version": "1.0.0",
+  "semantics_version": "SC-SYN-COMPOSE/1",
+  "validation_status": "STIPULATED_EXPERIMENTAL_POLICY",
+  "operationally_validated": false,
+  "synthetic_notice": "ARTIFICIAL FIXTURE CONTRACT. Variables b1-b4 and attribute c1 are abstract Boolean conditions with no maritime meaning. Areas, vessel profiles and the governance mapping are stipulated for software testing only. Not a safety standard; not operational advice.",
+  "variables": [
+    {"variable_id": "b1", "domain": "BOOLEAN", "unit": "1", "requirement_level": "MANDATORY", "description": "Artificial condition b1 (mandatory for every scenario)."},
+    {"variable_id": "b2", "domain": "BOOLEAN", "unit": "1", "requirement_level": "OPTIONAL", "description": "Artificial condition b2."},
+    {"variable_id": "b3", "domain": "BOOLEAN", "unit": "1", "requirement_level": "OPTIONAL", "description": "Artificial condition b3."},
+    {"variable_id": "b4", "domain": "BOOLEAN", "unit": "1", "requirement_level": "OPTIONAL", "description": "Artificial condition b4."}
+  ],
+  "candidate_attribute_ids": ["c1"],
+  "area_ids": ["OA-SYN-1", "Z-A", "Z-B", "Z-C", "Z-D"],
+  "applicability": {"vessel_profile_ids": ["V-SYN-1"], "operating_area_ids": ["OA-SYN-1"]},
+  "components": [
+    {"mechanism": "SC-SYN-01", "component_id": "base-b1", "applies_to": {"kind": "ALL_CANDIDATES"}, "required_variables": ["b1"]},
+    {"mechanism": "SC-SYN-01", "component_id": "zone-a-b2", "applies_to": {"kind": "EXPOSURE_AREA", "area_ids": ["Z-A"]}, "required_variables": ["b2"]},
+    {"mechanism": "SC-SYN-01", "component_id": "zone-b-b3", "applies_to": {"kind": "EXPOSURE_AREA", "area_ids": ["Z-B"]}, "required_variables": ["b3"]},
+    {"mechanism": "SC-SYN-01", "component_id": "zone-c-b4", "applies_to": {"kind": "EXPOSURE_AREA", "area_ids": ["Z-C"]}, "required_variables": ["b4"]},
+    {"mechanism": "SC-SYN-02", "component_id": "if-c1-then-b3", "applies_to": {"kind": "ALL_CANDIDATES"}, "antecedent_attribute": "c1", "required_variables": ["b3"]},
+    {"mechanism": "SC-SYN-03", "component_id": "robust", "quantifier": "ALL_PLAUSIBLE_STATES"},
+    {"mechanism": "SC-SYN-04", "component_id": "scope", "policy_id": "C2"}
+  ]
+}

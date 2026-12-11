@@ -1,4 +1,5 @@
-"""Synthetic contract evaluation: validity, uncertainty, admissibility, governance scope.
+"""Synthetic contract evaluation SC-SYN (P3.1; A001/DR-002..DR-004).
 
-Not implemented. Scheduled for P3.1; requires explicit researcher authorization.
+ARTIFICIAL: evaluates conformance to stipulated synthetic rules only. It establishes no maritime
+safety property and produces no operational advice.
 """
