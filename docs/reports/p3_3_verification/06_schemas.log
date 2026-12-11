@@ -1,0 +1,28 @@
+== export_schemas --check
+exit=0
+9 schemas checked, 0 stale
+== schema files
+schemas/artifact_manifest.schema.json
+schemas/b0_raw_proposal.schema.json
+schemas/case_administration.schema.json
+schemas/case.schema.json
+schemas/contract_evaluation.schema.json
+schemas/contract.schema.json
+schemas/history/p3_1_r1/case_administration.schema.json
+schemas/history/p3_1_r1/case.schema.json
+schemas/history/p3_1_r1/contract_evaluation.schema.json
+schemas/history/p3_1_r1/contract.schema.json
+schemas/history/p3_1/case_administration.schema.json
+schemas/history/p3_1/case.schema.json
+schemas/history/p3_1/contract_evaluation.schema.json
+schemas/history/p3_1/contract.schema.json
+schemas/history/p3_2/artifact_manifest.schema.json
+schemas/history/p3_2/case_administration.schema.json
+schemas/history/p3_2/case.schema.json
+schemas/history/p3_2/contract_evaluation.schema.json
+schemas/history/p3_2/contract.schema.json
+schemas/history/p3_2/preference_interpretation.schema.json
+schemas/history/p3_2/reference_record.schema.json
+schemas/preference_interpretation.schema.json
+schemas/reference_record_v1_1.schema.json
+schemas/reference_record.schema.json

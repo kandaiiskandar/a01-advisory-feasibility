@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from reference_oracle import ORACLE_VERSION
+from reference_oracle import ORACLE_VERSION, SUPPORTED_SEMANTICS
 from reference_oracle.contract_reference import ContractReference, evaluate_contract
 from reference_oracle.outputs import OutputReference, acceptable_outputs
 from reference_oracle.preference_reference import PreferenceReference, evaluate_preferences
@@ -30,13 +30,18 @@ class OracleResult:
     outputs: OutputReference
 
 
-def evaluate_reference(case: Json, contract: Json, intent: Json) -> OracleResult:
+def evaluate_reference(
+    case: Json, contract: Json, intent: Json, semantics: str = ORACLE_VERSION
+) -> OracleResult:
+    """``semantics`` selects the versioned reference semantics (A005); the default is current."""
+    if semantics not in SUPPORTED_SEMANTICS:
+        raise ValueError(f"unsupported reference semantics {semantics}")
     if intent["case_id"] != case["case_id"]:
         raise ValueError("protected interpretation belongs to a different case")
     contract_ref = evaluate_contract(case, contract)
-    prefs = evaluate_preferences(case, contract_ref, intent)
+    prefs = evaluate_preferences(case, contract_ref, intent, semantics)
     return OracleResult(
-        oracle_version=ORACLE_VERSION,
+        oracle_version=semantics,
         case_id=case["case_id"],
         evaluation_time=case["request_time"],
         contract=contract_ref,

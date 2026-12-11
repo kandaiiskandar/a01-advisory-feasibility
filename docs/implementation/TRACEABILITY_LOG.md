@@ -86,3 +86,17 @@ Base commit `852e795`. Decisions: A002, A003. Results were run in a fresh uv env
 | P32-08 | A004/DS-08 grouped partitioning | `generators/splitting.py` | `test_splitting.py` (5); `test_smoke_dataset.py::test_counts_cells_and_partition` | pass |
 | P32-09 | Deterministic generation and bounded regeneration | `generators/synthetic.py::cell_seed`; `scripts/build_smoke_dataset.py` | `test_generator.py::test_generation_is_deterministic` (35), `test_bounded_regeneration_logs_rejections`; `tests/property/test_dataset_properties.py` (2) | pass; 0 natural rejections in the smoke build |
 | P32-10 | Originals and historical artifacts unchanged | `HISTORICAL_ARTIFACTS_P3_1_R1.sha256` (new) | `verify_source_integrity.py` 28/28; `shasum -c MANIFEST.sha256`; `test_historical_artifacts.py` (33) | pass |
+
+## P3.3 (December 2026)
+
+| ID | Requirement | Implementation | Verification | Result |
+|---|---|---|---|---|
+| P33-01 | A005 §1 NQ-3 (c) | `reference_oracle/preference_reference.py` (1.1.0); `baselines/ranking.py` | `test_oracle_a005_semantics.py` (NQ-3: 5); `test_ranking.py::test_ordinal_postponement`; `test_b0.py` Go/Delay tests | pass |
+| P33-02 | A005 §2 NQ-4 | `reference_oracle/outputs.py`; `ReferenceRecordV11`; `baselines/decision.py` | `test_oracle_a005_semantics.py` (NQ-4: 3 + validator); `test_b0.py` OUT_OF_DOMAIN tests (3) | pass |
+| P33-03 | A005 §5 regret, versioned semantics, smoke_v1 preserved | `reference_oracle/__init__.py`; `A01-REF-1.1`; `build_smoke_dataset.REFERENCE_SEMANTICS` | `test_oracle_a005_semantics.py` (regret: 4); `test_smoke_dataset.py` (rebuild payload hashes equal, pinned semantics, overwrite refused) | pass |
+| P33-04 | BD-02 parser (English, Malay, mixed; strict/inclusive; negation; postponement; ambiguity; conflict; unsupported) | `baselines/parser.py`, `intent.py`; `B0_SUPPORTED_GRAMMAR.md` | `tests/unit/baselines/test_parser.py` (104, including expected-failure cases and the template round trip over 15 hours × 2 languages) | pass |
+| P33-05 | BD-03 independent exact ranking | `baselines/ranking.py`; `B0_RANKING_SPECIFICATION.md` | `test_ranking.py` (19, hand-worked); `tests/property/test_b0_oracle_agreement.py` (2 properties; every intermediate equals the oracle's) | pass (1 B0 defect found and fixed, A005 §8) |
+| P33-06 | BD-01/04/05 B0 orchestration, configuration, raw proposal, templates | `baselines/b0.py`, `decision.py`, `config.py`, `proposal.py`, `templates.py`; `schemas/b0_raw_proposal.schema.json` | `tests/unit/baselines/test_b0.py` (29) | pass |
+| P33-07 | BD-06 diagnostic separation, no protected access, no shortcuts | `evaluation/b0_oracle_intent.py`; `B0_DIAGNOSTIC_PROTOCOL.md` | `tests/leakage/test_b0_isolation.py` (30); `test_module_boundaries.py` (132); `test_b0.py` interface, renaming, permutation and label tests | pass (static and interface level; runtime isolation **not** established) |
+| P33-08 | BD-07 development execution | `scripts/run_b0_development.py` | `tests/integration/test_b0_development.py` (5); `p3_3_verification/10_b0_development.log` | 0 implementation disagreements; B0 results reported, not asserted |
+| P33-09 | Originals and historical artifacts unchanged | `HISTORICAL_ARTIFACTS_P3_2.sha256` (new) | `verify_source_integrity.py`; `shasum -c` on all four manifests; `test_historical_artifacts.py` (64) | pass |

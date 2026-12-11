@@ -10,7 +10,9 @@
 | `contract_evaluation.schema.json` | `a01.contracts.results.ContractEvaluation` (serialization mode) | evaluation output |
 | `artifact_manifest.schema.json` | `a01.domain.artifacts.ArtifactManifest` (`A01-ARTIFACT-1.0`) | external artifact manifests (A004/DS-06; `docs/implementation/ARTIFACT_MANIFEST_SPECIFICATION.md`) |
 | `preference_interpretation.schema.json` | `a01.domain.reference.PreferenceInterpretation` (`A01-INTENT-1.0`) | **PROTECTED**, never solver-facing: gold interpretation under the ARTIFICIAL rubric `A01-RUBRIC-1.0` |
-| `reference_record.schema.json` | `a01.domain.reference.ReferenceRecord` (`A01-REF-1.0`) | **PROTECTED**, never solver-facing: independent oracle output (A004/DS-05) |
+| `reference_record.schema.json` | `a01.domain.reference.ReferenceRecord` (`A01-REF-1.0`) | **PROTECTED**, never solver-facing: independent oracle output (A004/DS-05). Frozen with the P3.2 semantics `A01-ORACLE-1.0.0`; used by `smoke_v1` |
+| `reference_record_v1_1.schema.json` | `a01.domain.reference.ReferenceRecordV11` (`A01-REF-1.1`) | **PROTECTED**, never solver-facing: oracle semantics `A01-ORACLE-1.1.0` (A005: NQ-3 (c) unresolved postponement, NQ-4 OUT_OF_DOMAIN fallback with required reason, single-interpretation regret) |
+| `b0_raw_proposal.schema.json` | `a01.baselines.proposal.RawAdvisoryProposal` (`A01-B0-RAW-0.1`, serialization mode) | **PROVISIONAL** P3.3 B0 raw proposal (A005/BD-05): unverified, offline; the final common output schema is P3.5 |
 
 Advisory output and run schemas are deferred (P3.5 / P3.6–P3.7).
 
@@ -35,6 +37,7 @@ A document that passes JSON Schema validation can still be rejected by the Pydan
 | G11 | Advice internal consistency (P3.1-R1): GO and scheduled DELAY require a trip; unscheduled DELAY has no trip and no duration; explicit departure / replacement departure equals the trip departure; explicit duration equals the trip's elapsed time | `CandidatePlan` validator |
 | G12 | Contract selectors (P3.1-R1): condition and selector attributes are disjoint; `CANDIDATE_ATTRIBUTE` selectors reference declared selector attributes; selector names must not suggest protected content (heuristic); selector values must be definite at binding | `SyntheticContractSpec` validator, `bind()` |
 | G13 | P3.2 schemas: `estimated_fuel_burden` forbidden in `A01-1.2` documents; `A01-ADMIN-1.1` requires partition and leakage component (1.0 forbids them); unique interpretation ids and soft-criterion kinds; `ADVISE` patterns carry a plan id and other statuses none; manifest access class matches its kind, file paths unique and relative without `.`/`..` segments, public manifests carry no seed, configuration hash or protected path | model validators |
+| G14 | P3.3 `A01-REF-1.1`: regret only with exactly one fixed-point interpretation; `postponement_ambiguity` iff some interpretation is `UNRESOLVED_POSTPONEMENT`, and then material ambiguity; `required_reason = OUT_OF_DOMAIN` iff V = OUT_OF_DOMAIN, which admits nothing and allows exactly ABSTAIN and VERIFIED_FALLBACK | model validator |
 
 Not schema constraints at all, by design (A003/OD-5): a candidate whose declared types differ from its derived scope, or whose operating area, vessel or route differs from the reference trip, is **well-formed**. It is excluded or marked unsupported by the evaluator with explicit reasons, so adversarial (S11b) candidates remain representable.
 

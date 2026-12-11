@@ -17,12 +17,13 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from a01.baselines.proposal import RawAdvisoryProposal
 from a01.contracts.results import ContractEvaluation
 from a01.domain.administration import CaseAdministration
 from a01.domain.artifacts import ArtifactManifest
 from a01.domain.case import AdvisoryCase
 from a01.domain.contract import SyntheticContractSpec
-from a01.domain.reference import PreferenceInterpretation, ReferenceRecord
+from a01.domain.reference import PreferenceInterpretation, ReferenceRecord, ReferenceRecordV11
 
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schemas"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
@@ -67,6 +68,19 @@ SCHEMAS: dict[str, tuple[type[BaseModel], Mode, str]] = {
         "validation",
         "PROTECTED independent oracle reference record (A004/DS-05). NEVER solver-facing. "
         "Contract-relative synthetic reference; independent operational reference NOT_APPLICABLE.",
+    ),
+    "reference_record_v1_1.schema.json": (
+        ReferenceRecordV11,
+        "validation",
+        "PROTECTED independent oracle reference record A01-REF-1.1 (A005; semantics "
+        "A01-ORACLE-1.1.0). NEVER solver-facing. A01-REF-1.0 remains frozen for smoke_v1.",
+    ),
+    "b0_raw_proposal.schema.json": (
+        RawAdvisoryProposal,
+        "serialization",
+        "PROVISIONAL B0 raw advisory proposal A01-B0-RAW-0.1 (A005/BD-05). Unverified, offline, "
+        "ARTIFICIAL synthetic output; the final common output schema and delivery verification "
+        "are P3.5. Not operational maritime advice.",
     ),
 }
 

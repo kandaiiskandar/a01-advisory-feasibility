@@ -64,8 +64,12 @@ def test_rebuild_is_byte_identical(built: tuple[Path, dict[str, Any]], tmp_path:
 
 
 def test_committed_manifests_match_the_rebuild(built: tuple[Path, dict[str, Any]]) -> None:
-    """Stable hashes: payload hashes, sizes, counts and source identity equal the committed
-    manifests. Only the git fields may differ (they record the tree state at generation)."""
+    """Stable hashes: payload hashes, sizes and counts equal the committed (frozen) manifests.
+
+    Since P3.3 (A005) the committed manifests are historical records: their ``source_identity``
+    records the P3.2 source tree (commit d76932e) and legitimately differs from a rebuild with
+    later sources. The payloads must still be byte-reproducible with the pinned P3.2 reference
+    semantics (``build_smoke_dataset.REFERENCE_SEMANTICS``)."""
     root, _ = built
     for kind in DIRS:
         committed, rebuilt = _manifest(ROOT, kind), _manifest(root, kind)
@@ -73,9 +77,17 @@ def test_committed_manifests_match_the_rebuild(built: tuple[Path, dict[str, Any]
         assert committed.counts == rebuilt.counts
         assert committed.source_identity
         assert rebuilt.source_identity
-        assert committed.source_identity.source_sha256 == rebuilt.source_identity.source_sha256
         strip = {"source_identity"}
         assert committed.model_dump(exclude=strip) == rebuilt.model_dump(exclude=strip)
+
+
+def test_smoke_v1_is_pinned_to_the_p3_2_reference_semantics() -> None:
+    assert build.REFERENCE_SEMANTICS == "A01-ORACLE-1.0.0"
+
+
+def test_build_refuses_to_overwrite_the_frozen_in_tree_smoke_v1() -> None:
+    with pytest.raises(build.FrozenDatasetError):
+        build.build(ROOT, git_identity=GIT)
 
 
 def test_public_manifest_exposes_no_seed_config_or_protected_location(

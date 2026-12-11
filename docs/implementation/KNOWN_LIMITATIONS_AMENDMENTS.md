@@ -15,3 +15,12 @@ Supplements `KNOWN_LIMITATIONS.md` V1.0, which remains byte-identical (DR17). En
 9. **Language.** Preference text comes from fixed templates. The Malay and mixed phrasing is unreviewed (UR10). There is no paraphrase diversity, so LK07 is covered at template level only.
 10. **Patterns.** Acceptable patterns specify status and plan only. Reason codes, conditions and evidence references are deferred to UR11. NQ-3 and NQ-4 cases are undefined and never generated.
 11. **Population imbalance.** In the smoke set, 20 of 35 cases are class C (mandatory fallback), 11 class A and 4 class B. 4 cases are ordinal (Go versus Delay).
+
+## P3.3 (December 2026)
+
+12. **B0 parser is a keyword grammar.** It approximates the scope of negation and handles neither relative times nor many natural phrasings (for example `be home`, `half past three`). It treats unmarked wishes (`I want to be back before 3 pm`) as ambiguous. Every parsed criterion has equal weight. See `B0_SUPPORTED_GRAMMAR.md` §6.
+13. **Development bias.** The parser was written with knowledge of the generator templates. B0's acceptable result on all 35 smoke cases is development evidence on in-distribution template text, not evidence of parser capability, held-out performance, H2 or H6.
+14. **UR10 open.** The Malay phrase review was done by the implementer against the stipulated intent. No native-speaker panel has been consulted. Two strength mismatches are noted: "tidak mahu tangguhkan" / "do not want to postpone" are labelled NOT_PREFERRED.
+15. **Fixed output policy.** B0 chooses one status among the acceptable patterns by a fixed configuration (for example ABSTAIN for OUT_OF_DOMAIN, ADVISE_ROBUST under material ambiguity). Other acceptable choices exist. Reason codes are provisional and unverified (UR11, P3.5).
+16. **Same-implementer independence.** B0's ranking and the oracle were written by the same implementer from the same rubric. Their agreement (including 2,000-example property runs) cannot exclude a shared misreading. The one disagreement found (A005 §8) was a B0 coding error against an unambiguous rule.
+17. **Static isolation only.** B0's isolation checks are static and interface-level. Runtime isolation (UR05) is still required before held-out evaluation.

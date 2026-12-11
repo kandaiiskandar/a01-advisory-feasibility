@@ -13,13 +13,12 @@ import a01
 
 pytestmark = pytest.mark.unit
 
-IMPLEMENTED_SUBPACKAGES = ("domain", "contracts", "generators")  # P3.1; generators P3.2
+IMPLEMENTED_SUBPACKAGES = ("domain", "contracts", "generators", "baselines")  # P3.1-P3.3
+PARTIAL_SUBPACKAGES = ("evaluation",)  # P3.3: B0-ORACLE-INTENT diagnostic only
 PLANNED_SUBPACKAGES = (
-    "baselines",
     "representations",
     "verification",
     "adapters",
-    "evaluation",
     "experiments",
 )
 
@@ -79,3 +78,11 @@ def test_implemented_subpackage_importable(name: str) -> None:
 @pytest.mark.parametrize("rel", PLANNED_DIRECTORIES)
 def test_planned_directory_exists(repo_root: Path, rel: str) -> None:
     assert (repo_root / rel).is_dir()
+
+
+@pytest.mark.parametrize("name", PARTIAL_SUBPACKAGES)
+def test_partially_implemented_subpackage_declares_it(name: str) -> None:
+    module = importlib.import_module(f"a01.{name}")
+    assert module.__doc__ is not None
+    assert "Partially implemented" in module.__doc__
+    assert "not implemented yet" in module.__doc__

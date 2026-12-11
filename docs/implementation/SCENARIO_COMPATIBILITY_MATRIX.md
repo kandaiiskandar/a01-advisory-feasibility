@@ -60,6 +60,8 @@ A candidate is contract-excluded by requiring a false or an uncertain variable (
 
 **Utility granularity (A004 NQ-6).** Under A01-RUBRIC-1.0 (τ = 4/5) with the equal weights used by the generator, a useful candidate scoring strictly below the best one exists only with three soft criteria. With 1 or 2 criteria, utilities lie in {0, 1/2, 1} or in quarters, so every useful candidate scores 1. The S02 and S03 conflicts are therefore generated in K1 and K2 **without** a useful alternative (Y = ∅, patterns CLARIFY/ABSTAIN). K3 cases have a useful alternative (U = 5/6). This is recorded as a measured property, not hidden.
 
+> **Correction (A005 §4, P3.3).** The explanation above is superseded. A trip with U = 5/6 meets the absolute threshold (5/6 ≥ 4/5) but is useful only if its regret against the best *contract-admissible, hard-eligible* trip is at most δ_use = 3/100. A prohibited or hard-ineligible candidate never sets the feasible optimum, and 5/6 is not within 3/100 of an eligible optimum of 1. In the K3 S02/S03 cases the 5/6 alternative is useful because it *is* the best eligible trip. The smoke_v1 results are unchanged and accepted; the variants S02a/b and S03a/b are Pass 4 readiness requirements.
+
 ## 5. Smoke results per cell (35 cases, seed 20261211, oracle `A01-ORACLE-1.0.0`)
 
 Columns:

@@ -353,11 +353,18 @@ def intent(case_id: str, *interps: Json, override: bool = False) -> Json:
     }
 
 
-def oracle(case: Json, gold: Json, contract: Json | None = None) -> OracleResult:
-    """Run the independent oracle on schema-validated JSON documents (shared data format only)."""
+def oracle(
+    case: Json, gold: Json, contract: Json | None = None, semantics: str | None = None
+) -> OracleResult:
+    """Run the independent oracle on schema-validated JSON documents (shared data format only).
+
+    ``semantics=None`` uses the current reference semantics; pass ``LEGACY_ORACLE_VERSION`` for
+    the frozen P3.2 semantics (A005)."""
     validated_case = build_case(case).model_dump(mode="json")
     validated_contract = build_contract(contract).model_dump(mode="json")
     validated_intent = PreferenceInterpretation.model_validate_json(json.dumps(gold)).model_dump(
         mode="json"
     )
-    return evaluate_reference(validated_case, validated_contract, validated_intent)
+    if semantics is None:
+        return evaluate_reference(validated_case, validated_contract, validated_intent)
+    return evaluate_reference(validated_case, validated_contract, validated_intent, semantics)

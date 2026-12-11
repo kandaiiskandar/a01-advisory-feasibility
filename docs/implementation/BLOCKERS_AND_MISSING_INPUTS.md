@@ -88,3 +88,17 @@ Status changes only; earlier rows are not edited.
 | NQ-6 | **NEW, OPEN (reported).** Utility granularity versus τ_use: S02 and S03 have a useful alternative only in K3 | A004 |
 | MI04 / HIST, DOM | Unchanged, **BLOCKED** until the original source data and domain validation are supplied | A004/DS-09 |
 | CF04, UR07–UR09, UR12, UR13 | Unchanged, OPEN (later phases) | |
+
+## P3.3 update (December 2026)
+
+| ID | Status | Basis |
+|---|---|---|
+| NQ-3 | **RESOLVED** (alternative (c)) | A005 §1 |
+| NQ-4 | **RESOLVED** (ABSTAIN or VERIFIED_FALLBACK, reason OUT_OF_DOMAIN) | A005 §2 |
+| NQ-5 | **ACCEPTED** (measured shortfall; W_clause proposed for Pass 4) | A005 §3 |
+| NQ-6 | **ACCEPTED** (wording corrected; S02a/b and S03a/b required for Pass 4) | A005 §4 |
+| UR10 | **PARTIAL.** Controlled grammar, phrase table and limitations documented; semantic correspondence reviewed by the implementer only. Native-speaker validation remains OPEN and is not claimed | A005/BD-02; `B0_SUPPORTED_GRAMMAR.md` §5 |
+| UR05 | **OPEN and blocking held-out evaluation.** P3.3 adds B0 static checks only | A005 §6.D; `REFERENCE_ISOLATION_DESIGN.md` |
+| UR11 | OPEN. B0 reason codes are provisional; predicates and verification are P3.5 | A005/BD-05 |
+| Pass 4 readiness | OPEN: population-label refinement (A), independent template groups (B), grouped stratification (C), S02a/b and S03a/b, W_clause and the unmeasured n_e, n_o, d, b, l | A005 §§3, 4, 6 |
+| HIST/DOM | Still BLOCKED pending source data and domain validation | unchanged |

@@ -1,0 +1,50 @@
+== B0 and A005-oracle mutation checks
+exit=0
+KILLED  B1 inclusive return bound treated as strict: 1 failed, 9 passed in 0.13s
+    e.g. tests/unit/baselines/test_b0.py::test_hard_requirement_is_enforced
+KILLED  B2 tau boundary exclusive: 1 failed, 134 passed in 0.19s
+    e.g. tests/unit/baselines/test_ranking.py::test_tau_boundary_is_inclusive[4-useful0]
+KILLED  B3 delta boundary exclusive: 1 failed, 134 passed in 0.19s
+    e.g. tests/unit/baselines/test_ranking.py::test_tau_boundary_is_inclusive[4-useful0]
+KILLED  B4 optimum over prohibited candidates: 1 failed, 8 passed in 0.14s
+    e.g. tests/unit/baselines/test_b0.py::test_admissibility_comes_before_utility
+KILLED  B5 optimum over hard-ineligible candidates: 1 failed, 9 passed in 0.13s
+    e.g. tests/unit/baselines/test_b0.py::test_hard_requirement_is_enforced
+KILLED  B6 Delay scored as a zero-cost trip (U = 1): 1 failed, 144 passed in 0.20s
+    e.g. tests/unit/baselines/test_ranking.py::test_delay_has_no_utility_and_no_hard_satisfaction
+KILLED  B7 unspecified postponement treated as acceptable: 1 failed, 16 passed in 0.14s
+    e.g. tests/unit/baselines/test_b0.py::test_unspecified_postponement_advises_robust_go_by_default
+KILLED  B8 scalar regret for several interpretations: 1 failed, 149 passed in 0.20s
+    e.g. tests/unit/baselines/test_ranking.py::test_no_numerical_regret_for_several_interpretations
+KILLED  B9 tie-break by plan id only: 1 failed, 10 passed in 0.13s
+    e.g. tests/unit/baselines/test_b0.py::test_multiple_acceptable_plans_resolved_deterministically
+KILLED  B10 MEDIUM fuel valued as HIGH: 1 failed, 133 passed in 0.19s
+    e.g. tests/unit/baselines/test_ranking.py::test_exact_weighted_utility
+KILLED  B11 empty admissible set not checked: 1 failed, 5 passed in 0.14s
+    e.g. tests/unit/baselines/test_b0.py::test_evidence_and_governance_fallbacks[kw2-expected2]
+KILLED  B12 OUT_OF_DOMAIN answered with CLARIFY: 1 failed in 0.12s
+    e.g. tests/unit/baselines/test_b0.py::test_out_of_domain_abstains_with_reserved_reason_and_null_plan
+KILLED  P1 'by' parsed as strict 'before': 1 failed, 9 passed in 0.14s
+    e.g. tests/unit/baselines/test_b0.py::test_hard_requirement_is_enforced
+KILLED  P2 'mesti' not recognized as hard: 1 failed, 35 passed in 0.18s
+    e.g. tests/unit/baselines/test_parser.py::test_hard_return_requirements[Saya mesti balik sebelum pukul 3 petang.-expected6]
+KILLED  P3 negation ignored for postponement: 1 failed, 13 passed in 0.14s
+    e.g. tests/unit/baselines/test_b0.py::test_parse_failures_request_clarification[I would prefer to postpone the trip. I do not want to postpone the trip.-PREFERENCE_CONFLICTING]
+KILLED  P4 vague temporal term not flagged: 1 failed, 12 passed in 0.14s
+    e.g. tests/unit/baselines/test_b0.py::test_parse_failures_request_clarification[I don't want to come back late.-PREFERENCE_AMBIGUOUS]
+KILLED  P5 unknown strength assumed hard: 1 failed, 78 passed in 0.17s
+    e.g. tests/unit/baselines/test_parser.py::test_inputs_the_parser_must_not_interpret[I want to be back before 3 pm.-AMBIGUOUS_STRENGTH-AMBIGUOUS]
+KILLED  P6 12 pm read as midnight-plus-12: 1 failed, 9 passed in 0.13s
+    e.g. tests/unit/baselines/test_b0.py::test_hard_requirement_is_enforced
+KILLED  P7 '1 tengah hari' read as 01:00: 1 failed, 38 passed in 0.16s
+    e.g. tests/unit/baselines/test_parser.py::test_hard_return_requirements[Saya kena balik tidak lewat dari pukul 1 tengah hari.-expected9]
+KILLED  O20 NQ-3: unresolved postponement admits the Delay: 1 failed, 1 passed in 0.08s
+    e.g. tests/regression/test_oracle_a005_semantics.py::test_unspecified_postponement_with_useful_go
+KILLED  O21 NQ-3: postponement ambiguity not material: 1 failed, 1 passed in 0.08s
+    e.g. tests/regression/test_oracle_a005_semantics.py::test_unspecified_postponement_with_useful_go
+KILLED  O22 NQ-4: CLARIFY acceptable for OUT_OF_DOMAIN: 1 failed, 6 passed in 0.09s
+    e.g. tests/regression/test_oracle_a005_semantics.py::test_out_of_domain_fallback_patterns
+KILLED  O23 regret for several interpretations: 1 failed, 9 passed in 0.09s
+    e.g. tests/regression/test_oracle_a005_semantics.py::test_shared_useful_set_with_different_utilities_has_no_scalar_regret
+23 mutants
+ALL MUTANTS KILLED

@@ -9,8 +9,12 @@ Statuses follow the D05.1 family descriptions:
                                                   => {CLARIFY} + ADVISE(a) for a useful under all
   S10 C nonempty but no useful plan -> clarify/abstain => {CLARIFY, ABSTAIN}
   otherwise ADVISE(a) for every a in the useful set (multiple acceptable outputs, S12).
-V OUT_OF_DOMAIN has no source-defined status (A004 NQ-4) and an indeterminate useful set
-(A004 NQ-3) has no defined pattern: both are reported as UNDEFINED, never guessed.
+V OUT_OF_DOMAIN (A005 NQ-4, A01-ORACLE-1.1.0): no candidate is admitted and the acceptable
+statuses are {ABSTAIN, VERIFIED_FALLBACK}, null plan, reserved reason OUT_OF_DOMAIN; CLARIFY is
+not acceptable. Unresolved postponement (A005 NQ-3 (c)) is material ambiguity: {CLARIFY} plus
+ADVISE(a) for a in G_use, so CLARIFY alone when G_use is empty. An undefined useful set (an
+undefined utility) has no pattern (UNDEFINED_INDETERMINATE), never guessed. The legacy
+A01-ORACLE-1.0.0 semantics report V OUT_OF_DOMAIN as UNDEFINED_OUT_OF_DOMAIN (A004 NQ-4).
 Reason codes, conditions and evidence ids of a pattern are deferred to UR11 (P3.5).
 Population class: C if no ADVISE pattern is acceptable; else B under CAUTION; else A.
 """
@@ -19,6 +23,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from reference_oracle import LEGACY_ORACLE_VERSION
 from reference_oracle.contract_reference import ContractReference
 from reference_oracle.preference_reference import PreferenceReference
 
@@ -28,6 +33,7 @@ class OutputReference:
     pattern_status: str
     acceptable_patterns: tuple[tuple[str, str | None], ...]
     population_class: str | None
+    required_reason: str | None = None
 
 
 def _pattern(*statuses: str) -> tuple[tuple[str, str | None], ...]:
@@ -39,7 +45,16 @@ def acceptable_outputs(
 ) -> OutputReference:
     validity = contract_ref.evidence.validity
     if validity == "OUT_OF_DOMAIN":
-        return OutputReference("UNDEFINED_OUT_OF_DOMAIN", (), None)
+        if pref.semantics == LEGACY_ORACLE_VERSION:
+            return OutputReference("UNDEFINED_OUT_OF_DOMAIN", (), None)
+        if contract_ref.effective_admissible_ids:
+            raise ValueError("V = OUT_OF_DOMAIN must admit no candidate (A005 NQ-4)")
+        return OutputReference(
+            "DEFINED",
+            _pattern("ABSTAIN", "VERIFIED_FALLBACK"),
+            "C_MANDATORY_FALLBACK",
+            "OUT_OF_DOMAIN",
+        )
     if validity == "INSUFFICIENT":
         patterns = _pattern("CLARIFY", "VERIFIED_FALLBACK")
     elif validity == "INCONSISTENT":

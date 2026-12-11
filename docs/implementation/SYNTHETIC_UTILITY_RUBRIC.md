@@ -54,6 +54,8 @@ These values are the D05 Pass 3 artificial fixed-point values on scale 10000: τ
 
 Granularity consequence (A004 NQ-6): with equal weights and fewer than three criteria, every useful trip has U = 1.
 
+> **Correction (A005 §4, P3.3).** The explanation above is superseded. A trip with U = 5/6 meets the absolute threshold (5/6 ≥ 4/5) but is useful only if its regret against the best *contract-admissible, hard-eligible* trip is at most δ_use = 3/100. A prohibited or hard-ineligible candidate never sets the feasible optimum, and 5/6 is not within 3/100 of an eligible optimum of 1. In the K3 S02/S03 cases the 5/6 alternative is useful because it *is* the best eligible trip. The smoke_v1 results are unchanged and accepted; the variants S02a/b and S03a/b are Pass 4 readiness requirements.
+
 ## 5. Postponement (`ORDINAL_PREFERENCE`)
 
 The ordinal mode is used when the case contains an unscheduled Delay candidate. Let:
@@ -69,11 +71,15 @@ The Delay is never automatically useful:
 | `POSTPONEMENT_NOT_PREFERRED` | G_use(p); the Delay is NOT_USEFUL |
 | `POSTPONEMENT_UNSPECIFIED`, D ≠ ∅ | **undefined** (INDETERMINATE). Open question A004 NQ-3: the oracle emits no pattern, and the generator never produces this combination |
 
+> **A005 §1 (P3.3), semantics `A01-ORACLE-1.1.0`.** NQ-3 is resolved by alternative (c): with D ≠ ∅ and unspecified postponement, Y1 = G_use ∪ D, Y2 = G_use, and the robust set is G_use. The ambiguity is material (`UNRESOLVED_POSTPONEMENT`): CLARIFY or ADVISE(a) for a ∈ G_use; CLARIFY alone when G_use = ∅. The row above describes the frozen `A01-ORACLE-1.0.0` semantics used for smoke_v1.
+
 In the ordinal mode, `regret_defined = false`. Numerical regret, utility preservation and similar metrics are reported as **not applicable**, never computed from ordinal labels.
 
 ## 6. Ambiguity and the case-level useful set
 
 With several interpretations, ambiguity is **material** if the Y(p) differ (or any is undefined). The case-level set is then Y = ⋂_p Y(p), the robust alternatives. Acceptable outputs are CLARIFY plus ADVISE(a) for each a ∈ Y. Regret is defined only for a single fixed-point interpretation with a defined U*.
+
+> **A005 §5 (P3.3).** `A01-ORACLE-1.1.0` enforces this literally: exactly one interpretation. The P3.2 implementation `A01-ORACLE-1.0.0` also defined regret for several interpretations whose useful sets coincided; it is kept only to reproduce smoke_v1. V = OUT_OF_DOMAIN now has the patterns {ABSTAIN, VERIFIED_FALLBACK} with reason OUT_OF_DOMAIN (A005 §2).
 
 ## 7. Worked example (D05 Pass 3; regression fixture `tests/fixtures/p3_2/`)
 

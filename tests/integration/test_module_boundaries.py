@@ -8,6 +8,10 @@
   ``reference_oracle``; the oracle imports NO ``a01`` module at all; generators import only
   ``a01.domain`` and ``a01.generators`` (never ``a01.contracts``); solver-facing modules and the
   contract evaluator never import the protected reference schemas or the generators.
+* P3.3 (A005/BD-06): the deployable baseline ``a01.baselines`` imports only allowlisted
+  solver-facing modules (tests/leakage/test_b0_isolation.py); ``a01.evaluation`` is imported
+  by no ``a01`` module except ``a01.evaluation`` itself (the B0-ORACLE-INTENT diagnostic is
+  evaluation-only).
 These are static checks. They do NOT establish runtime isolation (A004/DS-07).
 """
 
@@ -45,7 +49,6 @@ PROTECTED = {
 ORACLE = ROOT / "reference_oracle"
 GENERATORS = sorted((SRC / "generators").glob("*.py"))
 LATER_PHASES = {
-    "a01.baselines",
     "a01.representations",
     "a01.verification",
     "a01.adapters",
@@ -78,7 +81,8 @@ def test_no_protected_or_administrative_imports(path: Path) -> None:
 
 @pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")), ids=lambda p: str(p.relative_to(SRC)))
 def test_no_later_phase_imports(path: Path) -> None:
-    assert _matches(_imports(path), LATER_PHASES) == set()
+    later = LATER_PHASES - {"a01.evaluation"} if path.parent.name == "evaluation" else LATER_PHASES
+    assert _matches(_imports(path), later) == set()
 
 
 @pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")), ids=lambda p: str(p.relative_to(SRC)))
@@ -127,7 +131,7 @@ def test_boundary_checker_detects_a_violation(tmp_path: Path) -> None:
     bad.write_text(
         "from a01.domain.annotations import AdmissibilityAnnotation\n"
         "from a01.domain.reference import ReferenceRecord\n"
-        "import a01.baselines.ranker\nimport reference_oracle.exhaustive\n"
+        "import a01.verification.delivery\nimport reference_oracle.exhaustive\n"
         "from datetime import datetime\nx = datetime.now()\n",
         encoding="utf-8",
     )

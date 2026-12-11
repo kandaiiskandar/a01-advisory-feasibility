@@ -1,0 +1,3 @@
+== production vs oracle contract-layer audit (P3.2 regression; FixedClock(request_time))
+exit=0
+cases_compared=41 discrepancies=0

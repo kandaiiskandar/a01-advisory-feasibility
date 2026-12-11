@@ -81,3 +81,13 @@ Both appear as explicit skipped tests with reasons, not as passes.
 6. **Audit.** Scan the run manifest and solver outputs for canaries and protected vocabulary before evaluation.
 
 Until §3 is implemented and its tests pass, results on any held-out set are **not** admissible as scientific evidence.
+
+## P3.3 addendum (A005/BD-06): B0 static checks
+
+The deployable baseline `a01.baselines` is covered by the same kind of **static** foundations (`tests/leakage/test_b0_isolation.py`):
+- an import allowlist;
+- no file-system or environment access except a supplied configuration path;
+- no shortcut identifiers or literals;
+- the shared decision core imported only by B0 and the evaluation-only B0-ORACLE-INTENT diagnostic.
+
+These do not change the conclusion of §3. Runtime isolation and access-denial tests are still required before any held-out evaluation, and B0 must run inside that boundary like every other solver.

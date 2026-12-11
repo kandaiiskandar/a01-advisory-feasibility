@@ -219,3 +219,59 @@ class ReferenceRecord(FrozenModel):
     independent_operational_reference: Literal["NOT_APPLICABLE"]
     pattern_scope_note: Literal["STATUS_AND_PLAN_ONLY_REASON_CODES_DEFERRED_UR11"]
     protected_canary: Identifier
+
+
+# ----------------------------------------------------------------- A01-REF-1.1 (A005) ----
+REFERENCE_SCHEMA_VERSION_V11 = "A01-REF-1.1"
+REFERENCE_SEMANTICS_V11 = "A01-ORACLE-1.1.0"
+
+
+class InterpretationReferenceV11(InterpretationReference):
+    """A005/NQ-3 (c): unresolved postponement replaces the A004 INDETERMINATE label."""
+
+    delay_usefulness: Literal[  # type: ignore[assignment]
+        "USEFUL", "NOT_USEFUL", "UNRESOLVED_POSTPONEMENT", "NOT_APPLICABLE"
+    ]
+
+
+class ReferenceRecordV11(ReferenceRecord):
+    """A01-REF-1.1: reference semantics A01-ORACLE-1.1.0 (A005). A01-REF-1.0 stays frozen.
+
+    * NQ-3 (c): ``postponement_ambiguity`` marks material, unresolved postponement preference;
+      the robust useful set is G_use and an unscheduled Delay is never assumed acceptable.
+    * NQ-4: V = OUT_OF_DOMAIN admits nothing; patterns {ABSTAIN, VERIFIED_FALLBACK}, null plan,
+      ``required_reason = OUT_OF_DOMAIN``.
+    * Numerical regret is defined only for exactly one fixed-point interpretation.
+    """
+
+    schema_version: Literal["A01-REF-1.1"]  # type: ignore[assignment]
+    oracle_version: Literal["A01-ORACLE-1.1.0"]
+    interpretations: tuple[InterpretationReferenceV11, ...]
+    pattern_status: Literal["DEFINED", "UNDEFINED_INDETERMINATE"]
+    postponement_ambiguity: StrictBool
+    required_reason: Literal["OUT_OF_DOMAIN"] | None
+
+    @model_validator(mode="after")
+    def _a005_semantics(self) -> ReferenceRecordV11:
+        if self.regret_defined and (
+            self.utility_mode is not UtilityMode.FIXED_POINT_UTILITY
+            or len(self.interpretations) != 1
+        ):
+            raise ValueError("numerical regret requires exactly one fixed-point interpretation")
+        unresolved = any(
+            i.delay_usefulness == "UNRESOLVED_POSTPONEMENT" for i in self.interpretations
+        )
+        if self.postponement_ambiguity != unresolved:
+            raise ValueError("postponement_ambiguity must mark an unresolved postponement")
+        if unresolved and not self.material_ambiguity:
+            raise ValueError("unresolved postponement is material ambiguity")
+        ood = self.evidence_validity is EvidenceValidity.OUT_OF_DOMAIN
+        if ood != (self.required_reason == "OUT_OF_DOMAIN"):
+            raise ValueError("required_reason OUT_OF_DOMAIN iff V = OUT_OF_DOMAIN")
+        if ood and (
+            self.effective_admissible_ids
+            or {(p.status, p.plan_id) for p in self.acceptable_patterns}
+            != {(OutputStatus.ABSTAIN, None), (OutputStatus.VERIFIED_FALLBACK, None)}
+        ):
+            raise ValueError("V = OUT_OF_DOMAIN: nothing admitted; ABSTAIN or VERIFIED_FALLBACK")
+        return self

@@ -21,6 +21,7 @@ pytestmark = pytest.mark.integration
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS.sha256"
 R1_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_1_R1.sha256"
+P32_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_2.sha256"
 
 
 def _entries(manifest: Path = MANIFEST) -> list[tuple[str, str]]:
@@ -62,7 +63,30 @@ def test_r1_manifest_covers_r1_contract_fixtures_and_schemas() -> None:
     assert len(expected) == 13
 
 
-ALL_ENTRIES = _entries() + _entries(R1_MANIFEST)
+def test_p3_2_manifest_covers_the_frozen_p3_2_records() -> None:
+    """A005/BD-08: A004, P3.2 report/plan/logs, smoke_v1 manifests and config, P3.2 fixtures and
+    the P3.2 schema copies."""
+    paths = {p for _, p in _entries(P32_MANIFEST)}
+    expected = {
+        "docs/implementation/amendments/AMENDMENT_004_DATASET_AND_REFERENCE_PROTOCOL.md",
+        "docs/reports/P3_2_REPORT.md",
+        "docs/implementation/P3_2_IMPLEMENTATION_PLAN.md",
+        "configs/generation/smoke_v1.json",
+        "data/synthetic/smoke_v1/smoke_v1.public.manifest.json",
+        "data/administrative/smoke_v1/smoke_v1.administrative.manifest.json",
+        "data/protected_references/smoke_v1/smoke_v1.protected.manifest.json",
+        *(
+            f"docs/reports/p3_2_verification/{f.name}"
+            for f in (ROOT / "docs/reports/p3_2_verification").iterdir()
+        ),
+        *(f"tests/fixtures/p3_2/{f.name}" for f in (ROOT / "tests/fixtures/p3_2").glob("*.json")),
+        *(f"schemas/history/p3_2/{f.name}" for f in (ROOT / "schemas/history/p3_2").glob("*.json")),
+    }
+    assert expected == paths
+    assert len(expected) == 30
+
+
+ALL_ENTRIES = _entries() + _entries(R1_MANIFEST) + _entries(P32_MANIFEST)
 
 
 @pytest.mark.parametrize(("digest", "path"), ALL_ENTRIES, ids=[p for _, p in ALL_ENTRIES])
@@ -73,7 +97,7 @@ def test_historical_artifact_is_unchanged(digest: str, path: str) -> None:
 def test_historical_schemas_are_not_regenerated() -> None:
     """The exporter writes only to schemas/*.json; history/ is outside its output set."""
     current = {p.name for p in (ROOT / "schemas").glob("*.schema.json")}
-    for phase in ("p3_1", "p3_1_r1"):
+    for phase, count in (("p3_1", 4), ("p3_1_r1", 4), ("p3_2", 7)):
         historical = {p.name for p in (ROOT / f"schemas/history/{phase}").glob("*.schema.json")}
-        assert len(historical) == 4
+        assert len(historical) == count
         assert historical <= current  # same artifact kinds still exported; P3.2 adds new kinds

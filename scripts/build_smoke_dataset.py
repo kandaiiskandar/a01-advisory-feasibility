@@ -41,7 +41,7 @@ from a01.domain.artifacts import (  # noqa: E402
 )
 from a01.domain.contract import SyntheticContractSpec  # noqa: E402
 from a01.domain.enums import Partition, Track  # noqa: E402
-from a01.domain.reference import ReferenceRecord  # noqa: E402
+from a01.domain.reference import ReferenceRecord, ReferenceRecordV11  # noqa: E402
 from a01.generators.export import case_problems, validate_public_lines  # noqa: E402
 from a01.generators.manifests import (  # noqa: E402
     canonical,
@@ -61,10 +61,14 @@ from a01.generators.synthetic import (  # noqa: E402
     GenerationInfeasibleError,
     generate_case,
 )
+from reference_oracle import LEGACY_ORACLE_VERSION  # noqa: E402
 from reference_oracle.exhaustive import OracleResult, evaluate_reference  # noqa: E402
 from reference_oracle.family_invariants import check_family  # noqa: E402
 
 CONFIG = Path("configs/generation/smoke_v1.json")
+REFERENCE_SEMANTICS = LEGACY_ORACLE_VERSION
+"""smoke_v1 is frozen (A005): it is rebuilt only with the P3.2 reference semantics it was made
+with, so its payload hashes stay reproducible. New datasets use the current oracle semantics."""
 SOURCE_FILES = (
     *(
         f"src/a01/generators/{n}.py"
@@ -130,6 +134,7 @@ def _frac(value: Fraction | None) -> str | None:
 def reference_record(
     r: OracleResult, case: dict[str, Any], contract: dict[str, Any], canary: str
 ) -> ReferenceRecord:
+    """A01-REF-1.0 for the legacy P3.2 semantics; A01-REF-1.1 (A005) for current semantics."""
     c, pref, out = r.contract, r.preferences, r.outputs
     valid = c.evidence.validity == "VALID"
     doc = {
@@ -198,7 +203,12 @@ def reference_record(
         "pattern_scope_note": "STATUS_AND_PLAN_ONLY_REASON_CODES_DEFERRED_UR11",
         "protected_canary": canary,
     }
-    return ReferenceRecord.model_validate_json(json.dumps(doc))
+    if r.oracle_version == LEGACY_ORACLE_VERSION:
+        return ReferenceRecord.model_validate_json(json.dumps(doc))
+    doc["schema_version"] = "A01-REF-1.1"
+    doc["postponement_ambiguity"] = pref.postponement_ambiguity
+    doc["required_reason"] = out.required_reason
+    return ReferenceRecordV11.model_validate_json(json.dumps(doc))
 
 
 def _git(root: Path) -> tuple[str, bool]:
@@ -222,8 +232,19 @@ def _git(root: Path) -> tuple[str, bool]:
     return head, dirty
 
 
+class FrozenDatasetError(RuntimeError):
+    """Refusal to overwrite the frozen in-tree smoke_v1 artifacts (A005)."""
+
+
 def build(output_root: Path, git_identity: tuple[str, bool] | None = None) -> dict[str, Any]:
     config = json.loads((ROOT / CONFIG).read_text(encoding="utf-8"))
+    if output_root.resolve() == ROOT.resolve() and any(
+        (ROOT / d / f"smoke_v1.{k}.manifest.json").exists() for k, d in config["outputs"].items()
+    ):
+        raise FrozenDatasetError(
+            "smoke_v1 is frozen (A005): its committed manifests are historical records. "
+            "Rebuild into another --output-root and compare the payload hashes."
+        )
     contract_path = ROOT / config["contract_path"]
     contract = SyntheticContractSpec.model_validate_json(contract_path.read_text(encoding="utf-8"))
     contract_doc = contract.model_dump(mode="json")
@@ -271,7 +292,7 @@ def build(output_root: Path, git_identity: tuple[str, bool] | None = None) -> di
                         }
                     )
                     continue
-                result = evaluate_reference(g.case, contract_doc, g.intent)
+                result = evaluate_reference(g.case, contract_doc, g.intent, REFERENCE_SEMANTICS)
                 ok, detail = check_family(family, result, g.case, g.intent)
                 if not ok:
                     log.append(
@@ -461,7 +482,7 @@ def build(output_root: Path, git_identity: tuple[str, bool] | None = None) -> di
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--output-root", type=Path, default=ROOT)
+    parser.add_argument("--output-root", type=Path, required=True)
     args = parser.parse_args(argv)
     summary = build(args.output_root)
     status: dict[str, int] = {}

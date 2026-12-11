@@ -10,8 +10,13 @@ P3.3). For each plausible interpretation p:
   * useful trips Y_trip(p) = {a in C_H(p): U >= tau and U* - U <= delta}, tau = 4/5, delta = 3/100
     (D05 Pass 3 artificial fixed-point values 8000/10000 and 300/10000);
   * ORDINAL_PREFERENCE (case contains an unscheduled Delay): explicit postponement rubric; an
-    admitted Delay is not automatically useful; POSTPONEMENT_UNSPECIFIED with an admitted Delay
-    is INDETERMINATE (A004 open question NQ-3).
+    admitted Delay is not automatically useful. POSTPONEMENT_UNSPECIFIED with an admitted Delay:
+    A01-ORACLE-1.1.0 applies A005/NQ-3 alternative (c): Y1 = G_use u D (acceptable), Y2 = G_use
+    (not preferred), robust Y = Y1 n Y2 = G_use, and the postponement ambiguity is material
+    (delay usefulness UNRESOLVED_POSTPONEMENT). The legacy A01-ORACLE-1.0.0 semantics report it
+    as INDETERMINATE (A004 NQ-3), used only to reproduce the frozen smoke_v1 references.
+Numerical regret (A005 section 5): 1.1.0 defines it only for exactly ONE fixed-point
+interpretation with a defined optimum; 1.0.0 also allowed several non-materially ambiguous ones.
 Utility does not depend on latent states in synthetic V1.0, so the robust infimum over X equals U.
 """
 
@@ -22,6 +27,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any
 
+from reference_oracle import LEGACY_ORACLE_VERSION, ORACLE_VERSION, SUPPORTED_SEMANTICS
 from reference_oracle.contract_reference import ContractReference, when
 
 Json = Mapping[str, Any]
@@ -52,6 +58,8 @@ class PreferenceReference:
     material_ambiguity: bool
     useful_ids: tuple[str, ...] | None
     regret_defined: bool
+    postponement_ambiguity: bool = False
+    semantics: str = ORACLE_VERSION
 
 
 def _before(t_ret: Any, bound: Any, inclusive: bool) -> bool:
@@ -98,7 +106,7 @@ def utility(cand: Json, interp: Json) -> Fraction | None:
 
 
 def _interpret(
-    case: Json, contract_ref: ContractReference, interp: Json, mode: str
+    case: Json, contract_ref: ContractReference, interp: Json, mode: str, semantics: str
 ) -> InterpretationResult:
     cands = case["candidate_plans"]
     effective = set(contract_ref.effective_admissible_ids)
@@ -130,8 +138,10 @@ def _interpret(
             delay_use, useful = "USEFUL", tuple(sorted(useful_trips + delays))
         elif category == "POSTPONEMENT_NOT_PREFERRED":
             delay_use, useful = "NOT_USEFUL", tuple(useful_trips)
-        else:  # POSTPONEMENT_UNSPECIFIED: open question NQ-3, never resolved silently
+        elif semantics == LEGACY_ORACLE_VERSION:  # A004 NQ-3 open: never resolved silently
             delay_use, useful = "INDETERMINATE", None
+        else:  # A005 NQ-3 (c): robust Y = (G_use u D) n G_use = G_use; Delay never assumed
+            delay_use, useful = "UNRESOLVED_POSTPONEMENT", tuple(useful_trips)
     if eligible and best is None:
         useful = None  # a utility is undefined (missing attribute): no useful set claimed
     return InterpretationResult(
@@ -147,21 +157,29 @@ def _interpret(
 
 
 def evaluate_preferences(
-    case: Json, contract_ref: ContractReference, intent: Json
+    case: Json, contract_ref: ContractReference, intent: Json, semantics: str = ORACLE_VERSION
 ) -> PreferenceReference:
+    if semantics not in SUPPORTED_SEMANTICS:
+        raise ValueError(f"unsupported reference semantics {semantics}")
     has_unscheduled_delay = any(c["trip"] is None for c in case["candidate_plans"])
     mode = "ORDINAL_PREFERENCE" if has_unscheduled_delay else "FIXED_POINT_UTILITY"
-    results = tuple(_interpret(case, contract_ref, i, mode) for i in intent["interpretations"])
+    results = tuple(
+        _interpret(case, contract_ref, i, mode, semantics) for i in intent["interpretations"]
+    )
     sets = [r.useful_ids for r in results]
-    material = len(results) > 1 and (any(s is None for s in sets) or len(set(sets)) > 1)
+    postponement = any(r.delay_usefulness == "UNRESOLVED_POSTPONEMENT" for r in results)
+    material = postponement or (
+        len(results) > 1 and (any(s is None for s in sets) or len(set(sets)) > 1)
+    )
     if any(s is None for s in sets):
         useful: tuple[str, ...] | None = None
     else:
         useful = tuple(sorted(set.intersection(*(set(s or ()) for s in sets))))
+    single = len(results) == 1 if semantics == ORACLE_VERSION else not material
     regret = (
         mode == "FIXED_POINT_UTILITY"
-        and not material
+        and single
         and results[0].optimal_utility is not None
         and useful is not None
     )
-    return PreferenceReference(mode, results, material, useful, regret)
+    return PreferenceReference(mode, results, material, useful, regret, postponement, semantics)

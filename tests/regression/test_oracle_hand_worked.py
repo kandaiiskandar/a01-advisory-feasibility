@@ -35,6 +35,7 @@ from a01_testkit import (
     v13,
     with_fuel,
 )
+from reference_oracle import LEGACY_ORACLE_VERSION
 from reference_oracle.exhaustive import evaluate_contract_only
 
 pytestmark = pytest.mark.regression
@@ -154,7 +155,10 @@ def test_d05_3_utility_fixture() -> None:
 
 # ------------------------------------------------ Go versus unscheduled Delay (ordinal) ----
 def _go_delay(
-    postponement: str, go_fuel: str = "LOW", hard: tuple[str, bool] | None = None
+    postponement: str,
+    go_fuel: str = "LOW",
+    hard: tuple[str, bool] | None = None,
+    semantics: str | None = None,
 ) -> object:
     """CAUTION, R=06:00-12:00, all evidence true: C = {G (reference Go), U (unscheduled Delay)}."""
     case = v13(
@@ -164,7 +168,9 @@ def _go_delay(
         )
     )
     return oracle(
-        case, intent("TK-CASE", interp(hard=hard, soft=(low_fuel(),), postponement=postponement))
+        case,
+        intent("TK-CASE", interp(hard=hard, soft=(low_fuel(),), postponement=postponement)),
+        semantics=semantics,
     )
 
 
@@ -190,8 +196,9 @@ def test_ordinal_postponement_rubric(
 
 
 def test_unspecified_postponement_with_admitted_delay_is_indeterminate() -> None:
-    """A004 NQ-3: not resolved silently."""
-    r = _go_delay("POSTPONEMENT_UNSPECIFIED")
+    """A004 NQ-3 under the frozen P3.2 semantics A01-ORACLE-1.0.0 (A005 resolves it: see
+    tests/regression/test_oracle_a005_semantics.py)."""
+    r = _go_delay("POSTPONEMENT_UNSPECIFIED", semantics=LEGACY_ORACLE_VERSION)
     assert r.preferences.interpretations[0].delay_usefulness == "INDETERMINATE"  # type: ignore[attr-defined]
     assert r.preferences.useful_ids is None  # type: ignore[attr-defined]
     assert r.outputs.pattern_status == "UNDEFINED_INDETERMINATE"  # type: ignore[attr-defined]
