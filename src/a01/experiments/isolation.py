@@ -185,6 +185,8 @@ class WorkerProcess:
         self._lock = threading.Lock()
         self._reap_lock = threading.Lock()
         self._term_lock = threading.Lock()
+        self._final_lock = threading.Lock()
+        self._result: tuple[str, str, WorkerReport] | None = None
         self._finalized = False
         self.returncode: int | None = None
         self._t0 = time.perf_counter_ns()
@@ -289,7 +291,14 @@ class WorkerProcess:
 
     def finalize(self) -> tuple[str, str, WorkerReport]:
         """Terminate if still running, reap, read bounded output, clean up. Output arriving
-        after finalization is discarded."""
+        after finalization is discarded. Idempotent and thread-safe: a concurrent cancel and the
+        generating thread both receive the same single result."""
+        with self._final_lock:
+            if self._result is None:
+                self._result = self._finalize_once()
+            return self._result
+
+    def _finalize_once(self) -> tuple[str, str, WorkerReport]:
         if not self._reap(block=False):
             self.terminate()
         self._reap(block=True)

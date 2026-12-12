@@ -111,10 +111,7 @@ class IsolatedWorkerAdapter(SolverAdapter):
         # protects direct use of the adapter.
         if not worker.wait(request.inference.timeout_seconds * 2 + 1):
             worker.terminate()
-        out, err, report = worker.finalize()
-        with self._guard:
-            self._current = None
-        self.reports.append(report)
+        out, err, report = self._finish(worker)
         if report.exit_status in ("KILLED_BY_ORCHESTRATOR", "OUTPUT_LIMIT"):
             raise InterruptedExecutionError(f"worker {report.exit_status}", out or None)
         if report.exit_code == 0:
@@ -128,11 +125,24 @@ class IsolatedWorkerAdapter(SolverAdapter):
             detail or f"worker exit {report.exit_code}", out or None
         )
 
+    def _finish(self, worker: WorkerProcess) -> tuple[str, str, WorkerReport]:
+        """Finalize ``worker`` and record its report exactly once."""
+        out, err, report = worker.finalize()
+        with self._guard:
+            if self._current is worker:
+                self._current = None
+            if not any(r is report for r in self.reports):
+                self.reports.append(report)
+        return out, err, report
+
     def cancel(self) -> None:
+        """Terminate the running worker and finalize it synchronously, so its process report is
+        available before the orchestrator seals the attempt."""
         with self._guard:
             worker = self._current
         if worker is not None:
             worker.terminate()
+            self._finish(worker)
 
     def _close(self) -> None:
         self.cancel()
