@@ -17,6 +17,11 @@ P3.5 (A007 section 20) freezes the P3.4 records (A006, P3.4 plan/report/logs/exa
 representation register, field mapping, preservation protocol and delegation register, the B0
 0.2.0 parser audit and grammar, the T0-T3 v0.1 configurations and the P3.4 schema copies) in
 HISTORICAL_ARTIFACTS_P3_4.sha256. Living registers are not frozen.
+
+P3.6 (A008 section 20) freezes the P3.5 records (A007, P3.5 plan/report/logs/examples, the
+verifier protocol, common output specification, reason-code register, scope-preserving
+rendering, the CFB-1.0 counterfactual protocol, the P3.5 fixture and the 20 P3.5 schema copies)
+in HISTORICAL_ARTIFACTS_P3_5.sha256. The metric register stays a living register.
 """
 
 from __future__ import annotations
@@ -33,6 +38,7 @@ R1_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_1_R1.s
 P32_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_2.sha256"
 P33_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_3.sha256"
 P34_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_4.sha256"
+P35_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_5.sha256"
 
 
 def _entries(manifest: Path = MANIFEST) -> list[tuple[str, str]]:
@@ -148,12 +154,41 @@ def test_p3_4_manifest_covers_the_frozen_p3_4_records() -> None:
     assert len(expected) == 55
 
 
+def test_p3_5_manifest_covers_the_frozen_p3_5_records() -> None:
+    """A008 section 20: the P3.5 records, fixture and schema copies."""
+    paths = {p for _, p in _entries(P35_MANIFEST)}
+    impl = "docs/implementation"
+    expected = {
+        f"{impl}/amendments/AMENDMENT_007_VERIFICATION_AND_EVALUATION_PROTOCOL.md",
+        "docs/reports/P3_5_REPORT.md",
+        f"{impl}/P3_5_IMPLEMENTATION_PLAN.md",
+        f"{impl}/VERIFIER_PROTOCOL.md",
+        f"{impl}/COMMON_OUTPUT_SPECIFICATION.md",
+        f"{impl}/REASON_CODE_REGISTER.md",
+        f"{impl}/SCOPE_PRESERVING_RENDERING.md",
+        f"{impl}/COUNTERFACTUAL_BINDING_PROTOCOL.md",
+        *(
+            f"docs/reports/p3_5_verification/{f.name}"
+            for f in (ROOT / "docs/reports/p3_5_verification").iterdir()
+        ),
+        *(
+            f"docs/reports/p3_5_examples/{f.name}"
+            for f in (ROOT / "docs/reports/p3_5_examples").iterdir()
+        ),
+        *(f"tests/fixtures/p3_5/{f.name}" for f in (ROOT / "tests/fixtures/p3_5").glob("*.json")),
+        *(f"schemas/history/p3_5/{f.name}" for f in (ROOT / "schemas/history/p3_5").glob("*.json")),
+    }
+    assert expected == paths
+    assert len(expected) == 47
+
+
 ALL_ENTRIES = (
     _entries()
     + _entries(R1_MANIFEST)
     + _entries(P32_MANIFEST)
     + _entries(P33_MANIFEST)
     + _entries(P34_MANIFEST)
+    + _entries(P35_MANIFEST)
 )
 
 
@@ -165,7 +200,14 @@ def test_historical_artifact_is_unchanged(digest: str, path: str) -> None:
 def test_historical_schemas_are_not_regenerated() -> None:
     """The exporter writes only to schemas/*.json; history/ is outside its output set."""
     current = {p.name for p in (ROOT / "schemas").glob("*.schema.json")}
-    for phase, count in (("p3_1", 4), ("p3_1_r1", 4), ("p3_2", 7), ("p3_3", 9), ("p3_4", 12)):
+    for phase, count in (
+        ("p3_1", 4),
+        ("p3_1_r1", 4),
+        ("p3_2", 7),
+        ("p3_3", 9),
+        ("p3_4", 12),
+        ("p3_5", 20),
+    ):
         historical = {p.name for p in (ROOT / f"schemas/history/{phase}").glob("*.schema.json")}
         assert len(historical) == count
         assert historical <= current  # same artifact kinds still exported; P3.2 adds new kinds

@@ -20,12 +20,10 @@ IMPLEMENTED_SUBPACKAGES = (
     "baselines",
     "representations",
     "verification",
-)  # P3.1-P3.5
-PARTIAL_SUBPACKAGES = ("evaluation",)  # P3.3-P3.5: no experiment analysis or statistics yet
-PLANNED_SUBPACKAGES = (
     "adapters",
-    "experiments",
-)
+)  # P3.1-P3.6
+PARTIAL_SUBPACKAGES = ("evaluation",)  # P3.3-P3.5: no experiment analysis or statistics yet
+PLANNED_SUBPACKAGES = ("experiments",)
 
 PLANNED_DIRECTORIES = (
     "configs/contracts",

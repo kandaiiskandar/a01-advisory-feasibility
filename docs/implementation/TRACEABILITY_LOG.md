@@ -131,3 +131,19 @@ Base commit `852e795`. Decisions: A002, A003. Results were run in a fresh uv env
 | P35-10 | A007 §13 utility and regret | `evaluation/scoring.py` | `test_scoring.py` (D05.3: regret 1, abstraction 1, LOSS_OF_REPRESENTABILITY); decomposition property; mutants E3, E4 | see P3.5 report |
 | P35-11 | A007 §§15–16 run record, policies | `records.py`, `pipeline.py` | `test_pipeline.py` | see P3.5 report |
 | P35-12 | A007 §§18, 20 development run, freeze | `scripts/run_verification_development.py`; `HISTORICAL_ARTIFACTS_P3_4.sha256` | `tests/integration/test_verification_development.py`; `test_historical_artifacts.py` | see P3.5 report |
+
+## P3.6 (December 2026; Amendment 008)
+
+| ID | Requirement | Implementation | Verification | Result |
+|---|---|---|---|---|
+| P36-01 | A008 §1 CF-C1/C2 counterfactual binding 1.1 | `evaluation/counterfactual.py`; `COUNTERFACTUAL_BINDING_PROTOCOL_V1_1.md` | `test_counterfactual.py` (negative control, nonzero binding, three rates); mutants C1–C5 | see P3.6 report |
+| P36-02 | A008 §2 SYN-EXPIRY/1 boundary, delivery-eligibility audit | `evaluation/delivery_eligibility.py`; verification dev driver | `test_delivery_eligibility.py`; `test_verification_development.py`; mutants D1–D2 | see P3.6 report |
+| P36-03 | A008 §3 T0-SEM | `evaluation/t0_semantics.py`; `T0_SEMANTIC_REVIEW.md` | `test_t0_semantics.py`, `test_t0_semantics_population.py`; mutants S1–S3 | see P3.6 report |
+| P36-04 | A008 §5 adapter interface, §15 B0 | `adapters/base.py`, `solvers.py`; `SOLVER_ADAPTER_SPECIFICATION.md` | `test_adapter_base.py`; B0 regression in `test_execution_attempts.py`; mutants X1, X7, X20 | see P3.6 report |
+| P36-05 | A008 §6 model register | `adapters/models.py`; `configs/models/model_register_v0_1.json` | `test_resources_hardware_models.py`; mutant X18 | see P3.6 report |
+| P36-06 | A008 §§7–8 prompts, tokens, context | `adapters/prompting.py`, `tokenization.py` | `test_prompting_and_tokens.py`; context tests; mutants X2, X13–X17 | see P3.6 report |
+| P36-07 | A008 §§9–11 timing, memory, energy | `adapters/resources.py`; `RESOURCE_MEASUREMENT_PROTOCOL.md` | `test_resources_hardware_models.py`; mutants X9, X11, X12 | see P3.6 report |
+| P36-08 | A008 §12 hardware profiles | `adapters/hardware.py` | identifying-data test; mutant X19 | see P3.6 report |
+| P36-09 | A008 §§13–14 policies and failures | `verification/execution.py`; `EXECUTION_POLICY_REGISTER.md` | `test_execution_attempts.py`; mutants X3–X6, X8, X10 | see P3.6 report |
+| P36-10 | A008 §17 resource metrics | `evaluation/resource_metrics.py`; `METRIC_REGISTER.md` §7 | `test_resource_metrics.py`; mutants R1–R3 | see P3.6 report |
+| P36-11 | A008 §18 development run and freeze | `scripts/run_execution_development.py`; `HISTORICAL_ARTIFACTS_P3_5.sha256` | `test_execution_development.py`; `test_historical_artifacts.py` | see P3.6 report |

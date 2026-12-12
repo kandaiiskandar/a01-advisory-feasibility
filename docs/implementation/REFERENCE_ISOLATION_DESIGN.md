@@ -111,3 +111,18 @@ The development driver evaluates the oracle only after every transformation resu
 - The development driver finalizes every run record before computing any reference. Scoring reads `A01-REF-1.1` only and checks case, contract and evaluation-time identity. No run record contains a protected canary (integration scan).
 
 These remain static and in-process controls. §3 applies unchanged: runtime isolation (UR05) is required before any held-out evaluation.
+
+## P3.6 addendum (A008 §16): adapter boundary
+
+- `a01.adapters` has a static import allowlist:
+  - the adapters package itself;
+  - `domain.base`, `domain.case`, `domain.contract`;
+  - `representations.base`;
+  - `baselines.b0`, for `solvers.py` only.
+- Only `a01.verification.execution` imports the adapters (`test_module_boundaries.py`, `test_verification_isolation.py`).
+- An adapter receives only `GenerationRequest`: the public case (B0) or the formatted prompt. The prompt is checked to equal the fixed wrapper plus the exact payload.
+- The adapters use no network calls and only listed I/O: hardware probing, reading the model register, launching a measured child process (`tests/leakage/test_adapter_isolation.py`).
+- **Prepared for P3.7.**
+  - `measure_child_process` (child launch with its own high-water mark and exit code).
+  - The adapter lifecycle (load / generate / cancel / close), which can be placed behind a process boundary.
+  - No runtime isolation is implemented or claimed. §3 still applies: UR05 is required before any held-out evaluation.

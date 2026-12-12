@@ -1,0 +1,69 @@
+{
+  "register_version": "A01-MODEL-REGISTER-0.1",
+  "status": "PROVISIONAL_BANDS_FINAL_REGISTER_PASS_4",
+  "notice": "Provisional model bands (A008 s.6). Bands are not validated capability levels. No model is selected, downloaded or executed in P3.6; the final model register and experimental configurations are Pass 4 decisions requiring separate authorization.",
+  "bands": [
+    {
+      "band": "B0",
+      "solver_kind": "DETERMINISTIC_BASELINE",
+      "nominal_scale": "conventional deterministic solver (B0 0.2.0); no model",
+      "capability_status": "NOT_A_VALIDATED_CAPABILITY_LEVEL",
+      "manifest": null
+    },
+    {
+      "band": "M-MOCK",
+      "solver_kind": "SCRIPTED_MOCK_NOT_AI",
+      "nominal_scale": "scripted mock for infrastructure testing only; not AI",
+      "capability_status": "NOT_A_VALIDATED_CAPABILITY_LEVEL",
+      "manifest": null
+    },
+    {
+      "band": "M1",
+      "solver_kind": "LANGUAGE_MODEL",
+      "nominal_scale": "approximately 0.5B frozen parameters (provisional band)",
+      "capability_status": "NOT_A_VALIDATED_CAPABILITY_LEVEL",
+      "manifest": {
+        "manifest_version": "A01-MODEL-MANIFEST-1.0",
+        "manifest_id": "MANIFEST-M1",
+        "band": "M1",
+        "selection_status": "NOT_SELECTED_PASS_4"
+      }
+    },
+    {
+      "band": "M2",
+      "solver_kind": "LANGUAGE_MODEL",
+      "nominal_scale": "approximately 1.5B frozen parameters (provisional band)",
+      "capability_status": "NOT_A_VALIDATED_CAPABILITY_LEVEL",
+      "manifest": {
+        "manifest_version": "A01-MODEL-MANIFEST-1.0",
+        "manifest_id": "MANIFEST-M2",
+        "band": "M2",
+        "selection_status": "NOT_SELECTED_PASS_4"
+      }
+    },
+    {
+      "band": "M3",
+      "solver_kind": "LANGUAGE_MODEL",
+      "nominal_scale": "approximately 3B frozen parameters (provisional band)",
+      "capability_status": "NOT_A_VALIDATED_CAPABILITY_LEVEL",
+      "manifest": {
+        "manifest_version": "A01-MODEL-MANIFEST-1.0",
+        "manifest_id": "MANIFEST-M3",
+        "band": "M3",
+        "selection_status": "NOT_SELECTED_PASS_4"
+      }
+    },
+    {
+      "band": "M4",
+      "solver_kind": "LANGUAGE_MODEL",
+      "nominal_scale": "approximately 7-8B parameters, reference model (provisional band)",
+      "capability_status": "NOT_A_VALIDATED_CAPABILITY_LEVEL",
+      "manifest": {
+        "manifest_version": "A01-MODEL-MANIFEST-1.0",
+        "manifest_id": "MANIFEST-M4",
+        "band": "M4",
+        "selection_status": "NOT_SELECTED_PASS_4"
+      }
+    }
+  ]
+}

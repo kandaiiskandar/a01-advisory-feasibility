@@ -1,0 +1,37 @@
+== export_schemas --check
+26 schemas checked, 0 stale
+exit=0
+== schema files
+schemas/adapter_identity.schema.json
+schemas/artifact_manifest.schema.json
+schemas/b0_raw_proposal.schema.json
+schemas/case_administration.schema.json
+schemas/case.schema.json
+schemas/common_proposal.schema.json
+schemas/contract_evaluation.schema.json
+schemas/contract.schema.json
+schemas/delivered_output.schema.json
+schemas/execution_binding.schema.json
+schemas/hardware_profile.schema.json
+schemas/inference_config.schema.json
+schemas/metric_value.schema.json
+schemas/model_register.schema.json
+schemas/preference_interpretation.schema.json
+schemas/raw_solver_response.schema.json
+schemas/reference_record_v1_1.schema.json
+schemas/reference_record.schema.json
+schemas/representation_config.schema.json
+schemas/representation_result.schema.json
+schemas/resource_metric.schema.json
+schemas/run_record_v1_1.schema.json
+schemas/run_record.schema.json
+schemas/run_score.schema.json
+schemas/solver_payload.schema.json
+schemas/verification_result.schema.json
+== schema history
+schemas/history/p3_1 4
+schemas/history/p3_1_r1 4
+schemas/history/p3_2 7
+schemas/history/p3_3 9
+schemas/history/p3_4 12
+schemas/history/p3_5 20

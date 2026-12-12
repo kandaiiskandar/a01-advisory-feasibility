@@ -45,3 +45,23 @@ Supplements `KNOWN_LIMITATIONS.md` V1.0, which remains byte-identical (DR17). En
 30. **Rendering is template-bound.** UR11-A is enforced by construction for the seven templates; there is no verification of free natural-language advice. The Malay template text has no native-speaker review (UR10).
 31. **Smoke results are trivially clean for delivery soundness.** Production and oracle C(e) agree on smoke_v1, so zero delivered violations there shows consistency of the verifier with the oracle on in-distribution synthetic data, not robustness.
 32. **Static isolation only.** Verification isolation is an import allowlist plus in-process negative controls. Runtime isolation (UR05) remains open and blocking for held-out work.
+
+## P3.6 (December 2026)
+
+33. **Still no model was run.**
+    - The adapters, prompts, tokenizer interface, context check and resource instrumentation were exercised with B0 and scripted mocks only.
+    - Every timing, memory and token value is an infrastructure observation on DEV_HOST. It says nothing about model latency, memory, energy or sufficiency on any benchmark or edge hardware.
+34. **Artificial token counts.** The mock tokenizer counts whitespace runs. Its values (labelled ARTIFICIAL) are not model tokens and must not be compared with model token counts. Real counts require each selected model's tokenizer.
+35. **Memory measurement limits.**
+    - Sampled RSS can miss peaks shorter than the sampling interval (5 ms in development runs).
+    - `ru_maxrss` is a process-lifetime peak.
+    - Accelerator and unified-memory GPU allocations are not measured.
+    - In-process measurement includes the orchestrator and every retained record.
+36. **Timeouts cannot kill in-process solvers.** A timed-out generation is cancelled cooperatively, marked failed and discarded. A non-cooperative backend thread may keep running until the process exits. Termination requires the process boundary planned for P3.7.
+37. **Energy unavailable.** No supported energy meter. RES32 is UNAVAILABLE for every configuration.
+38. **T0-SEM covers the controlled grammar only.**
+    - It detects the registered relation categories. It is not a proof of semantic equivalence.
+    - The rule register and the checker were written by the same implementer as the grammar.
+    - Human review has not been performed (T0_SEMANTIC_REVIEW.md §6).
+39. **Delivery-eligibility consistency is shown on smoke_v1 and fixtures only.** The pilot must be audited before Pass 4.
+40. **Language models cannot be bound yet.** The frozen binding admits B0 and scripted mocks only. A versioned binding is required before any model execution.

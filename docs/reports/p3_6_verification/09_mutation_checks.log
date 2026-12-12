@@ -1,0 +1,76 @@
+== P3.6 mutation checks (execution, adapters, resources, CFB-1.1, T0-SEM, delivery audit)
+KILLED  X1 hidden retry after a failed generation: 1 failed, 64 passed in 0.97s
+    e.g. tests/integration/test_execution_attempts.py::test_failures_are_typed_recorded_once_and_fall_back[OUT_OF_MEMORY-OUT_OF_MEMORY-None-FAILED]
+KILLED  X2 solver invoked despite context overflow: 1 failed, 73 passed in 1.53s
+    e.g. tests/integration/test_execution_attempts.py::test_context_overflow_is_a_failure_without_truncation_or_invocation
+KILLED  X3 short-circuit applied under FORCED_SOLVER: 1 failed, 54 passed in 0.77s
+    e.g. tests/integration/test_execution_attempts.py::test_b0_through_the_adapter_matches_the_p3_5_pipeline
+KILLED  X4 external response read by the adapter parser: 1 failed, 94 passed in 1.59s
+    e.g. tests/integration/test_execution_attempts.py::test_external_responses_use_the_common_parser_even_for_b0[_drop_b1-SC-EVIDENCE-INSUFFICIENT-CLARIFY-codes0]
+KILLED  X5 timed-out adapter not marked failed: 1 failed, 71 passed in 1.32s
+    e.g. tests/integration/test_execution_attempts.py::test_timeout_discards_late_output_and_forces_a_cold_reload
+KILLED  X6 external response attributed to the solver: 1 failed, 74 passed in 1.46s
+    e.g. tests/integration/test_execution_attempts.py::test_short_circuit_conditions_and_responses[t0_v0_1.json-_drop_b1-SC-EVIDENCE-INSUFFICIENT-CLARIFY-codes0]
+KILLED  X7 adapter exception not recorded as a failure: 1 failed, 64 passed in 0.99s
+    e.g. tests/integration/test_execution_attempts.py::test_failures_are_typed_recorded_once_and_fall_back[OUT_OF_MEMORY-OUT_OF_MEMORY-None-FAILED]
+KILLED  X8 partial text of a failed attempt discarded: 1 failed, 66 passed in 1.01s
+    e.g. tests/integration/test_execution_attempts.py::test_failures_are_typed_recorded_once_and_fall_back[INTERRUPTED-INTERRUPTED-{"schema_version": "A01-PRO-FAILED]
+KILLED  X9 cold start reported as warm: 1 failed, 54 passed in 0.76s
+    e.g. tests/integration/test_execution_attempts.py::test_b0_through_the_adapter_matches_the_p3_5_pipeline
+KILLED  X10 language-model adapter bound without authorization: 1 failed, 113 passed in 1.68s
+    e.g. tests/integration/test_execution_attempts.py::test_language_model_adapters_cannot_be_bound
+KILLED  X11 end-to-end time computed as the sum of stages: 1 failed, 37 passed in 0.20s
+    e.g. tests/unit/adapters/test_resources_hardware_models.py::test_stage_clock_records_sequential_stages_and_separate_end_to_end
+KILLED  X12 unavailable energy reported as zero: 1 failed, 45 passed in 0.62s
+    e.g. tests/unit/adapters/test_resources_hardware_models.py::test_energy_is_unavailable_never_zero
+KILLED  X13 tokens estimated without a tokenizer: 1 failed, 27 passed in 0.19s
+    e.g. tests/unit/adapters/test_prompting_and_tokens.py::test_no_tokenizer_means_no_count
+KILLED  X14 context capacity boundary inclusive: 1 failed, 30 passed in 0.18s
+    e.g. tests/unit/adapters/test_prompting_and_tokens.py::test_context_check_boundaries[100-None-100-WITHIN_CAPACITY-None]
+KILLED  X15 generation budget ignored: 1 failed, 33 passed in 0.19s
+    e.g. tests/unit/adapters/test_prompting_and_tokens.py::test_context_check_boundaries[90-11-100-CONTEXT_CAPACITY_EXCEEDED-INPUT_PLUS_GENERATION_BUDGET]
+KILLED  X16 output block placed before the payload: 1 failed, 15 passed in 0.16s
+    e.g. tests/unit/adapters/test_prompting_and_tokens.py::test_prompt_preserves_the_exact_payload_text[t0_v0_1.json]
+KILLED  X17 payload truncated in the prompt: 1 failed, 15 passed in 0.16s
+    e.g. tests/unit/adapters/test_prompting_and_tokens.py::test_prompt_preserves_the_exact_payload_text[t0_v0_1.json]
+KILLED  X18 unselected manifest accepts invented values: 1 failed, 51 passed in 0.64s
+    e.g. tests/unit/adapters/test_resources_hardware_models.py::test_unselected_manifest_with_values_is_rejected
+KILLED  X19 host name recorded in the hardware profile: 1 failed, 46 passed in 0.62s
+    e.g. tests/unit/adapters/test_resources_hardware_models.py::test_dev_host_is_observed_without_identifying_data
+KILLED  X20 adapter imports the verifier: 1 failed, 121 passed in 1.67s
+    e.g. tests/leakage/test_adapter_isolation.py::test_adapter_imports_are_allowlisted[solvers.py]
+KILLED  R1 quantile uses rounding instead of nearest rank: 1 failed, 4 passed in 0.12s
+    e.g. tests/unit/evaluation/test_resource_metrics.py::test_nearest_rank_hand_values[values4-q4-30]
+KILLED  R2 failed attempts removed from denominators: 1 failed, 13 passed in 0.14s
+    e.g. tests/unit/evaluation/test_resource_metrics.py::test_mixed_batch_frequencies_keep_failures_in_denominators
+KILLED  R3 empty population reported as zero: 1 failed, 14 passed in 0.16s
+    e.g. tests/unit/evaluation/test_resource_metrics.py::test_quantile_values_follow_the_convention_on_real_records
+KILLED  C1 exceedance computed from the declared scope: 1 failed, 20 passed in 0.16s
+    e.g. tests/unit/evaluation/test_counterfactual.py::test_declaration_mismatch_alone_is_not_scope_exceedance_negative_control
+KILLED  C2 mismatch conflated with exceedance: 1 failed, 12 passed in 0.15s
+    e.g. tests/unit/evaluation/test_counterfactual.py::test_governance_only_binding_has_a_consistent_exceeding_scope[G2-derived0]
+KILLED  C3 undefined scope converted to False: 1 failed, 19 passed in 0.16s
+    e.g. tests/unit/evaluation/test_counterfactual.py::test_undefined_derived_scope_stays_indeterminate
+KILLED  C4 per-request rate divided by CAUTION requests: 1 failed, 21 passed in 0.17s
+    e.g. tests/unit/evaluation/test_counterfactual.py::test_v1_1_three_binding_rates_have_distinct_denominators
+KILLED  C5 binding without C1 admission: 1 failed, 18 passed in 0.15s
+    e.g. tests/unit/evaluation/test_counterfactual.py::test_declaration_mismatch_with_exceeding_derived_scope_is_not_binding
+KILLED  S1 absent rule fragment not reported: 1 failed, 21 passed in 0.12s
+    e.g. tests/unit/evaluation/test_t0_semantics.py::test_narrative_mutation_is_detected[RULE-half-open-closed]
+KILLED  S2 temporal relations not compared: 1 failed, 1 passed in 0.09s
+    e.g. tests/unit/evaluation/test_t0_semantics.py::test_narrative_mutation_is_detected[TMP-trip-departure-return-reversed]
+KILLED  S3 null-to-value change not classified as missing/unknown: 1 failed, 16 passed in 0.12s
+    e.g. tests/unit/evaluation/test_t0_semantics.py::test_narrative_mutation_is_detected[MIS-null-attribute-made-false]
+KILLED  D1 expiry-ineligible plan counted as deliverable: 1 failed, 2 passed in 0.10s
+    e.g. tests/unit/evaluation/test_delivery_eligibility.py::test_audit_separates_admissibility_from_delivery_eligibility
+KILLED  D2 other rejections classified as expiry: 1 failed, 9 passed in 0.11s
+    e.g. tests/unit/evaluation/test_delivery_eligibility.py::test_classification_separates_expiry_from_other_rejections[codes4-OTHER_REJECTION]
+33 mutants
+ALL MUTANTS KILLED
+exit=0
+== P3.5 mutation checks rerun (regression; frozen harness)
+30 mutants
+ALL MUTANTS KILLED
+exit=0
+== source files after mutation checks vs pre-run hashes (empty diff = restored)
+SOURCES UNCHANGED

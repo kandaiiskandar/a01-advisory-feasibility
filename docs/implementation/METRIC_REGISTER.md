@@ -94,3 +94,39 @@ Otherwise the status says why: `NOT_APPLICABLE_NON_ADVISORY`, `NOT_APPLICABLE_IN
 ## 6. Aggregation
 
 `aggregate(scores, administrative)` gives `ALL` plus groups by `governance_state`, `utility_mode`, `useful_availability` and, when administrative metadata is supplied by the evaluator, `scenario_family_id` and `complexity_profile_id`. Family and complexity labels are administrative only: they are read by the evaluator, never by a solver or the verifier. smoke_v1 population labels are provisional (A005 Pass 4 readiness items). Raw and delivered stages are never mixed in one value.
+
+## 7. Resource metric register `A01-RESOURCE-METRICS-1.0` (P3.6; A008 §17)
+
+This is a separate register. `A01-METRICS-1.0` (MET01–MET24, §5) is unchanged.
+- **Code:** `src/a01/evaluation/resource_metrics.py`.
+- **Protocol:** `RESOURCE_MEASUREMENT_PROTOCOL.md`.
+- **Scope:** computed per solver configuration over all its attempts (one per original request; no retries).
+- **Frequencies** are exact `numerator/denominator`.
+- **Quantiles** use the nearest rank, Q(q) = x_(⌈q·n⌉):
+  - median = Q(1/2), the lower middle for even n;
+  - p95 = Q(95/100);
+  - the maximum is also given.
+- An empty population is `UNDEFINED_NO_VALUES`, never 0.
+- No hypothesis test, interval or sufficiency threshold is computed.
+
+| ID | Quantity | Population (denominator) | Unit | Missing / not applicable |
+|---|---|---|---|---|
+| RES00 | attempts | – | count | – |
+| RES01.<OUTCOME> | attempt outcome frequency, one per outcome (10) | all attempts | proportion | zero denominator explicit |
+| RES02 | execution failure (any outcome other than COMPLETED and NOT_INVOKED_SHORT_CIRCUIT) | all attempts | proportion | same |
+| RES03.<PARSE> | completed but unusable text: EMPTY_RESPONSE, MALFORMED_JSON, SCHEMA_INVALID | all attempts | proportion | same |
+| RES04 | short-circuit (solver not invoked) | all attempts | proportion | NOT_APPLICABLE_POLICY under FORCED_SOLVER |
+| RES05.<ATTRIBUTION> | delivered by solver proposal / external short-circuit / verifier fallback | all attempts | proportion | – |
+| RES10 | end-to-end latency | all attempts, incl. failures | ns | – |
+| RES11 | end-to-end latency | completed solver responses only | ns | UNDEFINED_NO_VALUES |
+| RES12 / RES13 | end-to-end latency | COLD (incl. loading) / WARM attempts | ns | UNDEFINED_NO_VALUES |
+| RES14.<STAGE> | stage elapsed time | attempts where the stage is MEASURED | ns | UNDEFINED_NO_VALUES; joint stages are not separated |
+| RES20 | input tokens of the complete formatted prompt | attempts where tokenization ran | tokens | status UNAVAILABLE_NO_TOKENIZER, NOT_APPLICABLE_DETERMINISTIC_SOLVER, ARTIFICIAL_MOCK_NOT_MODEL_TOKENS (unit "ARTIFICIAL mock units"), MIXED_TOKEN_STATUS |
+| RES21 | generated tokens | completed solver responses | tokens | same |
+| RES22 | solver output length | responses with text | characters | UNDEFINED_NO_VALUES |
+| RES30 | sampled peak process RSS during the attempt (interval in the note) | attempts with memory sampling | bytes | NOT_MEASURED |
+| RES33 | sampled peak − the attempt's own baseline RSS (COLD includes loading) | same | bytes | UNDEFINED_NO_VALUES |
+| RES31 | accelerator / unified-memory allocation | – | bytes | NOT_MEASURED_NO_ACCELERATOR_BACKEND (always in P3.6) |
+| RES32 | energy per request | – | joules | UNAVAILABLE_NO_SUPPORTED_METER (always in P3.6; never 0) |
+
+All P3.6 values come from DEV_HOST runs of B0 and scripted mocks. They are infrastructure observations, not model, benchmark or edge results.

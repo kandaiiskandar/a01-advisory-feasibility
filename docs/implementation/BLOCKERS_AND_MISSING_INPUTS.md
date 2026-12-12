@@ -126,3 +126,16 @@ Status changes only; earlier rows are not edited.
 | Pass 4 | OPEN: invocation policy choice (FORCED_SOLVER vs CONTRACT_SHORT_CIRCUIT); per-model tokenizer; population-label refinement and earlier A005/A006 items | A007 §16 |
 | P3.6 | OPEN: memory, energy and token instrumentation (fields exist with NOT_MEASURED/NOT_APPLICABLE status) | A007 §15 |
 | HIST/DOM | Still BLOCKED pending source data and domain validation | unchanged |
+
+## P3.6 update (December 2026)
+
+| ID | Status | Basis |
+|---|---|---|
+| T0-SEM | **Software IMPLEMENTED** (`A01-T0-SEM-1.0`, 863/863 systematic and 41/41 hand-written mutants detected). **Human review OPEN and required before any experiment.** | A008 §3; `T0_SEMANTIC_REVIEW.md` §6 |
+| P3.6 instrumentation | **IMPLEMENTED for the synthetic track**: tokens (model tokenizer pending), memory and energy (UNAVAILABLE) | A008 §§7–11 |
+| UR05 | **OPEN and blocking held-out evaluation.** P3.6 adds static adapter isolation and child-process measurement only | A008 §16 |
+| UR10 | **PARTIAL, OPEN.** Unchanged | A007 §1 |
+| LM-BIND | **NEW, OPEN.** A versioned binding admitting LANGUAGE_MODEL solvers, with model manifest identity, is required before any model execution | A008 R8-04 |
+| PILOT-DEP | **NEW, OPEN (Pass 4).** Pilot generation must make every trip-authorizing candidate depart strictly after the simulated delivery instant. Rerun `A01-DELIVERY-AUDIT-1.0` on the pilot | A008 §2 |
+| Pass 4 | OPEN: model selection and manifests; per-model tokenizer and chat template; benchmark host and target edge profile; invocation policy; inference configuration; earlier A005–A007 items | A008 §§6, 12, 13 |
+| HIST/DOM | Still BLOCKED pending source data and domain validation | unchanged |

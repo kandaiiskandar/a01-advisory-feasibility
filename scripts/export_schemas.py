@@ -17,6 +17,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from a01.adapters.base import AdapterIdentity, InferenceConfig
+from a01.adapters.hardware import HardwareProfile
+from a01.adapters.models import ModelRegister
 from a01.baselines.proposal import RawAdvisoryProposal
 from a01.contracts.results import ContractEvaluation
 from a01.domain.administration import CaseAdministration
@@ -25,9 +28,11 @@ from a01.domain.case import AdvisoryCase
 from a01.domain.contract import SyntheticContractSpec
 from a01.domain.reference import PreferenceInterpretation, ReferenceRecord, ReferenceRecordV11
 from a01.evaluation.metrics import MetricValue
+from a01.evaluation.resource_metrics import ResourceMetric
 from a01.evaluation.scoring import RunScore
 from a01.representations.base import RepresentationConfig, RepresentationResult, SolverPayload
 from a01.verification.binding import ExecutionBinding
+from a01.verification.execution import FinalizedRunRecordV11
 from a01.verification.proposal import CommonProposal, RawSolverResponse
 from a01.verification.records import (
     DeliveredOutput,
@@ -159,6 +164,45 @@ SCHEMAS: dict[str, tuple[type[BaseModel], Mode, str]] = {
         "serialization",
         "EVALUATION-ONLY metric value A01-METRICS-1.0 (A007 s.14): exact rational numerator, "
         "denominator and value with explicit status for undefined or unavailable values.",
+    ),
+    "run_record_v1_1.schema.json": (
+        FinalizedRunRecordV11,
+        "serialization",
+        "Finalized instrumented attempt record A01-RUN-1.1 (A008 s.5-16): adapter identity, "
+        "inference configuration, invocation policy and short-circuit record, prompt and token "
+        "counts with status, solver versus external response, parse, verification, delivery "
+        "attribution, non-overlapping stage timings, memory and energy observations. The "
+        "content hash excludes timings and resources. Finalized BEFORE any reference is read.",
+    ),
+    "adapter_identity.schema.json": (
+        AdapterIdentity,
+        "validation",
+        "Solver adapter identity A01-ADAPTER-1.0 (A008 s.5). Scripted mocks are NOT AI.",
+    ),
+    "inference_config.schema.json": (
+        InferenceConfig,
+        "validation",
+        "Declared inference configuration A01-INFERENCE-1.0 (A008 s.5): no constrained "
+        "decoding, no structured-output grammar, no retries in this version.",
+    ),
+    "model_register.schema.json": (
+        ModelRegister,
+        "validation",
+        "Provisional model bands and model manifests A01-MODEL-REGISTER-0.1 / "
+        "A01-MODEL-MANIFEST-1.0 (A008 s.6). Bands are not validated capability levels; no model "
+        "is selected in P3.6.",
+    ),
+    "hardware_profile.schema.json": (
+        HardwareProfile,
+        "validation",
+        "Hardware profile A01-HARDWARE-1.0 (A008 s.12): DEV_HOST observed; BENCHMARK_HOST and "
+        "TARGET_EDGE_PROFILE declared only (Pass 4). No host name, user name or path.",
+    ),
+    "resource_metric.schema.json": (
+        ResourceMetric,
+        "serialization",
+        "EVALUATION-ONLY resource metric A01-RESOURCE-METRICS-1.0 (A008 s.17): exact "
+        "frequencies and nearest-rank quantiles with explicit unavailable statuses.",
     ),
 }
 

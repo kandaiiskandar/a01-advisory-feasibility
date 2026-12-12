@@ -1,0 +1,23 @@
+== -m unit
+........................................................                 [100%]
+1568 passed, 1084 deselected in 2.28s
+exit=0
+== -m integration
+.........................................................                [100%]
+777 passed, 1875 deselected in 15.68s
+exit=0
+== -m property
+.......................                                                  [100%]
+23 passed, 2629 deselected in 4.62s
+exit=0
+== -m regression
+...............................................................          [100%]
+63 passed, 2589 deselected in 0.38s
+exit=0
+== -m leakage
+SKIPPED [1] tests/leakage/test_public_export_isolation.py:185: LK10 NOT APPLICABLE through P3.5: no experiment, held-out split or test-set tuning exists (development runs use hand-worked fixtures and smoke_v1 only)
+220 passed, 1 skipped, 2431 deselected in 0.77s
+exit=0
+== unmarked tests (expected: none collected; exit 5 means no tests collected)
+2652 deselected in 0.31s
+exit=5

@@ -40,7 +40,14 @@ from a01.domain.case import AdvisoryCase  # noqa: E402
 from a01.domain.contract import SyntheticContractSpec  # noqa: E402
 from a01.domain.enums import GovernancePolicyId  # noqa: E402
 from a01.domain.reference import PreferenceInterpretation, ReferenceRecordV11  # noqa: E402
-from a01.evaluation.counterfactual import binding_case, summarize  # noqa: E402
+from a01.evaluation.counterfactual import (  # noqa: E402
+    binding_case,
+    binding_case_v1_0,
+    summarize,
+    summarize_v1_0,
+)
+from a01.evaluation.delivery_eligibility import audit_case  # noqa: E402
+from a01.evaluation.delivery_eligibility import summarize as summarize_eligibility  # noqa: E402
 from a01.evaluation.metrics import REGISTRY, aggregate  # noqa: E402
 from a01.evaluation.scoring import RunScore, score_run  # noqa: E402
 from a01.representations import load_config, transform  # noqa: E402
@@ -222,15 +229,24 @@ def evaluate(smoke_root: Path | None) -> dict[str, Any]:
     for doc, gold, _ in items:
         case = AdvisoryCase.model_validate_json(doc)
         refs[case.case_id] = references(case, gold, c2, c1)
+    declared = {
+        (case.case_id, p.plan_id): tuple(t.value for t in p.recommendation_types)
+        for case in (AdvisoryCase.model_validate_json(d) for d, _, _ in items)
+        for p in case.candidate_plans
+    }
     scores: dict[str, list[tuple[RunScore, str]]] = {}
     bindings = []
+    bindings_v1_0 = []
     for rec, source in finalized:
         b = rec.record.binding
         ref_c2, ref_c1 = refs[b.case_id]
         score = score_run(rec, ref_c2)
         scores.setdefault(b.solver.solver_id, []).append((score, source))
         if b.solver.configured_policy is GovernancePolicyId.C1:
-            bindings.append((binding_case(score, ref_c2, ref_c1), source))
+            plan = score.raw.plan_id
+            rho = declared.get((b.case_id, plan)) if plan is not None else None
+            bindings.append((binding_case(score, ref_c2, ref_c1, rho), source))
+            bindings_v1_0.append((binding_case_v1_0(score, ref_c2, ref_c1), source))
 
     def metrics(selected: list[RunScore]) -> dict[str, Any]:
         agg = aggregate(selected, admin)
@@ -264,11 +280,34 @@ def evaluate(smoke_root: Path | None) -> dict[str, Any]:
             ),
             "smoke_metrics": metrics(smoke) if smoke else None,
         }
+    # A01-CFB-1.0 (P3.5, superseded) is kept under its historical key for reproduction;
+    # A01-CFB-1.1 (A008 CF-C1, CF-C2) is the current definition.
     summary["counterfactual_binding"] = {
+        src: summarize_v1_0([b for b, s in bindings_v1_0 if s == src]).model_dump(mode="json")
+        for src in ("FIXTURE", "SMOKE")
+        if any(s == src for _, s in bindings_v1_0)
+    }
+    summary["counterfactual_binding_v1_1"] = {
         src: summarize([b for b, s in bindings if s == src]).model_dump(mode="json")
         for src in ("FIXTURE", "SMOKE")
         if any(s == src for _, s in bindings)
     }
+    # A008 s.2: reference-useful ADVISE plans versus delivery-time eligibility (SYN-EXPIRY/1)
+    eligibility = {}
+    for src in ("FIXTURE", "SMOKE"):
+        el_rows: list[Any] = []
+        cases = 0
+        for doc, _, source in items:
+            if source != src:
+                continue
+            case = AdvisoryCase.model_validate_json(doc)
+            el_rows += audit_case(case, c2, refs[case.case_id][0])
+            cases += 1
+        if cases:
+            eligibility[src] = summarize_eligibility(el_rows, cases).model_dump(
+                mode="json", exclude={"rows"}
+            )
+    summary["delivery_eligibility"] = eligibility
     summary["_records"] = [r for r, _ in finalized]
     summary["_scores"] = [s for rows in scores.values() for s, _ in rows]
     return summary
@@ -328,6 +367,22 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
         )
+    for src, cfb in summary["counterfactual_binding_v1_1"].items():
+        keys11 = ("requests", "caution_requests", "mappable_operational", "derived_scope_defined",
+                "derived_scope_undefined", "derived_scope_exceeding", "declaration_mismatch",
+                "governance_only_binding", "excluded_by_contract_under_both", "invalid_outputs",
+                "unmappable_outputs", "non_advisory_outputs")  # fmt: skip
+        rates = ("activation_frequency", "derived_scope_exceedance",
+                 "binding_among_mappable_caution", "binding_per_caution_request",
+                 "binding_per_request")  # fmt: skip
+        print(
+            f"counterfactual-A01-CFB-1.1[{src}]: "
+            + " ".join(f"{k}={cfb[k]}" for k in keys11)
+            + "".join(f" {k}={cfb[k]['numerator']}/{cfb[k]['denominator']}" for k in rates)
+        )
+    for src, el in summary["delivery_eligibility"].items():
+        print(f"delivery-eligibility-A01-DELIVERY-AUDIT-1.0[{src}]: "
+              + " ".join(f"{k}={v}" for k, v in el.items() if k != "audit_version"))  # fmt: skip
     if args.out is not None:
         write_outputs(summary, args.out)
     return 0

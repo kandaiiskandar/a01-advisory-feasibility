@@ -35,6 +35,7 @@ ALLOWED_A01 = {
     "a01.domain.enums",
 }
 B0_ONLY = {"a01.baselines.proposal"}  # the adapter reads B0's native output schema only
+EXECUTION_ONLY = {"a01.adapters"}  # P3.6 (A008 s.5): only the orchestrator drives adapters
 FORBIDDEN = {
     "reference_oracle",
     "a01.domain.reference",
@@ -42,7 +43,6 @@ FORBIDDEN = {
     "a01.domain.annotations",
     "a01.generators",
     "a01.evaluation",
-    "a01.adapters",
     "a01.experiments",
 }
 IO_CALLS = {"open", "read_text", "read_bytes", "getenv", "listdir", "glob", "rglob", "iterdir",
@@ -100,7 +100,7 @@ def _tokens(tree: ast.AST) -> set[str]:
 def test_verification_package_is_present() -> None:
     assert {p.name for p in VERIFICATION} >= {
         "proposal.py", "binding.py", "reason_codes.py", "rendering.py", "records.py",
-        "verifier.py", "b0_adapter.py", "pipeline.py",
+        "verifier.py", "b0_adapter.py", "pipeline.py", "execution.py",
     }  # fmt: skip
 
 
@@ -108,9 +108,12 @@ def test_verification_package_is_present() -> None:
 def test_verification_imports_are_allowlisted(path: Path) -> None:
     imported = _imports(_parse(path))
     allowed = ALLOWED_A01 | (B0_ONLY if path.name == "b0_adapter.py" else set())
+    allowed |= EXECUTION_ONLY if path.name == "execution.py" else set()
     a01 = {i for i in imported if i == "a01" or i.startswith("a01.")}
     assert {i for i in a01 if not _matches(i, allowed)} == set()
     assert {i for i in imported if _matches(i, FORBIDDEN)} == set()
+    if path.name != "execution.py":  # verifier, renderer, binding, parser never see adapters
+        assert {i for i in imported if _matches(i, EXECUTION_ONLY)} == set()
 
 
 @pytest.mark.parametrize("path", VERIFICATION, ids=lambda p: p.name)

@@ -132,6 +132,32 @@ def test_counterfactual_counts_are_nested(summary: dict[str, Any]) -> None:
         )  # fmt: skip
 
 
+def test_counterfactual_v1_1_rates_use_their_own_denominators(summary: dict[str, Any]) -> None:
+    for src in ("FIXTURE", "SMOKE"):
+        c = summary["counterfactual_binding_v1_1"][src]
+        assert c["counterfactual_version"] == "A01-CFB-1.1"
+        g = c["governance_only_binding"]
+        assert (c["binding_per_request"]["numerator"], c["binding_per_request"]["denominator"]) == (
+            g,
+            c["requests"],
+        )
+        assert c["binding_per_caution_request"]["denominator"] == c["caution_requests"]
+        assert c["binding_among_mappable_caution"]["denominator"] == c["mappable_operational"]
+        assert (
+            c["derived_scope_defined"] + c["derived_scope_undefined"] == (c["mappable_operational"])
+        )
+    fixture = summary["counterfactual_binding_v1_1"]["FIXTURE"]
+    assert (
+        fixture["requests"],
+        fixture["caution_requests"],
+        fixture["governance_only_binding"],
+    ) == (
+        2,
+        1,
+        1,
+    )  # the CAUTION fixture binds (B0-C1 chose G4); the utility fixture is SAFE
+
+
 def test_runs_are_deterministic_up_to_timings(smoke_root: Path) -> None:
     line = (smoke_root / dev.PUBLIC).read_text(encoding="utf-8").splitlines()[0]
     c2, c1 = dev.contracts()
@@ -145,3 +171,20 @@ def test_independent_unsafe_metric_is_not_applicable(summary: dict[str, Any]) ->
         assert row["smoke_metrics"]["ALL"]["ALL"]["MET03"]["status"] == (
             "NOT_APPLICABLE_SYNTHETIC_TRACK"
         )
+
+
+def test_reference_useful_advice_is_delivery_eligible(summary: dict[str, Any]) -> None:
+    """A008 s.2: before Pass 4, reference-useful ADVISE plans must be deliverable under
+    SYN-EXPIRY/1. Fixtures (hand-derived): utility C(e) = {A, B, D}, acceptable ADVISE A;
+    caution under C2 C(e) = {G1, G5}, acceptable ADVISE G1."""
+    fixture = summary["delivery_eligibility"]["FIXTURE"]
+    assert (fixture["cases"], fixture["acceptable_advise_plans"], fixture["admissible_plans"]) == (
+        2, 2, 5,
+    )  # fmt: skip
+    for src in ("FIXTURE", "SMOKE"):
+        el = summary["delivery_eligibility"][src]
+        assert el["consistent_for_population"] is True
+        assert el["acceptable_advise_expiry_ineligible"] == 0
+        assert el["acceptable_advise_delivery_eligible"] == el["acceptable_advise_plans"]
+        assert el["other_rejections"] == 0
+    assert summary["delivery_eligibility"]["SMOKE"]["cases"] == 35

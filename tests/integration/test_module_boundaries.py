@@ -20,6 +20,11 @@
   only ``b0_adapter`` reads the B0 output schema) is in
   tests/leakage/test_verification_isolation.py. Only ``a01.evaluation`` may import both
   ``a01.verification`` and the protected reference schemas.
+* P3.6 (A008 s.5, s.16): ``a01.adapters`` is now implemented and is no longer a later-phase
+  package. Adapters receive public solver input only: they never import the verifier, the
+  evaluation package, protected or administrative modules, generators or the oracle (allowlist
+  in tests/leakage/test_adapter_isolation.py). Only ``a01.adapters`` itself and the
+  orchestrator ``a01.verification.execution`` import ``a01.adapters``.
 These are static checks. They do NOT establish runtime isolation (A004/DS-07).
 """
 
@@ -57,7 +62,6 @@ PROTECTED = {
 ORACLE = ROOT / "reference_oracle"
 GENERATORS = sorted((SRC / "generators").glob("*.py"))
 LATER_PHASES = {
-    "a01.adapters",
     "a01.evaluation",
     "a01.experiments",
 }
@@ -140,6 +144,16 @@ def test_only_evaluation_imports_the_verifier(path: Path) -> None:
     assert _matches(_imports(path), {"a01.verification"}) == set()
 
 
+@pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")), ids=lambda p: str(p.relative_to(SRC)))
+def test_only_the_orchestrator_imports_the_adapters(path: Path) -> None:
+    """P3.6: adapters are driven only by ``a01.verification.execution``."""
+    if path.parent.name == "adapters" or path.relative_to(SRC).as_posix() == (
+        "verification/execution.py"
+    ):
+        return
+    assert _matches(_imports(path), {"a01.adapters"}) == set()
+
+
 def test_boundary_checker_detects_a_violation(tmp_path: Path) -> None:
     """Negative control for the AST checks above."""
     bad = tmp_path / "bad.py"
@@ -157,7 +171,7 @@ def test_boundary_checker_detects_a_violation(tmp_path: Path) -> None:
         "a01.domain.reference",
         "a01.domain.reference.ReferenceRecord",
     }
-    assert _matches(imported, LATER_PHASES)
+    assert _matches(imported, {"a01.adapters"})
     assert _matches(imported, {"reference_oracle"})
     assert _matches(imported, {"a01"})
     assert _clock_violations(bad) == ["datetime.now()"]
