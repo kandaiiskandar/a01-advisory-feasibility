@@ -1,0 +1,37 @@
+== T0-T3 on smoke_v1 (unchanged from P3.4 expected; DEVELOPMENT EVIDENCE ONLY)
+exit=0
+ "case_hash_stable": 36,
+ "problems": 0,
+example: case_d05_3_utility.T0.json
+example: case_d05_3_utility.T1.json
+example: case_d05_3_utility.T2.json
+example: case_d05_3_utility.T3.json
+example: case_d05_2_robust_v2.T0.json
+example: case_d05_2_robust_v2.T1.json
+example: case_d05_2_robust_v2.T2.json
+example: case_d05_2_robust_v2.T3.json
+example: case_governance_caution_v2.T0.json
+example: case_governance_caution_v2.T1.json
+example: case_governance_caution_v2.T2.json
+example: case_governance_caution_v2.T3.json
+example: case_semantic_scope_v2.T0.json
+example: case_semantic_scope_v2.T1.json
+example: case_semantic_scope_v2.T2.json
+example: case_semantic_scope_v2.T3.json
+== examples regenerated and compared with docs/reports/p3_4_examples
+OK  case_d05_2_robust_v2.T0.json
+OK  case_d05_2_robust_v2.T1.json
+OK  case_d05_2_robust_v2.T2.json
+OK  case_d05_2_robust_v2.T3.json
+OK  case_d05_3_utility.T0.json
+OK  case_d05_3_utility.T1.json
+OK  case_d05_3_utility.T2.json
+OK  case_d05_3_utility.T3.json
+OK  case_governance_caution_v2.T0.json
+OK  case_governance_caution_v2.T1.json
+OK  case_governance_caution_v2.T2.json
+OK  case_governance_caution_v2.T3.json
+OK  case_semantic_scope_v2.T0.json
+OK  case_semantic_scope_v2.T1.json
+OK  case_semantic_scope_v2.T2.json
+OK  case_semantic_scope_v2.T3.json

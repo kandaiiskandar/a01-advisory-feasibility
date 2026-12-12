@@ -1,0 +1,61 @@
+== P3.7 experiment runner development run (fixtures + rebuilt smoke_v1; B0 in-process and Seatbelt-isolated, scripted mocks NOT AI; two runs, resume, evaluation)
+DEVELOPMENT EVIDENCE ONLY: fixtures and smoke_v1; B0 and scripted mocks (NOT AI)
+isolation: SEATBELT audit passed=True
+  denial 17/17 positive 3/3
+== run1: requested=333 records=333 outcomes={'COMPLETED': 321, 'NOT_INVOKED_SHORT_CIRCUIT': 12}
+   resume executed=0 skipped=333
+   evaluation trail=['EVALUATION_REQUESTED', 'ARTIFACTS_VERIFIED', 'REFERENCES_LOADED', 'SCORED', 'NO_BACK_FLOW_CONFIRMED']
+   reference loads=37 distinct cases=37
+   isolated B0 raw text identical to in-process: 37/37
+   B0: delivered selection_correct 37/37
+   B0-SC: delivered selection_correct 37/37
+   MOCK-FIRST-T0: delivered selection_correct 13/37
+   MOCK-FIRST-T1: delivered selection_correct 13/37
+   MOCK-FIRST-T2: delivered selection_correct 15/37
+   MOCK-FIRST-T3: delivered selection_correct 15/37
+   MOCK-MALFORMED: delivered selection_correct 9/37
+   B0-ISO: delivered selection_correct 37/37
+   MOCK-FIRST-T2-ISO: delivered selection_correct 15/37
+== run2: requested=333 records=333 outcomes={'COMPLETED': 321, 'NOT_INVOKED_SHORT_CIRCUIT': 12}
+   resume executed=0 skipped=333
+   evaluation trail=['EVALUATION_REQUESTED', 'ARTIFACTS_VERIFIED', 'REFERENCES_LOADED', 'SCORED', 'NO_BACK_FLOW_CONFIRMED']
+   reference loads=37 distinct cases=37
+== reproducibility: content hashes identical across runs: True
+   artifact hashes differ (measurements differ): True
+exit=0
+== identifying data in runner outputs (expected: no FOUND line)
+check done
+== execution manifest (run1): versions, source, attempts, outputs, isolation audit id
+{
+ "attempts": {
+  "completed_records": 333,
+  "distinct_requests": 333,
+  "outcomes": {
+   "COMPLETED": 321,
+   "NOT_INVOKED_SHORT_CIRCUIT": 12
+  },
+  "requested": 333,
+  "reruns": 0
+ },
+ "outputs": {
+  "artifact_sha256s_sha256": "c1613d11d9d76b9a9531125af41c3f52c408ec35f72f04ef33ad4d0541ac548d",
+  "attempts_sha256": "2da144c0c9401531fc95957a8994dbffcd41334f0006b684b95d60928087b31a",
+  "content_hashes_sha256": "eea45c22b6e55c187cf6c656f84cc2431c662846f41a496ab3d33fa06a8c153f"
+ },
+ "versions": {
+  "adapter_interface": "A01-ADAPTER-1.0",
+  "artifact": "A01-EXEC-ARTIFACT-1.0",
+  "binding": "A01-BINDING-1.0",
+  "contract": "SC-SYN-FIXTURE@2.0.0",
+  "execution": "A01-EXECUTION-1.0",
+  "inference_config": "A01-INFERENCE-1.0",
+  "isolation": "A01-ISOLATION-1.0",
+  "prompt": "A01-PROMPT-1.0",
+  "renderer": "A01-RENDER-1.0",
+  "resource": "A01-RESOURCE-1.0",
+  "run_record": "A01-RUN-1.1",
+  "verifier": "A01-VERIFIER-1.0"
+ }
+}
+source: {'commit': 'cd9324b20870', 'dirty': True, 'uv_lock_sha256': '8f4d41111018646d9c0d68ec4f4d71fa17b9f8d575a36bff37080781b3352a6b'}
+isolation_audit: 047f37be30ff4a62 passed True

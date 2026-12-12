@@ -1,0 +1,23 @@
+== -m unit
+.......                                                                  [100%]
+1591 passed, 1193 deselected in 2.43s
+exit=0
+== -m integration
+......................                                                   [100%]
+886 passed, 1898 deselected in 29.80s
+exit=0
+== -m property
+.......................                                                  [100%]
+23 passed, 2761 deselected in 4.55s
+exit=0
+== -m regression
+...............................................................          [100%]
+63 passed, 2721 deselected in 0.37s
+exit=0
+== -m leakage
+SKIPPED [1] tests/leakage/test_public_export_isolation.py:185: LK10 UNTESTED (A009): not a genuine held-out tuning control until the scientific protocol is executed; through P3.7 no experiment, held-out split or test-set tuning exists
+220 passed, 1 skipped, 2563 deselected in 0.76s
+exit=0
+== unmarked tests (expected: none collected; exit 5 means no tests collected)
+2784 deselected in 0.34s
+exit=5

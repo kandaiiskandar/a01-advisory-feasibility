@@ -1,0 +1,43 @@
+== P3.7 mutation checks (isolation, worker termination, artifacts, LM binding, runner, evaluation boundary)
+== (run once before this script, on the same source tree; output copied verbatim)
+KILLED  I1 network egress allowed: 1 failed in 0.30s
+    e.g. tests/integration/test_isolated_execution.py::test_every_prohibited_access_is_denied_inside_the_sandbox
+KILLED  I2 whole stage root readable: 1 failed in 0.27s
+    e.g. tests/integration/test_isolated_execution.py::test_every_prohibited_access_is_denied_inside_the_sandbox
+KILLED  I3 orchestrator environment inherited: 1 failed in 0.27s
+    e.g. tests/integration/test_isolated_execution.py::test_every_prohibited_access_is_denied_inside_the_sandbox
+KILLED  I4 any binary executable: 1 failed in 0.31s
+    e.g. tests/integration/test_isolated_execution.py::test_every_prohibited_access_is_denied_inside_the_sandbox
+KILLED  I5 no forced kill after SIGTERM: test run did not finish within 240 s (hang detected)
+KILLED  I6 descendants not killed individually: test run did not finish within 240 s (hang detected)
+KILLED  I7 output limit not enforced: 1 failed, 7 passed in 4.41s
+    e.g. tests/integration/test_isolated_execution.py::test_worker_failures_are_typed_with_partial_output[fixture:flood-INTERRUPTED-None]
+KILLED  A1 worker report outside the artifact hash: 1 failed, 3 passed in 0.20s
+    e.g. tests/unit/experiments/test_artifacts_and_lm_binding.py::test_altered_measurements_keep_content_identity_but_fail_integrity[worker-report]
+KILLED  A2 measurements outside the artifact hash: 1 failed, 1 passed in 0.16s
+    e.g. tests/unit/experiments/test_artifacts_and_lm_binding.py::test_altered_measurements_keep_content_identity_but_fail_integrity[memory]
+KILLED  A3 repeated attempt without authorization: 1 failed, 6 passed in 0.26s
+    e.g. tests/unit/experiments/test_artifacts_and_lm_binding.py::test_repeated_attempt_requires_explicit_rerun_authorization
+KILLED  A4 bound object hashes not compared: 1 failed, 17 passed in 0.43s
+    e.g. tests/unit/experiments/test_artifacts_and_lm_binding.py::test_hash_contradiction_is_rejected
+KILLED  A5 mock template accepted for a model: 1 failed, 16 passed in 0.38s
+    e.g. tests/unit/experiments/test_artifacts_and_lm_binding.py::test_mock_template_prompt_cannot_be_bound
+KILLED  A6 artificial manifest approvable: 1 failed, 15 passed in 0.37s
+    e.g. tests/unit/experiments/test_artifacts_and_lm_binding.py::test_artificial_binding_test_cannot_carry_an_approval
+KILLED  A7 approval registry not consulted: 1 failed, 18 passed in 0.43s
+    e.g. tests/unit/experiments/test_artifacts_and_lm_binding.py::test_approved_class_needs_an_approval_of_this_manifest
+KILLED  E1 finalized failures retried on resume: 1 failed, 2 passed in 1.27s
+    e.g. tests/integration/test_experiment_runner.py::test_resume_skips_finalized_attempts_and_never_retries_failures
+KILLED  E2 duplicate attempts accepted: 1 failed, 4 passed in 1.46s
+    e.g. tests/integration/test_experiment_runner.py::test_duplicate_or_tampered_attempts_and_changed_config_are_refused
+KILLED  E3 changed configuration overwrites the run: 1 failed, 4 passed in 1.48s
+    e.g. tests/integration/test_experiment_runner.py::test_duplicate_or_tampered_attempts_and_changed_config_are_refused
+KILLED  E4 failed isolation audit ignored: 1 failed, 6 passed in 1.81s
+    e.g. tests/integration/test_experiment_runner.py::test_isolated_configuration_refuses_a_failed_isolation_audit
+KILLED  E5 evaluation ignores post-manifest changes: 1 failed, 7 passed in 1.59s
+    e.g. tests/integration/test_experiment_runner.py::test_evaluation_only_after_verified_finalization_in_order
+KILLED  E6 reference loaded once per attempt: 1 failed, 7 passed in 1.61s
+    e.g. tests/integration/test_experiment_runner.py::test_evaluation_only_after_verified_finalization_in_order
+20 mutants
+ALL MUTANTS KILLED
+== source files vs HEAD after mutation checks (empty = restored; sources committed before this run)

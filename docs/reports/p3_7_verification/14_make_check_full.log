@@ -1,0 +1,14 @@
+== make check (lint, format-check, typecheck, schemas-check, test, integrity; key lines)
+exit=0
+uv run --locked ruff check .
+All checks passed!
+uv run --locked ruff format --check .
+183 files already formatted
+uv run --locked mypy
+Success: no issues found in 174 source files
+uv run --locked python scripts/export_schemas.py --check
+30 schemas checked, 0 stale
+uv run --locked pytest
+======================= 2783 passed, 1 skipped in 36.41s =======================
+uv run --locked python scripts/verify_source_integrity.py
+28 entries, 28 passed, 0 failed

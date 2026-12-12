@@ -9,7 +9,7 @@ The milestones were committed separately so that work could resume safely after 
 | P3.7d | Runner, manifests, evaluation boundary, integration scenarios | `c27778a` |
 | P3.7c–d | JSON schemas; artifact version renamed to avoid the A004 label clash | `f095174` |
 | P3.7e | P3.6 freeze (`HISTORICAL_ARTIFACTS_P3_6.sha256`) | `aa88202` |
-| P3.7f | Human review packet; documents, registers, verification, report, bundle | `951a27a` and the final P3.7 commit |
+| P3.7f | Human review packet; documents, registers, verification, report, bundle | `951a27a`, `cd9324b` and the final report commit |
 
 **Reuse:**
 - `execute_attempt` and `RunRecordV11` (P3.6) are unchanged;
