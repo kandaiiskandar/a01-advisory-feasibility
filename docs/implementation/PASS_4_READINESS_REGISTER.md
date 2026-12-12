@@ -51,3 +51,21 @@ P3.7 (`2846309`) is accepted as development infrastructure, and D05 Pass 3 gener
 | P37-D6 | Human semantic review, UR10 and independent verifier/scoring review remain outstanding. | T0-SEM, UR10, IND-REV: open |
 | P37-D7 | Every unresolved item above stays in this register. | — |
 | P37-D8 | The single full-suite stall (P3_7_REPORT §3) is preserved as an unresolved reproducibility observation. It has **not** been diagnosed. | REPRO-STALL: open observation |
+
+## P4.1 source-audit addendum (D05 Pass 4.1; see `docs/review/P4_1_SOURCE_AUDIT_REPORT.md`)
+
+None of these items is resolved, and no correction has been implemented.
+
+| ID | Item | Status | Source |
+|---|---|---|---|
+| P41-PUBSEM | Public SEM-PLAUSIBLE-STATES wording contradicts A003 rules 4–5 (confirmed defect P41-10); also review-register lines R-QNT-01, R-QNT-05, R-MIS-03 and R-DEL-05 | Researcher decision required (versioned `A01-REPR-SEMANTICS-0.2`) | P41-01/02/03/10 |
+| P41-POSTP | Public postponement text versus oracle 1.1.0 and B0 when no Delay is advisable; precedence of the response rules | Researcher decision required (confirm semantics, then versioned instructions) | P41-04 |
+| P41-MET05 | MET05S counts external short-circuit deliveries as solver-attributable (confirmed defect) | Researcher decision required (`A01-SCORING-1.1`/`METRICS-1.1`); do not compute MET05S on short-circuit configurations until then | P41-19 |
+| P41-MET10 | MET10 includes ORDINAL-mode requests contrary to its registered population (confirmed defect) | Researcher decision required | P41-21 |
+| P41-REASON | EVIDENCE_STALE meaning and wording; reason meanings absent from the prompt; INPUT_INVALID offered to the solver | Researcher decision required; human review | P41-06/11/13 |
+| P41-LANG | Language-label mismatch in `FX-GOVERNANCE-CAUTION-V2`; labelling rule for future cases | Researcher decision required | P41-05 |
+| P41-RENDER | Malay wording, ABSTAIN "neither" parity, RETURN_TIME tagged as Duration, fuel code name | Human review required (UR10) | P41-07/14/16/17/18 |
+| P41-CLARIFY | Clarification usefulness is not measured (bounded single-request task) | Researcher decision required (accept the limitation) | P41-15 |
+| P41-PROTO | Deferred: population-wide preservation and language-label audit (P4.3); external short-circuit correctness split; opportunity-specific availability; regret coverage breakdown; fixed simulated delivery time; C1-generation counterfactual; failure-aware resource reporting; Pareto cost analysis | Deferred to the experimental protocol (P4.3–P4.5) | P41-09/12/19/20/21/23/24/26/27/28 |
+
+All earlier items (UR05, INPUT-INTEGRITY, WARM-WORKER, REPRO-STALL, T0-SEM, UR10, IND-REV, MODEL, BACKEND, pilot and held-out design, STAT) remain open as recorded above.
