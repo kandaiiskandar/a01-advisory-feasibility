@@ -225,8 +225,11 @@ def test_manifests_separate_solver_visible_and_protected_information(tmp_path: P
     for forbidden in ("ORACLE", "reference", "protected", "score", "canary"):
         assert forbidden not in visible
     m = json.loads((tmp_path / "execution_manifest.json").read_text())
-    assert len(m["source"]["commit"]) == 40
-    assert isinstance(m["source"]["dirty"], bool)
+    if (ROOT / ".git").exists():
+        assert len(m["source"]["commit"]) == 40
+        assert isinstance(m["source"]["dirty"], bool)
+    else:  # e.g. an extracted review bundle: recorded as unavailable, never invented
+        assert m["source"] == {**m["source"], "commit": "UNAVAILABLE", "dirty": None}
     assert (
         m["source"]["uv_lock_sha256"] == hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest()
     )

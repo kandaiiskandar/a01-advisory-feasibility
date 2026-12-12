@@ -95,6 +95,7 @@ All 17 logs were produced at commit `cd9324b` in a fresh environment (`uv sync -
    - I6 (descendants not killed individually) survived because no test had a descendant outside the process group. A new fixture `fixture:noncooperative_escape` (the child calls `setsid()`) and a new test now cover it.
    - A6 (artificial manifest approvable) survived because no test attached an approval to an artificial binding. A new test covers it.
    - The harness clean-up also matched command text; it now matches argument names.
+9. **Bundle check found a test portability defect (after the verification logs).** `test_manifests_separate_solver_visible_and_protected_information` assumed the tree is a git repository. In the extracted review bundle the runner correctly records `commit: UNAVAILABLE`, and the test now expects exactly that outside a repository. This was a test-only change, made after the logs in `p3_7_verification/` were produced. Afterwards the full suite passed in the repository and the bundle check below was repeated.
 
 ## 5. Answers to A009 requirements not covered above
 
