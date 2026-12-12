@@ -1,4 +1,4 @@
-"""Execution artifact integrity ``A01-ARTIFACT-1.0`` (A009 s.2, R8-05).
+"""Execution artifact integrity ``A01-EXEC-ARTIFACT-1.0`` (A009 s.2, R8-05).
 
 Two DISTINCT identities per finalized attempt:
 
@@ -25,7 +25,7 @@ from pydantic import Field
 from a01.domain.base import FrozenModel, Identifier
 from a01.verification.execution import FinalizedRunRecordV11, RunRecordV11, record_content_hash_v11
 
-ARTIFACT_VERSION = "A01-ARTIFACT-1.0"
+ARTIFACT_VERSION = "A01-EXEC-ARTIFACT-1.0"
 
 
 class ArtifactIntegrityError(ValueError):
@@ -51,7 +51,7 @@ class AttemptIdentity(FrozenModel):
 
 
 class ExecutionArtifact(FrozenModel):
-    artifact_version: Literal["A01-ARTIFACT-1.0"] = "A01-ARTIFACT-1.0"
+    artifact_version: Literal["A01-EXEC-ARTIFACT-1.0"] = "A01-EXEC-ARTIFACT-1.0"
     identity: AttemptIdentity
     finalized: FinalizedRunRecordV11
     worker_report: dict[str, Any] | None = None  # process-level observations (isolated workers)

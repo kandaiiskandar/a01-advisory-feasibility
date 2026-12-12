@@ -11,7 +11,7 @@ Execution (:func:`run_experiment`):
 2. requests are scheduled deterministically (configuration-major, then case order as selected; no
    randomness);
 3. every attempt runs exactly once through :func:`execute_attempt` and is sealed as an
-   ``A01-ARTIFACT-1.0`` line (content hash + full artifact SHA-256) appended to
+   ``A01-EXEC-ARTIFACT-1.0`` line (content hash + full artifact SHA-256) appended to
    ``attempts.jsonl``;
 4. resume: a request that already has a finalized attempt - whatever its outcome - is SKIPPED;
    failed attempts are never retried silently. A rerun happens only through an explicit

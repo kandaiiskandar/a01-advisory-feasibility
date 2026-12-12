@@ -30,6 +30,9 @@ from a01.domain.reference import PreferenceInterpretation, ReferenceRecord, Refe
 from a01.evaluation.metrics import MetricValue
 from a01.evaluation.resource_metrics import ResourceMetric
 from a01.evaluation.scoring import RunScore
+from a01.experiments.artifacts import ExecutionArtifact
+from a01.experiments.lm_binding import LMExecutionBinding, ModelApproval
+from a01.experiments.runner import ExperimentConfig
 from a01.representations.base import RepresentationConfig, RepresentationResult, SolverPayload
 from a01.verification.binding import ExecutionBinding
 from a01.verification.execution import FinalizedRunRecordV11
@@ -203,6 +206,30 @@ SCHEMAS: dict[str, tuple[type[BaseModel], Mode, str]] = {
         "serialization",
         "EVALUATION-ONLY resource metric A01-RESOURCE-METRICS-1.0 (A008 s.17): exact "
         "frequencies and nearest-rank quantiles with explicit unavailable statuses.",
+    ),
+    "experiment_config.schema.json": (
+        ExperimentConfig,
+        "validation",
+        "A01-EXPERIMENT-CONFIG-1.0 (A009). DEVELOPMENT ONLY: B0 and scripted mocks; fixture and "
+        "smoke splits; resource thresholds NOT_SET_PASS_4.",
+    ),
+    "execution_artifact.schema.json": (
+        ExecutionArtifact,
+        "validation",
+        "A01-EXEC-ARTIFACT-1.0 (A009/R8-05): finalized A01-RUN-1.1 record with content hash "
+        "(excludes measurements) and full artifact SHA-256 (includes measurements).",
+    ),
+    "lm_execution_binding.schema.json": (
+        LMExecutionBinding,
+        "validation",
+        "A01-BINDING-1.1 (A009/LM-BIND). Tested with ARTIFICIAL manifests only; real model "
+        "execution requires a researcher approval (Pass 4). A01-BINDING-1.0 is unchanged.",
+    ),
+    "model_approval.schema.json": (
+        ModelApproval,
+        "validation",
+        "A01-MODEL-APPROVAL-1.0 (A009): researcher approval of one selected model manifest. "
+        "No approval exists through P3.7.",
     ),
 }
 

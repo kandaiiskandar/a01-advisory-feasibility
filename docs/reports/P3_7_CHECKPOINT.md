@@ -8,7 +8,7 @@ Authorization: "P3.6 Acceptance and P3.7 Implementation Authorization". Base `88
   17 denial probes + 3 positive controls + misconfiguration negative control; process-group
   SIGTERM->SIGKILL termination with descendant kill, wait4 reaping, survivor check, bounded I/O,
   cleanup cost; non-cooperative fixture; `tests/integration/test_isolated_execution.py`.
-- **P3.7c (partial)** (this commit): `artifacts.py` (A01-ARTIFACT-1.0: content hash vs full
+- **P3.7c (partial)** (this commit): `artifacts.py` (A01-EXEC-ARTIFACT-1.0: content hash vs full
   artifact SHA-256, tamper tests) and `lm_binding.py` (A01-BINDING-1.1, artificial manifests only,
   approval gate refuses all real execution); `tests/unit/experiments/`.
 
