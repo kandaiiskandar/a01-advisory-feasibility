@@ -51,11 +51,7 @@ from a01.domain.enums import (
 )
 from a01.domain.evidence import EvidenceRecord
 from a01.domain.preferences import PreferenceInput
-from a01.representations.instructions import (
-    COMMON_INSTRUCTIONS,
-    INSTRUCTION_VERSION,
-    REPRESENTATION_NOTES,
-)
+from a01.representations.instructions import INSTRUCTIONS_BY_VERSION, REPRESENTATION_NOTES
 from a01.representations.operations import (
     T3_DELEGATED_OPERATIONS,
     DelegatedOperationId,
@@ -65,7 +61,7 @@ from a01.representations.operations import (
     residual_branching,
     residual_depth,
 )
-from a01.representations.semantics import SEMANTICS_VERSION, SemanticsStatement
+from a01.representations.semantics import SemanticsStatement
 
 PAYLOAD_VERSION = "A01-REPR-PAYLOAD-0.1"
 METADATA_VERSION = "A01-REPR-META-0.1"
@@ -95,8 +91,8 @@ class RepresentationConfig(FrozenModel):
     config_version: SemVer
     representation_id: RepresentationId
     representation_version: SemVer
-    instruction_version: Literal["A01-SOLVER-INSTR-0.1"]
-    semantics_version: Literal["A01-REPR-SEMANTICS-0.1"]
+    instruction_version: Literal["A01-SOLVER-INSTR-0.1", "A01-SOLVER-INSTR-0.2"]
+    semantics_version: Literal["A01-REPR-SEMANTICS-0.1", "A01-REPR-SEMANTICS-0.2"]
     delegated_operations: tuple[DelegatedOperationId, ...] = ()
     synthetic_notice: str = Field(min_length=1, max_length=500)
 
@@ -412,8 +408,8 @@ def run_transformation(
         representation_version=config.representation_version,
         config_id=config.config_id,
         config_version=config.config_version,
-        instruction_version=INSTRUCTION_VERSION,
-        semantics_version=SEMANTICS_VERSION,
+        instruction_version=config.instruction_version,
+        semantics_version=config.semantics_version,
         error_status=ErrorStatus.OK,
         original_case_id=case.case_id,
         original_case_hash=before,
@@ -453,8 +449,8 @@ def _error(
             representation_version=config.representation_version,
             config_id=config.config_id,
             config_version=config.config_version,
-            instruction_version=INSTRUCTION_VERSION,
-            semantics_version=SEMANTICS_VERSION,
+            instruction_version=config.instruction_version,
+            semantics_version=config.semantics_version,
             error_status=status,
             error_detail=str(exc).splitlines()[0][:500] if str(exc) else type(exc).__name__,
             original_case_id=None,
@@ -477,7 +473,7 @@ def payload(
     return SolverPayload(
         representation_id=config.representation_id,
         representation_version=config.representation_version,
-        instructions=COMMON_INSTRUCTIONS,
+        instructions=INSTRUCTIONS_BY_VERSION[config.instruction_version],
         representation_note=REPRESENTATION_NOTES[config.representation_id.value],
         content_format="NARRATIVE_TEXT" if narrative is not None else "STRUCTURED_JSON",
         narrative=narrative,

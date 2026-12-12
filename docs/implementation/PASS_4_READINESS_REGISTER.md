@@ -69,3 +69,22 @@ None of these items is resolved, and no correction has been implemented.
 | P41-PROTO | Deferred: population-wide preservation and language-label audit (P4.3); external short-circuit correctness split; opportunity-specific availability; regret coverage breakdown; fixed simulated delivery time; C1-generation counterfactual; failure-aware resource reporting; Pareto cost analysis | Deferred to the experimental protocol (P4.3–P4.5) | P41-09/12/19/20/21/23/24/26/27/28 |
 
 All earlier items (UR05, INPUT-INTEGRITY, WARM-WORKER, REPRO-STALL, T0-SEM, UR10, IND-REV, MODEL, BACKEND, pilot and held-out design, STAT) remain open as recorded above.
+
+## P4.1-R1 correction addendum (Amendment 010; see `docs/reports/P4_1_R1_REPORT.md`)
+
+P4.1 is accepted as technical review evidence. P4.1-R1 implements the authorized corrections as new versioned paths. Human approval is not claimed for any of them. Per-finding dispositions: `docs/review/P4_1_R1_FINDINGS_DISPOSITION.md`.
+
+| ID | Status after P4.1-R1 | Remaining requirement |
+|---|---|---|
+| P41-PUBSEM | Corrected (versioned): `A01-REPR-SEMANTICS-0.2`, representation 0.2.0; boundary regression and v0.2 preservation/leakage pass | Human review of the 0.2 text (T0-SEM, IND-REV) |
+| P41-POSTP | Clarified by the researcher (A010 §5); `A01-SOLVER-INSTR-0.2` states it with ordered rule precedence; oracle and B0 unchanged | Human review of the 0.2 text |
+| P41-MET05 | Corrected (versioned): `A01-SCORING-1.1`/`A01-METRICS-1.1` (MET05S/E/V, identity checked); the runner uses 1.1; 12 historical B0-SC records documented | Independent scoring review (IND-REV) |
+| P41-MET10 | Corrected (versioned, option A): MET10 restricted to FIXED_POINT_UTILITY; per-status coverage | Independent scoring review (IND-REV) |
+| P41-REASON | Corrected (versioned): `A01-OUTPUT-INSTR-1.1` reason guide; INPUT_INVALID removed from the solver list; `A01-REASON-1.1` EVIDENCE_STALE | Human review (UR10) of the guide and the Malay EVIDENCE_STALE wording; `A01-RENDER-1.1` is not yet recorded in run records (needs a new run-record version) |
+| P41-LANG | Rule decided (A010 §6); fixture unchanged | Population language-label audit (P4.3) |
+| P41-RENDER | Unchanged except EVIDENCE_STALE | Human review (UR10) |
+| P41-CLARIFY | Limitation accepted (A010 §8) | — |
+| P41-PROTO | Unchanged | Deferred to P4.3–P4.5 |
+| R1-RUNREC | New: render/reason 1.1 and the output-instruction version are not yet part of a run-record contract (RUN-1.0 literals) | Pass 4: a versioned run record before experiments use 1.1 rendering |
+
+Every other open item is unchanged: UR05, INPUT-INTEGRITY, WARM-WORKER, REPRO-STALL (undiagnosed observation), T0-SEM, UR10, IND-REV, MODEL, BACKEND, pilot and held-out design, STAT and PILOT-DEP.

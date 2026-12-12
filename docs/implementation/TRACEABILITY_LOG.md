@@ -160,3 +160,15 @@ Base commit `852e795`. Decisions: A002, A003. Results were run in a fresh uv env
 | P37-06 | A009 §9–12 runner, manifests, evaluation boundary, scenarios | `experiments/runner.py` | `test_experiment_runner.py` | see P3.7 report |
 | P37-07 | A009 §13 review packet | `scripts/build_human_review_packet.py` | `test_human_review_packet.py` | see P3.7 report |
 | P37-08 | A009 §15 LK10 text; P3.6 freeze | leakage test; `HISTORICAL_ARTIFACTS_P3_6.sha256` | `test_historical_artifacts.py` | see P3.7 report |
+
+## P4.1-R1 (Amendment 010)
+
+| ID | Requirement | Implementation | Verification | Result |
+|---|---|---|---|---|
+| R1-01 | A010 §2 P41-10/03 semantics 0.2 | `representations/semantics.py`; `t{0..3}_v0_2.json`; builders, preservation, leakage | `test_p4_1_r1_corrections.py` (boundary table, text); representations development v0.2 | see P4.1-R1 report |
+| R1-02 | A010 §3 P41-19 attribution | `evaluation/scoring_v11.py`, `metrics_v11.py`; runner | `test_p4_1_r1_corrections.py`; `run_p4_1_r1_rescore.py` | see P4.1-R1 report |
+| R1-03 | A010 §4 P41-21 MET10 | `metrics_v11.py` (`_MET10`, `numerical_coverage`) | `test_p4_1_r1_corrections.py`; rescoring | see P4.1-R1 report |
+| R1-04 | A010 §5 P41-04 | `representations/instructions.py` (0.2) | PREFERRED/no-Delay fixture test | see P4.1-R1 report |
+| R1-05 | A010 §7 P41-11/13/14 | `adapters/prompting.py` (`A01-OUTPUT-INSTR-1.1`) | guide/register consistency test | see P4.1-R1 report |
+| R1-06 | A010 §9 P41-06 | `verification/reason_codes.py`, `rendering.py` (1.1 path) | STALE wording test; supplement §C | see P4.1-R1 report |
+| R1-07 | A010 §13 freeze | `HISTORICAL_ARTIFACTS_P3_7.sha256`, `schemas/history/p3_7/` | `test_historical_artifacts.py` | see P4.1-R1 report |

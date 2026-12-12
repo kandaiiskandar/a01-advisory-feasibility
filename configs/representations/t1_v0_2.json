@@ -1,0 +1,10 @@
+{
+  "config_id": "A01-REPR-CONFIG",
+  "config_version": "0.2.0",
+  "representation_id": "T1",
+  "representation_version": "0.2.0",
+  "instruction_version": "A01-SOLVER-INSTR-0.2",
+  "semantics_version": "A01-REPR-SEMANTICS-0.2",
+  "delegated_operations": [],
+  "synthetic_notice": "ARTIFICIAL synthetic representation configuration (A006). Not operational maritime advice."
+}

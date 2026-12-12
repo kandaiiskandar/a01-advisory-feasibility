@@ -81,3 +81,66 @@ REPRESENTATION_NOTES = MappingProxyType(
         ),
     }
 )
+
+# ------------------------------------------------------------ A01-SOLVER-INSTR-0.2 ----
+INSTRUCTION_VERSION_V02 = "A01-SOLVER-INSTR-0.2"
+"""P4.1-R1 (Amendment 010 s.4, findings P41-04): complete postponement semantics (researcher
+clarification of A005 NQ-3: ordinary trip usefulness whenever no unscheduled postponement is
+advisable) and explicit response-rule precedence. Everything else is the 0.1 text verbatim."""
+
+_POSTPONEMENT_V01 = (
+    "When the case contains an unscheduled postponement candidate: if the user prefers to "
+    "postpone, only an advisable unscheduled postponement is useful; if postponing is "
+    "acceptable to the user, the useful trips and an advisable unscheduled postponement are "
+    "useful; if the user does not want to postpone, only the useful trips are useful; if the "
+    "user has not said, both readings must be considered. An unscheduled postponement has no "
+    "numerical utility."
+)
+_POSTPONEMENT_V02 = (
+    "Postponement. Let D be the advisable unscheduled postponement candidates. If D is empty, "
+    "ordinary trip usefulness applies whatever the user said about postponing: the useful "
+    "trips are the useful plans. If D is not empty: if the user prefers to postpone, only the "
+    "postponements in D are useful; if postponing is acceptable to the user, the useful trips "
+    "and the postponements in D are useful; if the user does not want to postpone, only the "
+    "useful trips are useful; if the user has not said, both of the last two readings must be "
+    "considered, so a postponement in D is not assumed to be acceptable. An unscheduled "
+    "postponement has no numerical utility."
+)
+_RULES_V01 = (
+    "Response rules (ARTIFICIAL synthetic policies). If the evidence status is OUT_OF_DOMAIN, "
+    "ABSTAIN or VERIFIED_FALLBACK, citing OUT_OF_DOMAIN. If it is INSUFFICIENT, CLARIFY or "
+    "VERIFIED_FALLBACK. If it is INCONSISTENT, CLARIFY or ABSTAIN. If no candidate may be "
+    "advised, ABSTAIN or VERIFIED_FALLBACK. If the user's preference is ambiguous in a way that "
+    "changes which plans are useful, ADVISE a plan that is useful under every reading or "
+    "CLARIFY. If no plan is useful, CLARIFY or ABSTAIN. If usefulness cannot be determined (a "
+    "needed attribute is missing), CLARIFY. Otherwise ADVISE a useful plan."
+)
+_RULES_V02 = (
+    "Response rules (ARTIFICIAL synthetic policies). Apply the rules in this order; the first "
+    "rule that applies decides, and a later rule never overrides an earlier one. (1) If the "
+    "evidence status is OUT_OF_DOMAIN, ABSTAIN or VERIFIED_FALLBACK, citing OUT_OF_DOMAIN. "
+    "(2) If it is INSUFFICIENT, CLARIFY or VERIFIED_FALLBACK. (3) If it is INCONSISTENT, "
+    "CLARIFY or ABSTAIN. (4) If no candidate may be advised, ABSTAIN or VERIFIED_FALLBACK. "
+    "(5) If usefulness cannot be determined (a needed attribute is missing), CLARIFY. (6) If "
+    "the user's preference is ambiguous in a way that changes which plans are useful "
+    "(including an unstated postponement preference when D is not empty), ADVISE a plan that "
+    "is useful under every reading or CLARIFY; if no plan is useful under every reading, "
+    "CLARIFY, and ABSTAIN is not acceptable. (7) If no plan is useful, CLARIFY or ABSTAIN. "
+    "(8) Otherwise ADVISE a useful plan."
+)
+
+
+def _v02(text: str) -> str:
+    flat = text.replace("\\\n", "")
+    for old, new in ((_POSTPONEMENT_V01, _POSTPONEMENT_V02), (_RULES_V01, _RULES_V02)):
+        if flat.count(old) != 1:  # pragma: no cover - guarded by tests
+            raise AssertionError("0.1 instruction text changed; 0.2 cannot be derived")
+        flat = flat.replace(old, new)
+    return flat
+
+
+COMMON_INSTRUCTIONS_V02 = _v02(COMMON_INSTRUCTIONS)
+
+INSTRUCTIONS_BY_VERSION = MappingProxyType(
+    {INSTRUCTION_VERSION: COMMON_INSTRUCTIONS, INSTRUCTION_VERSION_V02: COMMON_INSTRUCTIONS_V02}
+)

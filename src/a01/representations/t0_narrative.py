@@ -31,7 +31,7 @@ from a01.representations.base import (
     run_transformation,
 )
 from a01.representations.facts import BINDING_FIELDS, EMPTY, Scalar, value_text
-from a01.representations.semantics import contract_semantics
+from a01.representations.semantics import SEMANTICS_VERSION, contract_semantics
 
 Part = str | tuple[str, Scalar]
 RAW_OPEN, RAW_CLOSE = "<<<", ">>>"
@@ -310,12 +310,14 @@ def _candidate(n: _Narrative, c: Mapping[str, Any]) -> None:
     n.add(*attrs, "; cites evidence ", *_seq(f"{b}.evidence_ids", c["evidence_ids"]), ".")
 
 
-def render(prepared: Prepared) -> tuple[str, tuple[RenderedStatement, ...]]:
+def render(
+    prepared: Prepared, semantics_version: str = SEMANTICS_VERSION
+) -> tuple[str, tuple[RenderedStatement, ...]]:
     case = prepared.case.model_dump(mode="json")
     n = _Narrative()
     _context(n, case)
     _contract(n, prepared.contract.model_dump(mode="json"))
-    for statement in contract_semantics(prepared.contract):
+    for statement in contract_semantics(prepared.contract, semantics_version):
         n.add(f"Rule {statement.rule_id}: {statement.text}", statement_id=statement.rule_id)
     _evidence(n, case["evidence"])
     _states(n, case["synthetic_state_domain"])
@@ -332,7 +334,7 @@ def render(prepared: Prepared) -> tuple[str, tuple[RenderedStatement, ...]]:
 
 
 def _build(prepared: Prepared, config: RepresentationConfig) -> Built:
-    text, statements = render(prepared)
+    text, statements = render(prepared, config.semantics_version)
     return Built(
         payload=payload(config, narrative=text, structured=None),
         retained_candidate_ids=tuple(c.plan_id for c in prepared.case.candidate_plans),

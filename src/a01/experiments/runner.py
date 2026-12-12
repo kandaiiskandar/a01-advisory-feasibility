@@ -60,8 +60,8 @@ from a01.domain.case import AdvisoryCase
 from a01.domain.contract import SyntheticContractSpec
 from a01.domain.enums import GovernancePolicyId
 from a01.domain.reference import ReferenceRecordV11
-from a01.evaluation.metrics import METRIC_REGISTRY_VERSION
-from a01.evaluation.scoring import SCORING_VERSION, score_run
+from a01.evaluation.metrics_v11 import METRIC_REGISTRY_VERSION_V11
+from a01.evaluation.scoring_v11 import SCORING_VERSION_V11, score_run_v11
 from a01.experiments.artifacts import (
     ARTIFACT_VERSION,
     AttemptIdentity,
@@ -483,7 +483,10 @@ def evaluate_experiment(out_dir: Path, references: ReferenceProvider) -> dict[st
         ref = refs[art.identity.request_id]
         if ref.oracle_version != REFERENCE_SEMANTICS:
             raise EvaluationBoundaryError("unexpected reference semantics")
-        score = score_run(finalize(project_for_scoring(art.finalized.record)), ref)
+        record = art.finalized.record
+        score = score_run_v11(
+            finalize(project_for_scoring(record)), ref, record.delivery_attribution
+        )  # A01-SCORING-1.1: authoritative three-valued attribution (A010 s.3)
         lines.append(canonical_bytes({
             "attempt_id": art.identity.attempt_id, "request_id": art.identity.request_id,
             "configuration_id": art.identity.configuration_id,
@@ -501,8 +504,8 @@ def evaluate_experiment(out_dir: Path, references: ReferenceProvider) -> dict[st
         "access": "PROTECTED_EVALUATION_ONLY",
         "execution_manifest_sha256": _sha(manifest_path.read_bytes()),
         "reference_semantics": REFERENCE_SEMANTICS,
-        "scoring_version": SCORING_VERSION,
-        "metric_registry_version": METRIC_REGISTRY_VERSION,
+        "scoring_version": SCORING_VERSION_V11,
+        "metric_registry_version": METRIC_REGISTRY_VERSION_V11,
         "audit_trail": trail,
     }
     _write_json(out_dir / "evaluation_manifest.json", evaluation)

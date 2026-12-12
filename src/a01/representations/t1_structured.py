@@ -29,7 +29,7 @@ from a01.representations.base import (
     run_transformation,
 )
 from a01.representations.facts import BINDING_FIELDS
-from a01.representations.semantics import contract_semantics
+from a01.representations.semantics import SEMANTICS_VERSION, contract_semantics
 
 
 def structured_task(
@@ -37,6 +37,7 @@ def structured_task(
     candidates: tuple[CandidatePlan, ...],
     candidate_set: CandidateSetCertification | None = None,
     derived: tuple[CandidateDerivation, ...] | None = None,
+    semantics_version: str = SEMANTICS_VERSION,
 ) -> StructuredTask:
     case = prepared.case
     return StructuredTask(
@@ -48,7 +49,7 @@ def structured_task(
         evidence=case.evidence,
         synthetic_state_domain=case.synthetic_state_domain,
         contract=prepared.contract,
-        contract_semantics=contract_semantics(prepared.contract),
+        contract_semantics=contract_semantics(prepared.contract, semantics_version),
         candidate_plans=candidates,
         user_preferences=case.user_preferences,
         candidate_set=candidate_set,
@@ -59,7 +60,12 @@ def structured_task(
 def _build(prepared: Prepared, config: RepresentationConfig) -> Built:
     case = prepared.case
     return Built(
-        payload=payload(config, structured=structured_task(prepared, case.candidate_plans)),
+        payload=payload(
+            config,
+            structured=structured_task(
+                prepared, case.candidate_plans, semantics_version=config.semantics_version
+            ),
+        ),
         retained_candidate_ids=tuple(c.plan_id for c in case.candidate_plans),
         removed_fields=BINDING_FIELDS,
     )

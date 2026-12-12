@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         scores = [json.loads(x) for x in (out / "evaluation.jsonl").read_text().splitlines()]
         for s in scores:
             per.setdefault(s["configuration_id"], []).append(
-                f"{s['score']['delivered']['selection_correct']}"
+                f"{s['score']['base']['delivered']['selection_correct']}"
             )
         if run == "run1":
             iso = {a.identity.request_id: a.finalized.record.raw_response.raw_text

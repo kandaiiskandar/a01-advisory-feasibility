@@ -167,3 +167,18 @@ The researcher's decisions are recorded in full in `amendments/AMENDMENT_004_DAT
 | DR105 | Execution manifest, solver-visible manifest and protected evaluation manifest with an ordered audit trail; evaluation only after verified finalization; references only through a caller-supplied provider; no back-flow. | A009 §10–11. Status: implemented. |
 | DR106 | Human review packet generated from committed sources, with every item NOT_REVIEWED; Pass 4 readiness register with explicit statuses and no defaults. | A009 §13–14. Status: implemented. |
 | DR107 | P3.6 records frozen in `HISTORICAL_ARTIFACTS_P3_6.sha256` (53 entries, including `schemas/history/p3_6/`, 26 schemas). Four new schemas. | A009. Status: implemented. |
+
+## P4.1-R1 (December 2026; Amendment 010)
+
+| ID | Decision | Basis and status |
+|---|---|---|
+| DR108 | P4.1 accepted as technical review evidence; three confirmed defects (P41-10, P41-19, P41-21) corrected only through new versioned paths; frozen contracts and historical outputs unchanged. | A010 §1. Status: implemented. |
+| DR109 | `A01-REPR-SEMANTICS-0.2` (unsupported variable gives an UNKNOWN literal; three-valued clause evaluation; A003 rules 1–6 stated) and representation 0.2.0 configurations; production evaluator and oracle unchanged. | A010 §2. Status: implemented; human review open. |
+| DR110 | `A01-SCORING-1.1`/`A01-METRICS-1.1`: MET05S/MET05E/MET05V by three-valued delivery attribution over the MET05d denominator, identity checked; runner evaluation uses 1.1. | A010 §3. Status: implemented. |
+| DR111 | MET10 restricted to FIXED_POINT_UTILITY (option A) with per-status numerical coverage; no invented penalties. | A010 §4. Status: implemented. |
+| DR112 | Researcher clarification of A005 postponement semantics (D = advisable unscheduled Delays; D empty means ordinary trip usefulness; explicit refusal is not a soft preference; material ambiguity without a robust plan gives CLARIFY) and `A01-SOLVER-INSTR-0.2` with ordered response rules. | A010 §5. Status: implemented. |
+| DR113 | Language-label rule for future cases (label matches text; label decides rendering; intentional mismatch is a separate robustness condition); CAUTION fixture unchanged. | A010 §6. Status: recorded; P4.3 audit open. |
+| DR114 | `A01-OUTPUT-INSTR-1.1` reason guide (four reason classes, statuses, verification boundaries); INPUT_INVALID not offered to the solver. | A010 §7. Status: implemented; human review open. |
+| DR115 | Documentation clarifications for P41-01/02/03/04/08/09/13/14/15/16/17/23/25; historical identifiers and outputs kept. | A010 §8. Status: recorded. |
+| DR116 | `A01-REASON-1.1`/`A01-RENDER-1.1`: EVIDENCE_STALE refers only to STALE; Malay wording pending review; not wired into RUN-1.0 records. | A010 §9. Status: implemented (rendering path only). |
+| DR117 | P3.7 and P4.1 records frozen in `HISTORICAL_ARTIFACTS_P3_7.sha256` (62 entries, including `schemas/history/p3_7/`, 30 schemas). One new schema (`run_score_v1_1`). | A010 §13. Status: implemented. |

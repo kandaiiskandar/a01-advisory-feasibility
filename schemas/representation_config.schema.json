@@ -47,7 +47,10 @@
       "type": "array"
     },
     "instruction_version": {
-      "const": "A01-SOLVER-INSTR-0.1",
+      "enum": [
+        "A01-SOLVER-INSTR-0.1",
+        "A01-SOLVER-INSTR-0.2"
+      ],
       "title": "Instruction Version",
       "type": "string"
     },
@@ -60,7 +63,10 @@
       "type": "string"
     },
     "semantics_version": {
-      "const": "A01-REPR-SEMANTICS-0.1",
+      "enum": [
+        "A01-REPR-SEMANTICS-0.1",
+        "A01-REPR-SEMANTICS-0.2"
+      ],
       "title": "Semantics Version",
       "type": "string"
     },

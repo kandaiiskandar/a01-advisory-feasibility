@@ -31,6 +31,9 @@ ALLOWED_A01 = {
     "a01.domain.case",
     "a01.domain.contract",
     "a01.representations.base",
+    # public solver instruction blocks only (A010 s.6: the output block follows the payload's
+    # instruction version); the same text is already part of every solver payload
+    "a01.representations.instructions",
 }
 B0_ONLY = {"a01.baselines.b0"}
 FORBIDDEN = {

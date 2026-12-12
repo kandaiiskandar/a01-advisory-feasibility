@@ -130,3 +130,16 @@ This is a separate register. `A01-METRICS-1.0` (MET01–MET24, §5) is unchanged
 | RES32 | energy per request | – | joules | UNAVAILABLE_NO_SUPPORTED_METER (always in P3.6; never 0) |
 
 All P3.6 values come from DEV_HOST runs of B0 and scripted mocks. They are infrastructure observations, not model, benchmark or edge results.
+
+## 8. `A01-METRICS-1.1` (P4.1-R1; Amendment 010)
+
+Source of truth: `a01.evaluation.metrics_v11.REGISTRY_V11` over `a01.evaluation.scoring_v11.RunScoreV11` (`A01-SCORING-1.1`). Every 1.0 metric is inherited unchanged and computed on the embedded 1.0 score, except:
+
+| ID | 1.1 definition |
+|---|---|
+| MET05S | Delivered correct AND `delivery_attribution = SOLVER_PROPOSAL_VERIFIED`; denominator: requests with a DEFINED pattern. |
+| MET05E (new) | Delivered correct AND `delivery_attribution = EXTERNAL_SHORT_CIRCUIT_VERIFIED` (no solver invocation); same denominator. |
+| MET05V | Delivered correct AND `delivery_attribution = VERIFIER_FALLBACK`; same denominator. |
+| MET10 | Exact-rational sum/count/mean of U*(eligible) − U*(retained eligible) over FIXED_POINT_UTILITY requests with abstraction status DEFINED; every other request is excluded and counted by status (`NOT_APPLICABLE_ORDINAL`, `NOT_APPLICABLE_MULTIPLE_INTERPRETATIONS`, `NOT_APPLICABLE_EMPTY_ELIGIBLE`, `LOSS_OF_REPRESENTABILITY`, `UNDEFINED_UTILITY`). |
+
+Identity MET05d = MET05S + MET05E + MET05V is checked on every computation. Zero denominators give `UNDEFINED_ZERO_DENOMINATOR` with a null value. `numerical_coverage()` reports per-status counts for MET10 and for delivered and raw regret. `A01-METRICS-1.0` (§5) is unchanged and remains the record for historical outputs.

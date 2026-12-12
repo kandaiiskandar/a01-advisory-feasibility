@@ -23,7 +23,7 @@ Contract admissibility alone never verifies a usefulness or ranking claim.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from types import MappingProxyType
 
@@ -251,6 +251,30 @@ _SPECS = (
 )  # fmt: skip
 
 REGISTER: Mapping[str, ReasonSpec] = MappingProxyType({s.code: s for s in _SPECS})
+
+# ------------------------------------------------------------ A01-REASON-1.1 ----
+REASON_REGISTER_VERSION_V11 = "A01-REASON-1.1"
+"""P4.1-R1 (Amendment 010 s.8, finding P41-06): EVIDENCE_STALE meaning and wording refer only
+to the verified STALE condition; not-yet-valid records are OUT_OF_DOMAIN (A003 P-02). Every
+predicate, class, status set and every other code are exactly A01-REASON-1.0. The Malay text
+is a proposal pending UR10 human-language review."""
+REGISTER_V11: Mapping[str, ReasonSpec] = MappingProxyType(
+    {
+        **REGISTER,
+        "EVIDENCE_STALE": replace(
+            REGISTER["EVIDENCE_STALE"],
+            meaning="A mandatory variable has records, and all of them have expired at the "
+            "evaluation time (t >= valid_until). Not-yet-valid records are OUT_OF_DOMAIN.",
+            rendering_en="Some required condition information is out of date. Please provide "
+            "updated information.",
+            rendering_ms="Sebahagian maklumat keadaan yang diperlukan sudah tidak terkini. Sila "
+            "berikan maklumat yang telah dikemas kini.",
+        ),
+    }
+)
+REGISTERS: Mapping[str, Mapping[str, ReasonSpec]] = MappingProxyType(
+    {REASON_REGISTER_VERSION: REGISTER, REASON_REGISTER_VERSION_V11: REGISTER_V11}
+)
 
 #: Reasons that must accompany any output when their condition holds (A005 NQ-4).
 REQUIRED_WHEN_OUT_OF_DOMAIN = "OUT_OF_DOMAIN"

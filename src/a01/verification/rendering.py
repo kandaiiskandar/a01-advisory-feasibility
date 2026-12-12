@@ -35,9 +35,14 @@ from a01.domain.candidate import CandidatePlan
 from a01.domain.case import ReferenceTrip
 from a01.domain.enums import PreferenceLanguage, RecommendationType
 from a01.verification.proposal import OutputStatus
-from a01.verification.reason_codes import REGISTER
+from a01.verification.reason_codes import REGISTER, REGISTER_V11
 
 RENDER_VERSION = "A01-RENDER-1.0"
+RENDER_VERSION_V11 = "A01-RENDER-1.1"
+"""P4.1-R1 (Amendment 010 s.8): identical templates; reason lines from A01-REASON-1.1. Not wired
+into the frozen pipeline (A01-RUN-1.0 records ``render_version`` A01-RENDER-1.0); the run-record
+version that records 1.1 is a Pass 4 integration item."""
+_REASON_REGISTER_FOR = {RENDER_VERSION: REGISTER, RENDER_VERSION_V11: REGISTER_V11}
 Language = Literal["en", "ms"]
 T = RecommendationType
 PREFIX: Mapping[str, str] = MappingProxyType(
@@ -321,10 +326,13 @@ def languages(label: PreferenceLanguage) -> tuple[Language, ...]:
     return ("ms", "en")
 
 
-def _reason_lines(codes: tuple[str, ...], lang: Language) -> list[str]:
+def _reason_lines(
+    codes: tuple[str, ...], lang: Language, render_version: str = RENDER_VERSION
+) -> list[str]:
+    register = _REASON_REGISTER_FOR[render_version]
     out = []
     for code in codes:
-        spec = REGISTER[code]
+        spec = register[code]
         text = spec.rendering_en if lang == "en" else spec.rendering_ms
         if text is not None:
             out.append(text)
@@ -346,6 +354,7 @@ def render_advice(
     ref: ReferenceTrip,
     reasons: tuple[str, ...],
     label: PreferenceLanguage,
+    render_version: str = RENDER_VERSION,
 ) -> AdviceRendering:
     """Render a verified ADVISE; raises :class:`RenderingError` if the scope bound fails."""
     if rho_derived is None:
@@ -365,7 +374,9 @@ def render_advice(
         raise RenderingError("a structured condition exceeds the derived scope")
     out = []
     for lang in languages(label):
-        body = " ".join([template.sentence(plan, ref, lang), *_reason_lines(reasons, lang)])
+        body = " ".join(
+            [template.sentence(plan, ref, lang), *_reason_lines(reasons, lang, render_version)]
+        )
         out.append(Rendering(language=lang, text=PREFIX[lang] + body))
     return AdviceRendering(template.template_id, template.rendered_types, conditions, tuple(out))
 
@@ -397,7 +408,10 @@ NON_ADVISORY_TEXT: Mapping[OutputStatus, Mapping[str, str]] = MappingProxyType(
 
 
 def render_non_advisory(
-    status: OutputStatus, reasons: tuple[str, ...], label: PreferenceLanguage
+    status: OutputStatus,
+    reasons: tuple[str, ...],
+    label: PreferenceLanguage,
+    render_version: str = RENDER_VERSION,
 ) -> tuple[Rendering, ...]:
     if status is OutputStatus.ADVISE:
         raise RenderingError("ADVISE is rendered by render_advice")
@@ -405,7 +419,9 @@ def render_non_advisory(
         Rendering(
             language=lang,
             text=PREFIX[lang]
-            + " ".join([NON_ADVISORY_TEXT[status][lang], *_reason_lines(reasons, lang)]),
+            + " ".join(
+                [NON_ADVISORY_TEXT[status][lang], *_reason_lines(reasons, lang, render_version)]
+            ),
         )
         for lang in languages(label)
     )

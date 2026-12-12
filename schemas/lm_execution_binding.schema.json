@@ -37,8 +37,11 @@
           "type": "integer"
         },
         "output_format_version": {
-          "const": "A01-OUTPUT-INSTR-1.0",
           "default": "A01-OUTPUT-INSTR-1.0",
+          "enum": [
+            "A01-OUTPUT-INSTR-1.0",
+            "A01-OUTPUT-INSTR-1.1"
+          ],
           "title": "Output Format Version",
           "type": "string"
         },

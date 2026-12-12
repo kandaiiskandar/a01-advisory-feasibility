@@ -51,6 +51,7 @@ from reference_oracle.exhaustive import OracleResult, evaluate_reference  # noqa
 CONTRACT = ROOT / "configs" / "contracts" / "sc_syn_fixture_v2.json"
 CONFIGS = {t: ROOT / "configs" / "representations" / f"{t.lower()}_v0_1.json" for t in
            ("T0", "T1", "T2", "T3")}  # fmt: skip
+VERSIONS = ("0.1", "0.2")  # 0.2: A01-REPR-SEMANTICS-0.2 / A01-SOLVER-INSTR-0.2 (Amendment 010)
 PUBLIC = Path("data/synthetic/smoke_v1/cases.jsonl")
 PROTECTED = Path("data/protected_references/smoke_v1")
 FIXTURES = (
@@ -102,8 +103,9 @@ def _canaries(root: Path) -> list[str]:
     return found
 
 
-def configs() -> dict[str, RepresentationConfig]:
-    return {t: load_config(p) for t, p in CONFIGS.items()}
+def configs(version: str = "0.1") -> dict[str, RepresentationConfig]:
+    suffix = {"0.1": "v0_1", "0.2": "v0_2"}[version]
+    return {t: load_config(p.with_name(p.name.replace("v0_1", suffix))) for t, p in CONFIGS.items()}
 
 
 def run_case(
@@ -215,9 +217,9 @@ def _summarize(cases: list[dict[str, Any]]) -> dict[str, Any]:
     return per
 
 
-def evaluate(smoke_root: Path) -> dict[str, Any]:
+def evaluate(smoke_root: Path, version: str = "0.1") -> dict[str, Any]:
     contract = SyntheticContractSpec.model_validate_json(CONTRACT.read_text(encoding="utf-8"))
-    cfgs = configs()
+    cfgs = configs(version)
     gold = {
         g["case_id"]: g for g in _jsonl(smoke_root / PROTECTED / "preference_interpretations.jsonl")
     }
@@ -242,6 +244,7 @@ def evaluate(smoke_root: Path) -> dict[str, Any]:
         "no model invoked; not held-out; structural preservation does not establish solver "
         "sufficiency",
         "reference_semantics": ORACLE_VERSION,
+        "representation_versions": sorted({c.representation_version for c in cfgs.values()}),
         "smoke_cases": len(cases),
         "fixture_cases": len(fixtures),
         "utility_modes": dict(sorted(Counter(c["utility_mode"] for c in cases).items())),
@@ -293,8 +296,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--smoke-root", type=Path, default=ROOT)
     parser.add_argument("--json", type=Path, default=None)
     parser.add_argument("--examples-dir", type=Path, default=None)
+    parser.add_argument("--repr-version", choices=VERSIONS, default="0.1")
     args = parser.parse_args(argv)
-    summary = evaluate(args.smoke_root)
+    summary = evaluate(args.smoke_root, args.repr_version)
     if args.json is not None:
         args.json.write_text(json.dumps(summary, indent=1, sort_keys=True, default=str) + "\n")
     print(json.dumps(_strip(summary), indent=1, sort_keys=True, default=str))

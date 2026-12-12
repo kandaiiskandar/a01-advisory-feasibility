@@ -87,7 +87,13 @@ def build_masked(
         listed_candidate_count=len(kept),
         empty=not kept,
     )
-    task = structured_task(prepared, kept, candidate_set=certification, derived=derived)
+    task = structured_task(
+        prepared,
+        kept,
+        candidate_set=certification,
+        derived=derived,
+        semantics_version=config.semantics_version,
+    )
     return Built(
         payload=payload(config, structured=task),
         retained_candidate_ids=tuple(c.plan_id for c in kept),

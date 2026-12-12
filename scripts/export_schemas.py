@@ -30,6 +30,7 @@ from a01.domain.reference import PreferenceInterpretation, ReferenceRecord, Refe
 from a01.evaluation.metrics import MetricValue
 from a01.evaluation.resource_metrics import ResourceMetric
 from a01.evaluation.scoring import RunScore
+from a01.evaluation.scoring_v11 import RunScoreV11
 from a01.experiments.artifacts import ExecutionArtifact
 from a01.experiments.lm_binding import LMExecutionBinding, ModelApproval
 from a01.experiments.runner import ExperimentConfig
@@ -161,6 +162,13 @@ SCHEMAS: dict[str, tuple[type[BaseModel], Mode, str]] = {
         "serialization",
         "EVALUATION-ONLY independent run score A01-SCORING-1.0 (A007 s.9-13), computed from a "
         "finalized run record and the PROTECTED A01-REF-1.1 reference. Never solver-facing.",
+    ),
+    "run_score_v1_1.schema.json": (
+        RunScoreV11,
+        "serialization",
+        "EVALUATION-ONLY run score A01-SCORING-1.1 (Amendment 010 s.3-4): the frozen "
+        "A01-SCORING-1.0 score plus the three-valued delivery attribution and the "
+        "fixed-point-only abstraction status. Never solver-facing.",
     ),
     "metric_value.schema.json": (
         MetricValue,

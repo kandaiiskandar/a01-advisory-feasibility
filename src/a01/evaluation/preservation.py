@@ -224,7 +224,10 @@ def _expected_facts(facts: Mapping[str, Any], removed_ids: frozenset[str]) -> di
 
 
 def _structured_coverage(
-    task: StructuredTask, expected: Mapping[str, Any], contract: SyntheticContractSpec
+    task: StructuredTask,
+    expected: Mapping[str, Any],
+    contract: SyntheticContractSpec,
+    semantics_version: str,
 ) -> list[str]:
     problems: list[str] = []
     present: dict[str, Any] = {}
@@ -244,7 +247,7 @@ def _structured_coverage(
     for path in present.keys() - expected.keys():
         if not (path == "case.candidate_plans" and present[path] == "<empty>"):
             problems.append(f"EXTRA:{path}")
-    if task.contract_semantics != contract_semantics(contract):
+    if task.contract_semantics != contract_semantics(contract, semantics_version):
         problems.append("SEMANTICS_DIFFER")
     return problems
 
@@ -271,7 +274,7 @@ def _narrative_coverage(
             problems.append(f"VALUE_NOT_IN_STATEMENT:{path}")
     for path in cited.keys() - expected.keys():
         problems.append(f"CITES_NON_SOURCE:{path}")
-    for statement in contract_semantics(contract):
+    for statement in contract_semantics(contract, result.metadata.semantics_version):
         if statement.text not in narrative:
             problems.append(f"SEMANTICS_MISSING:{statement.rule_id}")
     return problems
@@ -484,7 +487,9 @@ def evaluate_preservation(
     if p is None:
         coverage.append("NO_PAYLOAD")
     elif p.structured is not None:
-        coverage = _structured_coverage(p.structured, facts, contract)
+        coverage = _structured_coverage(
+            p.structured, facts, contract, result.metadata.semantics_version
+        )
         if rid is RepresentationId.T3:
             derived_problems = _derived(p.structured, case, evaluation) + _provenance(result)
             derived_ok = not derived_problems

@@ -27,6 +27,12 @@ P3.7 (A009) freezes the P3.6 records (A008, P3.6 plan/report/logs, the solver ad
 manifest, prompt/tokenization, resource measurement, hardware profile, CFB-1.1 and T0 semantic
 review documents, the P3.6 fixture and the 26 P3.6 schema copies) in
 HISTORICAL_ARTIFACTS_P3_6.sha256. The execution-policy register stays a living register.
+
+P4.1-R1 (A010) freezes the P3.7 records (A009, P3.7 plan/checkpoint/report/logs, the experiment
+manifest/runner, LM binding, process execution and runtime isolation documents, the Pass 3 final
+summary and the 30 P3.7 schema copies) and the P4.1 audit records in
+HISTORICAL_ARTIFACTS_P3_7.sha256. The Pass 4 readiness register and the generated human review
+packet stay living documents.
 """
 
 from __future__ import annotations
@@ -45,6 +51,7 @@ P33_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_3.sha
 P34_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_4.sha256"
 P35_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_5.sha256"
 P36_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_6.sha256"
+P37_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_7.sha256"
 
 
 def _entries(manifest: Path = MANIFEST) -> list[tuple[str, str]]:
@@ -209,6 +216,29 @@ def test_p3_6_manifest_covers_the_frozen_p3_6_records() -> None:
     assert len(expected) == 53
 
 
+def test_p3_7_manifest_covers_the_frozen_p3_7_and_p4_1_records() -> None:
+    """A010: the P3.7 records, the P4.1 audit records and the P3.7 schema copies."""
+    paths = {p for _, p in _entries(P37_MANIFEST)}
+    impl = "docs/implementation"
+    expected = {
+        f"{impl}/amendments/AMENDMENT_009_INTEGRATION_AND_REPRODUCIBILITY_PROTOCOL.md",
+        *(f"docs/reports/{n}.md" for n in (
+            "P3_7_REPORT", "P3_7_CHECKPOINT", "P3_IMPLEMENTATION_FINAL_SUMMARY")),
+        *(f"{impl}/{n}.md" for n in (
+            "P3_7_IMPLEMENTATION_PLAN", "EXPERIMENT_MANIFEST_SPECIFICATION",
+            "EXPERIMENT_RUNNER_SPECIFICATION", "LM_BINDING_SPECIFICATION",
+            "PROCESS_EXECUTION_PROTOCOL", "RUNTIME_ISOLATION_PROTOCOL")),
+        *(f"docs/reports/p3_7_verification/{f.name}"
+          for f in (ROOT / "docs/reports/p3_7_verification").iterdir()),
+        *(f"docs/review/P4_1_{n}.md" for n in (
+            "BILINGUAL_DELIVERY_EXAMPLES", "COMPLETE_PROMPT_EXAMPLES", "CONSOLIDATED_FINDINGS",
+            "SOURCE_AUDIT_REPORT")),
+        *(f"schemas/history/p3_7/{f.name}" for f in (ROOT / "schemas/history/p3_7").glob("*.json")),
+    }  # fmt: skip
+    assert expected == paths
+    assert len(expected) == 62
+
+
 ALL_ENTRIES = (
     _entries()
     + _entries(R1_MANIFEST)
@@ -217,6 +247,7 @@ ALL_ENTRIES = (
     + _entries(P34_MANIFEST)
     + _entries(P35_MANIFEST)
     + _entries(P36_MANIFEST)
+    + _entries(P37_MANIFEST)
 )
 
 
@@ -236,6 +267,7 @@ def test_historical_schemas_are_not_regenerated() -> None:
         ("p3_4", 12),
         ("p3_5", 20),
         ("p3_6", 26),
+        ("p3_7", 30),
     ):
         historical = {p.name for p in (ROOT / f"schemas/history/{phase}").glob("*.schema.json")}
         assert len(historical) == count

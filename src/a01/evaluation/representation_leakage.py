@@ -29,7 +29,7 @@ from typing import Any
 from a01.domain.case import AdvisoryCase
 from a01.domain.contract import SyntheticContractSpec
 from a01.representations.base import SolverPayload, TransformationMetadata
-from a01.representations.instructions import COMMON_INSTRUCTIONS, REPRESENTATION_NOTES
+from a01.representations.instructions import INSTRUCTIONS_BY_VERSION, REPRESENTATION_NOTES
 from a01.representations.semantics import contract_semantics
 
 PAYLOAD_KEYS = frozenset(
@@ -115,7 +115,9 @@ def payload_problems(
 ) -> list[str]:
     doc = _doc(payload)
     problems: list[str] = []
-    semantics = [s.model_dump(mode="json") for s in contract_semantics(contract)]
+    semantics = [
+        s.model_dump(mode="json") for s in contract_semantics(contract, metadata.semantics_version)
+    ]
 
     # 1-3: keys, fixed texts, protected strings
     for path, key, value in _walk(doc):
@@ -138,7 +140,7 @@ def payload_problems(
         ):
             if marker and marker in value:
                 problems.append(f"PROTECTED_MARKER: {path}")
-    if doc.get("instructions") != COMMON_INSTRUCTIONS:
+    if doc.get("instructions") != INSTRUCTIONS_BY_VERSION.get(metadata.instruction_version):
         problems.append("INSTRUCTIONS_MODIFIED")
     if doc.get("representation_note") != REPRESENTATION_NOTES.get(
         str(doc.get("representation_id"))

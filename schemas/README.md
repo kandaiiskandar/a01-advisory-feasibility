@@ -24,6 +24,7 @@
 | `delivered_output.schema.json` | `a01.verification.records.DeliveredOutput` (`A01-DELIVERED-1.0`, serialization mode) | final SIMULATED delivered output with scope-preserving renderings (A007 s.7) |
 | `run_record.schema.json` | `a01.verification.records.FinalizedRunRecord` (`A01-RUN-1.0`, serialization mode) | finalized offline run record (A007 s.15), finalized before evaluation |
 | `run_score.schema.json` | `a01.evaluation.scoring.RunScore` (`A01-SCORING-1.0`, serialization mode) | **EVALUATION-ONLY**: independent run score against the PROTECTED reference; never solver-facing |
+| `run_score_v1_1.schema.json` | `a01.evaluation.scoring_v11.RunScoreV11` (`A01-SCORING-1.1`, serialization mode) | **EVALUATION-ONLY**: A01-SCORING-1.0 score plus three-valued delivery attribution and fixed-point abstraction status (Amendment 010) |
 | `metric_value.schema.json` | `a01.evaluation.metrics.MetricValue` (`A01-METRICS-1.0`, serialization mode) | **EVALUATION-ONLY**: exact rational metric value with explicit status |
 
 | `run_record_v1_1.schema.json` | `a01.verification.execution.FinalizedRunRecordV11` (`A01-RUN-1.1`, serialization mode) | P3.6 (A008): instrumented attempt record; embeds the unchanged A01-BINDING-1.0, A01-RAW-RESPONSE-1.0, A01-VERIFIER-1.0 and A01-DELIVERED-1.0 models; finalized before evaluation |
