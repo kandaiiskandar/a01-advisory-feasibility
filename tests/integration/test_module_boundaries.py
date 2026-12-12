@@ -148,6 +148,9 @@ def test_only_evaluation_imports_the_verifier(path: Path) -> None:
     never imports the verifier; only verification itself and evaluation do."""
     if path.parent.name in {"verification", "evaluation"}:
         return
+    # P3.7: the orchestration layer may finalize records; the sandboxed worker may not.
+    if path.parent.name == "experiments" and path.name != "worker_main.py":
+        return
     assert _matches(_imports(path), {"a01.verification"}) == set()
 
 
