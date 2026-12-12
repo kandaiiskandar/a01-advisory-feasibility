@@ -36,3 +36,18 @@ No item has a default value. Nothing here authorizes Pass 4.
 | BASE | Strong baselines, including the language-intent + deterministic-ranking comparator | Researcher decision required | B0 0.2.0 only | Specification and implementation (later phase) |
 | LK10 | Held-out tuning control | Blocked (no held-out split) | skipped test, reason "UNTESTED" | Genuine held-out control during the protocol |
 | SPATA | SPATA | Not applicable to P3 | — | Separate authorization |
+
+## Researcher decisions on accepting P3.7 (December 2026; D05 Pass 3 closed)
+
+P3.7 (`2846309`) is accepted as development infrastructure, and D05 Pass 3 general infrastructure development is closed. This is not approval for held-out evaluation or scientific model experiments.
+
+| ID | Decision | Register effect |
+|---|---|---|
+| P37-D1 | Seatbelt is conditionally accepted as the development-host isolation mechanism. Its suitability for the actual inference backend must be verified separately. | UR05, BACKEND: open for the backend |
+| P37-D2 | The UR05 remainder is to be resolved in Pass 4 by separating the entire public execution pipeline, including transformations and verification, from the protected evaluation environment with an enforced runtime boundary. | UR05: open |
+| P37-D3 | `A01-BINDING-1.1` is accepted as infrastructure only. Backend integration is pending model selection. | LM-BIND, MODEL, BACKEND: open |
+| P37-D4 | **New requirement INPUT-INTEGRITY (Pass 4):** before execution or resume, verify the actual dataset documents, contract contents, representation configurations and model artifacts against their approved hashes. | INPUT-INTEGRITY: Experimental work required |
+| P37-D5 | Cold-start measurements are preserved. Warm persistent-worker execution for actual models is to be prepared, subject to state-reset, isolation and termination requirements. | WARM-WORKER: Experimental work required |
+| P37-D6 | Human semantic review, UR10 and independent verifier/scoring review remain outstanding. | T0-SEM, UR10, IND-REV: open |
+| P37-D7 | Every unresolved item above stays in this register. | — |
+| P37-D8 | The single full-suite stall (P3_7_REPORT §3) is preserved as an unresolved reproducibility observation. It has **not** been diagnosed. | REPRO-STALL: open observation |
