@@ -1,0 +1,9 @@
+== human review packet currency
+review packet up to date
+exit=0
+== decision values in HUMAN_REVIEW_PACKET.md (table cells and 'Decision:' lines; ACCEPT/CORRECTION_REQUIRED/UNCERTAIN expected 0)
+ 148 NOT_REVIEWED
+== P4.1-R1 supplement: items marked 'review decision: NOT_REVIEWED' (4 examples + 2 mixed checks)
+6
+== P4.1-R1 supplement: any other decision value (expected 0)
+0

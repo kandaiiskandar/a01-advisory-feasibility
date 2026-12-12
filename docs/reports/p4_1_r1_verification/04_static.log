@@ -1,0 +1,10 @@
+== rerun at bea5249 after the mypy fix (scripts/run_p4_1_r1_rescore.py only; not imported by any test)
+== ruff check
+All checks passed!
+exit=0
+== ruff format --check
+187 files already formatted
+exit=0
+== mypy (strict; src, scripts, tests per pyproject)
+Success: no issues found in 178 source files
+exit=0

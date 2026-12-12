@@ -1,0 +1,59 @@
+== verify_source_integrity
+OK    ACCEPTANCE_CRITERIA.md  [OK]
+OK    AGENTS.md  [OK]
+OK    CLAUDE.md  [OK]
+OK    IMPLEMENTATION_PLAN.md  [OK]
+OK    README.md  [OK]
+OK    RESEARCH_CONTEXT.md  [OK]
+OK    SOURCE_REGISTER.md  [OK]
+OK    docs/implementation/DECISION_REGISTER.md  [OK]
+OK    docs/implementation/KNOWN_LIMITATIONS.md  [OK]
+OK    docs/implementation/TRACEABILITY_MATRIX.md  [OK]
+OK    docs/prior_research/AAI2026_DATASET_PROVENANCE.md  [OK]
+OK    docs/prior_research/AAI2026_RESEARCH_CONTEXT.md  [OK]
+OK    docs/research/D01_LITERATURE_FINDINGS.md  [OK]
+OK    docs/research/D02_MATHEMATICAL_FOUNDATIONS.md  [OK]
+OK    docs/research/D03_CAPABILITY_VERIFICATION.md  [OK]
+OK    docs/research/D04_FORMAL_SPECIFICATION.md  [OK]
+OK    docs/research/D05_PASS_1_ADVISORY_TASK.md  [OK]
+OK    docs/research/D05_PASS_2_DATASET_DESIGN.md  [OK]
+OK    docs/research/D05_PASS_3_IMPLEMENTATION.md  [OK]
+OK    references/P01-P05/A_further_study_on_simplification_of_decision_tables.pdf  [OK]
+OK    references/P01-P05/abel20a.pdf  [OK]
+OK    references/P01-P05/liu2017robust.pdf  [OK]
+OK    references/P01-P05/poli23a.pdf  [OK]
+OK    references/P06-P10/2023.findings-emnlp.828.pdf  [OK]
+OK    references/P06-P10/2024.findings-naacl.264.pdf  [OK]
+OK    references/P06-P10/2406.18665v4.pdf  [OK]
+OK    references/P06-P10/2504.03635v5.pdf  [OK]
+OK    references/P06-P10/2602.03814v2.pdf  [OK]
+28 entries, 28 passed, 0 failed
+exit=0
+== shasum -a 256 -c MANIFEST.sha256
+0
+exit=0
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_1_R1.sha256 (13 entries)
+exit=0
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_2.sha256 (30 entries)
+exit=0
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_3.sha256 (40 entries)
+exit=0
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_4.sha256 (55 entries)
+exit=0
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_5.sha256 (47 entries)
+exit=0
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_6.sha256 (53 entries)
+exit=0
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS_P3_7.sha256 (62 entries)
+exit=0
+== shasum -a 256 -c docs/implementation/HISTORICAL_ARTIFACTS.sha256 (17 entries)
+exit=0
+== git diff --stat vs 2846309 (P3.7 accepted) over frozen inputs: V1.0 originals, MANIFEST.sha256, HISTORICAL_ARTIFACTS*.sha256 up to P3_6, v0.1 representation configs and every other config, fixtures, schema history p3_1..p3_6, Amendments 001-009, P3.0-P3.7 reports, plans, logs and examples, data, reference_oracle, contracts, domain, baselines, the production evaluator
+(empty above = unchanged)
+== git diff --stat vs de47efd (P4.1) over the P4.1 audit records
+(empty above = unchanged)
+== frozen contract literals still present (RUN-1.0 render/reason; DELIVERED origin two-valued; metrics/scoring 1.0)
+src/a01/verification/records.py:149:    reason_register: Literal["A01-REASON-1.0"] = "A01-REASON-1.0"
+src/a01/verification/records.py:150:    render_version: Literal["A01-RENDER-1.0"] = "A01-RENDER-1.0"
+src/a01/evaluation/metrics.py:28:METRIC_REGISTRY_VERSION = "A01-METRICS-1.0"
+src/a01/evaluation/scoring.py:39:SCORING_VERSION = "A01-SCORING-1.0"

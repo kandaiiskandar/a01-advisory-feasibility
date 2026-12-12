@@ -1,0 +1,14 @@
+== representations development, representation version 0.1 (35 smoke + 1 fixture; preservation, leakage, determinism)
+exit=0
+representation_versions ['0.1.0'] smoke 35 fixtures 1 problems 0 case_hash_stable 36 t3_retains_t2 36
+T0 defects {} payload_characters {'max': 17745, 'median': 15683, 'min': 14210}
+T1 defects {} payload_characters {'max': 26015, 'median': 22749, 'min': 20420}
+T2 defects {} payload_characters {'max': 23563, 'median': 20570, 'min': 18304}
+T3 defects {} payload_characters {'max': 27445, 'median': 22248, 'min': 18532}
+== representations development, representation version 0.2 (35 smoke + 1 fixture; preservation, leakage, determinism)
+exit=0
+representation_versions ['0.2.0'] smoke 35 fixtures 1 problems 0 case_hash_stable 36 t3_retains_t2 36
+T0 defects {} payload_characters {'max': 19395, 'median': 17333, 'min': 15860}
+T1 defects {} payload_characters {'max': 27665, 'median': 24399, 'min': 22070}
+T2 defects {} payload_characters {'max': 25213, 'median': 22220, 'min': 19954}
+T3 defects {} payload_characters {'max': 29095, 'median': 23898, 'min': 20182}
