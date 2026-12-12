@@ -139,3 +139,15 @@ Status changes only; earlier rows are not edited.
 | PILOT-DEP | **NEW, OPEN (Pass 4).** Pilot generation must make every trip-authorizing candidate depart strictly after the simulated delivery instant. Rerun `A01-DELIVERY-AUDIT-1.0` on the pilot | A008 §2 |
 | Pass 4 | OPEN: model selection and manifests; per-model tokenizer and chat template; benchmark host and target edge profile; invocation policy; inference configuration; earlier A005–A007 items | A008 §§6, 12, 13 |
 | HIST/DOM | Still BLOCKED pending source data and domain validation | unchanged |
+
+## P3.7 update (December 2026)
+
+| ID | Status | Basis |
+|---|---|---|
+| UR05 | **Solver isolation IMPLEMENTED and audited on the macOS dev host** (17/17 denied, 3/3 allowed, negative control detected). **OPEN** for OS isolation of the transformation and verifier steps, for a repeat of the audit on the benchmark host, and for any LM backend profile | A009 §5–6 |
+| LM-BIND | **Infrastructure IMPLEMENTED** (`A01-BINDING-1.1`, artificial manifests only). Real execution blocked until a researcher approval (Pass 4) | A009 §8 |
+| T0-SEM | Software implemented; **human review OPEN** (packet prepared, NOT_REVIEWED) | A009 §13 |
+| UR10 | **OPEN** (packet §3–4, §8) | A009 §13 |
+| PILOT-DEP | **OPEN (Pass 4)**; the delivery audit must be rerun on the pilot | A009 §1 |
+| Pass 4 | OPEN; see `PASS_4_READINESS_REGISTER.md` | A009 §14 |
+| HIST/DOM | Still BLOCKED pending source data and domain validation | unchanged |

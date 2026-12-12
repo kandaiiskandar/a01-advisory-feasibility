@@ -177,6 +177,15 @@ def test_missing_contradictory_or_unapproved_configurations_are_rejected(
         bind_lm(**_kwargs(**update))
 
 
+def test_artificial_binding_test_cannot_carry_an_approval() -> None:
+    art = _manifest()
+    approval = ModelApproval(manifest_id=art.manifest_id, manifest_sha256=sha256_of(art),
+                             scientific_configuration_id="SCI-1", approved_by="researcher",
+                             approval_reference="test only")  # fmt: skip
+    with pytest.raises(ValidationError, match="artificial, unapproved manifest"):
+        bind_lm(**_kwargs(approval=approval))
+
+
 def test_mock_template_prompt_cannot_be_bound() -> None:
     kw = _kwargs()
     kw["prompt"] = kw["prompt"].model_copy(

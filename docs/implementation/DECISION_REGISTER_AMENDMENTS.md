@@ -152,3 +152,18 @@ The researcher's decisions are recorded in full in `amendments/AMENDMENT_004_DAT
 | DR95 | Run record `A01-RUN-1.1` embeds the frozen 1.0 objects. The content hash excludes measurements. A LANGUAGE_MODEL adapter cannot be bound (frozen `A01-BINDING-1.0`). | A008 R8-04, R8-05. Status: implemented. |
 | DR96 | Resource metric register `A01-RESOURCE-METRICS-1.0` (RES00–RES33). Nearest-rank median and p95. No hypothesis tests or sufficiency claims. `A01-METRICS-1.0` is unchanged. | A008 §17, R8-06–R8-08; `METRIC_REGISTER.md` §7. Status: implemented. |
 | DR97 | P3.5 records frozen in `HISTORICAL_ARTIFACTS_P3_5.sha256` (47 entries, incl. `schemas/history/p3_5/`, 20 schemas). Six new schemas. | A008; P3.6 plan. Status: implemented. |
+
+## P3.7 (December 2026; Amendment 009)
+
+| ID | Decision | Basis and status |
+|---|---|---|
+| DR98 | A008 accepted with qualifications: human T0 review, independent review and UR10 remain open; mutation testing is not human validation; the pilot departure constraint is recorded and the delivery audit must be rerun on the pilot. | A009 §1. Status: recorded. |
+| DR99 | Two artifact identities: `content_hash` (excludes measurements) and `artifact_sha256` over the whole stored artifact, including measurements and the worker report (`A01-EXEC-ARTIFACT-1.0`; the label `A01-ARTIFACT-1.0` stays with the A004 manifest). | A009 §2, R8-05. Status: implemented. |
+| DR100 | Memory measures are kept separate and never summed: orchestrator absolute baseline and sampled peak, per-attempt increment (RES33), process-lifetime HWM, children, solver-worker HWM, cold/warm; accelerator not measured. | A009 §3, R8-07. Status: implemented (worker HWM new). |
+| DR101 | Solver isolation `A01-ISOLATION-1.0`: macOS Seatbelt deny-by-default profile, staged approved code, own input and output only, no network, interpreter-only exec, minimal environment; runtime audit with 17 denial probes, 3 positive controls and a misconfiguration negative control. Unavailable means not passed. | A009 §5–6; `RUNTIME_ISOLATION_PROTOCOL.md`. Status: implemented for the solver; transformation/verifier OS isolation open. |
+| DR102 | Process protocol `A01-WORKER-1.0`: one worker per attempt, process-group SIGTERM then SIGKILL, descendants killed, reaped, survivors counted, bounded I/O, no reuse, no retries, no late output, synchronous finalization on cancel. | A009 §7; `PROCESS_EXECUTION_PROTOCOL.md`. Status: implemented. |
+| DR103 | `A01-BINDING-1.1` for language models, with execution classes ARTIFICIAL_BINDING_TEST and APPROVED_MODEL_EXECUTION; an approval registry gate refuses all real execution (the registry is empty). `A01-BINDING-1.0` is unchanged. | A009 §8; `LM_BINDING_SPECIFICATION.md`. Status: implemented (artificial only). |
+| DR104 | Runner `A01-RUNNER-1.0` and configuration `A01-EXPERIMENT-CONFIG-1.0`: development splits and B0/mocks only, deterministic schedule, append-only sealed attempts, resume without retry, explicit reruns as new attempts, duplicate and configuration-change refusal. | A009 §9; `EXPERIMENT_RUNNER_SPECIFICATION.md`. Status: implemented. |
+| DR105 | Execution manifest, solver-visible manifest and protected evaluation manifest with an ordered audit trail; evaluation only after verified finalization; references only through a caller-supplied provider; no back-flow. | A009 §10–11. Status: implemented. |
+| DR106 | Human review packet generated from committed sources, with every item NOT_REVIEWED; Pass 4 readiness register with explicit statuses and no defaults. | A009 §13–14. Status: implemented. |
+| DR107 | P3.6 records frozen in `HISTORICAL_ARTIFACTS_P3_6.sha256` (53 entries, including `schemas/history/p3_6/`, 26 schemas). Four new schemas. | A009. Status: implemented. |

@@ -147,3 +147,16 @@ Base commit `852e795`. Decisions: A002, A003. Results were run in a fresh uv env
 | P36-09 | A008 §§13–14 policies and failures | `verification/execution.py`; `EXECUTION_POLICY_REGISTER.md` | `test_execution_attempts.py`; mutants X3–X6, X8, X10 | see P3.6 report |
 | P36-10 | A008 §17 resource metrics | `evaluation/resource_metrics.py`; `METRIC_REGISTER.md` §7 | `test_resource_metrics.py`; mutants R1–R3 | see P3.6 report |
 | P36-11 | A008 §18 development run and freeze | `scripts/run_execution_development.py`; `HISTORICAL_ARTIFACTS_P3_5.sha256` | `test_execution_development.py`; `test_historical_artifacts.py` | see P3.6 report |
+
+## P3.7 (Amendment 009)
+
+| ID | Requirement | Implementation | Verification | Result |
+|---|---|---|---|---|
+| P37-01 | A009 §2 R8-05 artifact integrity | `experiments/artifacts.py` | tamper tests (memory, timing, worker report, identity, content) | see P3.7 report |
+| P37-02 | A009 §3 R8-07 memory | `adapters/resources.py` (unchanged), `worker_report.worker_hwm_bytes` | isolated B0 test; A009 §3 table | see P3.7 report |
+| P37-03 | A009 §5–6 UR05 solver isolation | `experiments/isolation.py`, `worker_main.py` | `test_isolated_execution.py` (denial, positive, negative control) | see P3.7 report |
+| P37-04 | A009 §7 process execution | `WorkerProcess`, `IsolatedWorkerAdapter` | non-cooperative, partial, OOM, flood, cleanup, cold-reload tests | see P3.7 report |
+| P37-05 | A009 §8 LM binding 1.1 | `experiments/lm_binding.py` | `test_artifacts_and_lm_binding.py` | see P3.7 report |
+| P37-06 | A009 §9–12 runner, manifests, evaluation boundary, scenarios | `experiments/runner.py` | `test_experiment_runner.py` | see P3.7 report |
+| P37-07 | A009 §13 review packet | `scripts/build_human_review_packet.py` | `test_human_review_packet.py` | see P3.7 report |
+| P37-08 | A009 §15 LK10 text; P3.6 freeze | leakage test; `HISTORICAL_ARTIFACTS_P3_6.sha256` | `test_historical_artifacts.py` | see P3.7 report |

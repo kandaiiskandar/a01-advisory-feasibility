@@ -126,3 +126,10 @@ These remain static and in-process controls. §3 applies unchanged: runtime isol
   - `measure_child_process` (child launch with its own high-water mark and exit code).
   - The adapter lifecycle (load / generate / cancel / close), which can be placed behind a process boundary.
   - No runtime isolation is implemented or claimed. §3 still applies: UR05 is required before any held-out evaluation.
+
+## P3.7 addendum (A009 §5): runtime isolation
+
+- Solvers can run in a Seatbelt-sandboxed worker (`RUNTIME_ISOLATION_PROTOCOL.md`). The worker stage contains only `domain`, `contracts`, `baselines`, `representations` and `adapters`. The `evaluation`, `verification`, `experiments` and `generators` packages, the oracle, data, configs and the repository are absent and unreadable.
+- A runtime audit from inside the sandbox denies the protected reference, administrative metadata, generation configuration, a planted canary, the oracle and evaluation imports, the repository, traversal and symlink escapes, environment secrets, host files, the network, other attempts' outputs, writes outside the attempt's output, and exec. Positive controls pass, and the misconfiguration control is detected.
+- `a01.experiments` is the only package allowed to import `a01.evaluation`, and only for evaluation after verified finalization. Nothing imports `a01.experiments`. `worker_main.py` may not import verification.
+- Still open: OS isolation of the transformation and verifier steps (§3 continues to apply for those).

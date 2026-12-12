@@ -32,3 +32,6 @@ Full suite 2701 passed, 1 skipped (LK10); ruff and mypy clean. One earlier full-
 single failure that did not reproduce in two reruns (its test was not captured): treat as a
 possible intermittent failure, most likely in the timing-sensitive isolated-execution tests,
 to be investigated first on resume.
+
+## Resolution (after resumption)
+P3.7 was completed after this checkpoint; see `P3_7_REPORT.md`. The intermittent failure was traced to a test defect (a stray-process check matching shell command text) and fixed (report section 4.7).

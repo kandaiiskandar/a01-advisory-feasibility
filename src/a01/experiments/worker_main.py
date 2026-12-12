@@ -101,10 +101,12 @@ def main() -> None:
     if solver == "fixture:probe":
         print(json.dumps(_probe(req["targets"]), sort_keys=True))
         return
-    if solver == "fixture:noncooperative":
+    if solver in ("fixture:noncooperative", "fixture:noncooperative_escape"):
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         if os.fork() == 0:  # a descendant that also ignores cancellation
             signal.signal(signal.SIGTERM, signal.SIG_IGN)
+            if solver.endswith("_escape"):
+                os.setsid()  # leaves the worker's process group: a group kill misses it
             while True:
                 time.sleep(1)
         sys.stdout.write('{"schema_version": "A01-PRO')

@@ -65,3 +65,14 @@ Supplements `KNOWN_LIMITATIONS.md` V1.0, which remains byte-identical (DR17). En
     - Human review has not been performed (T0_SEMANTIC_REVIEW.md §6).
 39. **Delivery-eligibility consistency is shown on smoke_v1 and fixtures only.** The pilot must be audited before Pass 4.
 40. **Language models cannot be bound yet.** The frozen binding admits B0 and scripted mocks only. A versioned binding is required before any model execution.
+
+## P3.7 (Amendment 009)
+
+41. **Isolation is verified on one macOS host only.** Seatbelt (`sandbox-exec`) is deprecated by Apple, and there is no Linux or Windows implementation. Elsewhere, isolated execution is refused (UNAVAILABLE). The benchmark host must repeat the audit.
+42. **Metadata is visible inside the sandbox.** File metadata and the root directory entry are readable, so the existence of paths can be probed. Protected content is not readable.
+43. **The transformation and the verifier are not OS-isolated.** They run in the orchestrator. Static boundaries and evaluation ordering protect references there; UR05 stays open for this part.
+44. **Isolated attempts are always cold.** Each attempt spawns a new interpreter, so spawn and import costs are included in worker wall time and are not comparable with in-process warm attempts.
+45. **A descendant could escape the individual kill.** One created between the descendant snapshot and the group kill might not be killed individually. This was not observed, and it is confined by the inherited profile. No CPU or memory caps are enforced by the profile.
+46. **The LM binding is tested with artificial manifests only.** No real manifest, tokenizer or chat template has been bound.
+47. **Runner evidence is development evidence only.** Fixtures and smoke data with B0 and mocks; not evidence for H1–H6.
+48. **The review packet is unreviewed.** No item has been reviewed by a human.

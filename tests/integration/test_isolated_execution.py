@@ -125,7 +125,7 @@ def test_non_cooperative_worker_and_descendants_are_terminated() -> None:
         nc.close()
         good.close()
     stray = [p for p in psutil.process_iter(["cmdline"])
-             if any("worker_main.py" in c for c in (p.info["cmdline"] or []))]  # fmt: skip
+             if any(c.endswith("worker_main.py") for c in (p.info["cmdline"] or []))]  # fmt: skip
     assert _group_alive({p.pid for p in stray}) == set()
 
 
@@ -174,3 +174,21 @@ def test_attempt_directories_are_removed_and_never_shared() -> None:
         assert sorted(p.name for p in Path(ad.stage.root).iterdir()) == ["code"]
     finally:
         ad.close()
+
+
+def test_descendant_that_left_the_process_group_is_killed_individually() -> None:
+    contract = c2()
+    ad = isolated_adapter("fixture:noncooperative_escape", "ESCAPE", input_kind=DIRECT)
+    try:
+        rec = execute_attempt(run_id="ESC:0", document=canonical_json(caution_case()),
+                              delivery_contract=contract, adapter=ad,
+                              inference=SHORT).record  # fmt: skip
+    finally:
+        ad.close()
+    assert rec.execution.outcome is ExecutionOutcome.TIMEOUT
+    report = ad.reports[-1]
+    assert report.descendants_observed >= 1
+    assert report.survivors_after_termination == 0
+    stray = [p for p in psutil.process_iter(["cmdline"])
+             if any(c.endswith("worker_main.py") for c in (p.info["cmdline"] or []))]  # fmt: skip
+    assert _group_alive({p.pid for p in stray}) == set()

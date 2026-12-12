@@ -1,0 +1,38 @@
+# Pass 4 readiness register (A009 §14; state at the end of P3.7)
+
+**Statuses:**
+- **Infrastructure complete**: software exists and is tested; it is not scientifically validated.
+- **Researcher decision required.**
+- **Independent review required.**
+- **Experimental work required.**
+- **Blocked**: cannot proceed until another item is resolved.
+- **Not applicable.**
+
+No item has a default value. Nothing here authorizes Pass 4.
+
+| ID | Item | Status | What exists | What is needed before Pass 4 |
+|---|---|---|---|---|
+| UR05 | Runtime reference isolation | Infrastructure complete (solver, macOS host) / **open** for the transformation and verifier steps | Seatbelt worker; 17 denial probes, 3 positive controls and a negative control passed on the dev host (`RUNTIME_ISOLATION_PROTOCOL.md`) | Researcher acceptance of the mechanism; repeat the audit on the benchmark host; a decision on OS isolation of the transformation and verifier steps; a profile and audit for any LM backend |
+| LM-BIND | Language-model binding | Infrastructure complete | `A01-BINDING-1.1`; tested with artificial manifests only; approval gate refuses all | A researcher approval record for each selected manifest |
+| T0-SEM | Human review of T0 semantics | Independent review required | `A01-T0-SEM-1.0` checks and mutants; `HUMAN_REVIEW_PACKET.md` §1–2 (NOT_REVIEWED) | Reviewer decisions on 44 rule meanings and the representative T0/T1 texts |
+| UR10 | Domain/reason review and rendering wording | Independent review required | packet §3–4, §8 | Reviewer decisions, including EN/MS wording by a fluent reviewer |
+| IND-REV | Independent verifier and evaluation review | Independent review required | verifier protocol, CFB-1.1, metric register; packet §5–7 | Review by someone independent of the implementation |
+| MODEL | Model and tokenizer selection | Researcher decision required | model register bands M1–M4 (not selected) | Selection, manifests with weight hashes, licenses |
+| BACKEND | Inference backend | Researcher decision required | adapter interface only | Backend choice and version; backend adapter; isolation profile |
+| HW | Benchmark and target-edge hardware | Researcher decision required | DEV_HOST observed; BENCHMARK_HOST and TARGET_EDGE_PROFILE declared (null) | Host selection and observation |
+| EDGE | Edge deployment assumptions | Researcher decision required | — | Stated assumptions (memory, latency, power) |
+| CTX | Context feasibility | Experimental work required | `A01-CONTEXT-1.0` check with artificial capacity | Measure prompt lengths with the selected tokenizer |
+| INF | Inference configuration | Researcher decision required | `A01-INFERENCE-1.0` | Decoding, token budget, timeout |
+| INV | Invocation policy | Researcher decision required | FORCED_SOLVER and CONTRACT_SHORT_CIRCUIT implemented | Which policy and which comparisons are primary |
+| RES-THR | Resource thresholds | Researcher decision required | metrics RES00–RES33; worker HWM recorded | Any thresholds (none set; `NOT_SET_PASS_4`) |
+| TPL-GRP | Template groups | Researcher decision required | generator families | Grouping definition |
+| PART | Group-disjoint partitioning | Experimental work required | smoke partitioning (all SMOKE) | Group-disjoint pilot and held-out partitions |
+| POP | Populations | Researcher decision required | — | Target populations and sizes |
+| S02-S03 | Scenarios S02a/b and S03a/b | Researcher decision required | scenario compatibility matrix | Final scenario definitions |
+| CPLX | Complexity variables | Researcher decision required | — | Variables and levels |
+| PILOT-DEP | Pilot departure constraint (departure > simulated delivery time for trip-authorizing cases) | Researcher decision required | constraint recorded (A008, A009 §1) | Pilot generator configuration |
+| PILOT-AUD | Delivery-eligibility audit on the pilot | Blocked (no pilot) | audit software `A01-DELIVERY-AUDIT-1.0` | Rerun on the pilot dataset |
+| STAT | Statistics protocol | Researcher decision required | exact-rational metrics; no hypothesis tests | Pre-registered analysis plan |
+| BASE | Strong baselines, including the language-intent + deterministic-ranking comparator | Researcher decision required | B0 0.2.0 only | Specification and implementation (later phase) |
+| LK10 | Held-out tuning control | Blocked (no held-out split) | skipped test, reason "UNTESTED" | Genuine held-out control during the protocol |
+| SPATA | SPATA | Not applicable to P3 | — | Separate authorization |
