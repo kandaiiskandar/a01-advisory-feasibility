@@ -27,6 +27,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 import run_experiment_development as edev  # noqa: E402
 import run_verification_development as vdev  # noqa: E402
+from a01.domain.case import AdvisoryCase  # noqa: E402
 from a01.domain.reference import ReferenceRecordV11  # noqa: E402
 from a01.evaluation.metrics import METRIC_REGISTRY_VERSION, compute_all  # noqa: E402
 from a01.evaluation.metrics_v11 import (  # noqa: E402
@@ -76,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     for art in arts:
         cid = art.identity.request_id
         if cid not in refs:
-            case = vdev.AdvisoryCase.model_validate_json(data[cid][0])
+            case = AdvisoryCase.model_validate_json(data[cid][0])
             refs[cid] = vdev.references(case, data[cid][1], c2, c1)[0]
 
     old: list[tuple[Any, RunScore]] = []
