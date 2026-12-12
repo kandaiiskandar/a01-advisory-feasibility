@@ -34,3 +34,14 @@ Supplements `KNOWN_LIMITATIONS.md` V1.0, which remains byte-identical (DR17). En
 22. **Smoke preservation is trivially clean.** On smoke_v1 the production and oracle admissible sets agree (41/0 audit), so T2/T3 show no false restriction, utility loss or loss of representability. These outcomes are exercised only with hand-written reference views. The property test generates many empty-set cases (about 70 % at the default budget).
 23. **Same-implementer independence (again).** The derived-value recomputation, coverage mapping and reference-view conversion were written by the implementer of the transformations. Agreement cannot exclude a shared misreading of D04/D05.
 24. **Instructions are provisional.** The common instruction text is a first version. It has not been tested with any model and states only provisional output semantics. The final output schema and verifier are P3.5.
+
+## P3.5 (December 2026)
+
+25. **No model was run.** The verifier, renderer and evaluation engine were exercised with B0 and scripted mocks only. Nothing shows how often any model emits valid, admissible or useful proposals (H1–H6 untested).
+26. **T0 semantic equivalence not established** (A007 clarification A). P3.4 T0 coverage is structural coverage and value presence only. Relation-sensitive narrative tests and a semantic review are required before any experiment.
+27. **Synthetic expiry.** `SYN-EXPIRY/1` derives expiry from the case's own evidence validity intervals and trip departure. It is a declared synthetic semantic, not an operational validity rule, and invents no threshold.
+28. **Same-implementer independence (verifier and scorer).** The verifier, reason predicates, scorer and oracle comparison were written by the same implementer. Agreement on smoke_v1 and in property tests cannot exclude a shared misreading of D04/D05.
+29. **Semantic reason claims are unverifiable at delivery.** They are withheld from delivery and checked only offline against the protected reference (MET09b). Reason grounding (MET09a) is low by construction for a solver that emits semantic codes (B0 24/57 on smoke).
+30. **Rendering is template-bound.** UR11-A is enforced by construction for the seven templates; there is no verification of free natural-language advice. The Malay template text has no native-speaker review (UR10).
+31. **Smoke results are trivially clean for delivery soundness.** Production and oracle C(e) agree on smoke_v1, so zero delivered violations there shows consistency of the verifier with the oracle on in-distribution synthetic data, not robustness.
+32. **Static isolation only.** Verification isolation is an import allowlist plus in-process negative controls. Runtime isolation (UR05) remains open and blocking for held-out work.

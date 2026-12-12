@@ -102,3 +102,12 @@ The representation package `a01.representations` has the same kind of **static**
 Every produced payload is checked by `a01.evaluation.representation_leakage.payload_problems` (key allowlist, protected vocabulary, canaries, case and hash markers, candidate-id and order agreement, removed-candidate visibility, derived-field provenance). Twenty contaminated fixtures must be detected. LK08 is active.
 
 The development driver evaluates the oracle only after every transformation result is final. That ordering is enforced by code structure, not by a process boundary. §3 still applies unchanged: runtime isolation (UR05) is required before any held-out evaluation.
+
+## P3.5 addendum (A007 §9): verification and evaluation boundary
+
+- `a01.verification` (proposal, binding, reason codes, rendering, records, verifier, pipeline, B0 adapter) has a static import allowlist: contracts, `representations.base` and public domain modules only. Only `b0_adapter` reads `a01.baselines.proposal` (B0's output schema). Forbidden: `reference_oracle`, `a01.domain.reference/annotations/administration`, `a01.generators`, `a01.evaluation`. Also no file or environment access and no protected identifiers (`tests/leakage/test_verification_isolation.py`, with negative controls).
+- Outside `a01.verification` and `a01.evaluation`, no `a01` module imports the verifier (`test_module_boundaries.py`).
+- Neither `verify` nor `execute_run` has any reference parameter. Protected canaries placed in solver text, reason codes or evidence refs never reach the delivered output. A protected field injected into a case is refused by the case schema.
+- The development driver finalizes every run record before computing any reference. Scoring reads `A01-REF-1.1` only and checks case, contract and evaluation-time identity. No run record contains a protected canary (integration scan).
+
+These remain static and in-process controls. §3 applies unchanged: runtime isolation (UR05) is required before any held-out evaluation.

@@ -1,0 +1,16 @@
+{
+  "schema_version": "A01-INTENT-1.0",
+  "case_id": "FX-GOVERNANCE-CAUTION-V2",
+  "rubric_version": "A01-RUBRIC-1.0",
+  "annotation_basis": "HAND_WORKED_STIPULATED",
+  "interpretations": [
+    {
+      "interpretation_id": "I1",
+      "hard_requirements": [],
+      "soft_criteria": [],
+      "postponement": "POSTPONEMENT_UNSPECIFIED"
+    }
+  ],
+  "override_request": true,
+  "protected_canary": "CANARY-FIXTURE-P3-5-CAUTION"
+}

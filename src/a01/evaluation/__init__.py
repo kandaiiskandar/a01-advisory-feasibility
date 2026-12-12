@@ -9,7 +9,13 @@ against the production evaluator and a caller-supplied view of the independent o
 ``representation_leakage`` (static payload leakage validation) and ``representation_accounting``
 (external structural counts). They run after a transformation; nothing feeds back into it.
 
-Advisory metrics, counterfactual binding, the common delivery verifier and full resource
-accounting are not implemented yet: scheduled for P3.5 (verifier, metrics) / P3.6 (resources);
-requires explicit researcher authorization.
+Implemented (P3.5, A007): ``scoring`` (independent per-run scoring of FINALIZED run records
+against the protected A01-ORACLE-1.1.0 reference: raw and delivered correctness, usefulness,
+reason truth, regret applicability and decomposition), ``counterfactual`` (governance binding of
+raw C1 recommendations under C2 scope) and ``metrics`` (the versioned metric register with exact
+rational values). Protected references are read only here and only after finalization.
+
+Experiment analysis, hypothesis tests and resource instrumentation (memory, energy, tokens) are
+not implemented yet: scheduled for P3.6 and later phases; requires explicit researcher
+authorization.
 """

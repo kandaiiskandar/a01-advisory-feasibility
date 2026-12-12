@@ -15,6 +15,11 @@
 * P3.4 (A006 section 14): ``a01.representations`` is now implemented and is no longer a
   later-phase package; its own import allowlist is checked in
   tests/leakage/test_representation_isolation.py. ``a01.evaluation`` may import it.
+* P3.5 (A007 section 9): ``a01.verification`` is now implemented and is no longer a later-phase
+  package; its allowlist (no protected, administrative, generator, evaluation or oracle import;
+  only ``b0_adapter`` reads the B0 output schema) is in
+  tests/leakage/test_verification_isolation.py. Only ``a01.evaluation`` may import both
+  ``a01.verification`` and the protected reference schemas.
 These are static checks. They do NOT establish runtime isolation (A004/DS-07).
 """
 
@@ -52,7 +57,6 @@ PROTECTED = {
 ORACLE = ROOT / "reference_oracle"
 GENERATORS = sorted((SRC / "generators").glob("*.py"))
 LATER_PHASES = {
-    "a01.verification",
     "a01.adapters",
     "a01.evaluation",
     "a01.experiments",
@@ -127,13 +131,22 @@ def test_contract_code_never_reads_system_clock(path: Path) -> None:
     assert _clock_violations(path) == []
 
 
+@pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")), ids=lambda p: str(p.relative_to(SRC)))
+def test_only_evaluation_imports_the_verifier(path: Path) -> None:
+    """P3.5: solver-facing code (domain, contracts, baselines, representations, generators)
+    never imports the verifier; only verification itself and evaluation do."""
+    if path.parent.name in {"verification", "evaluation"}:
+        return
+    assert _matches(_imports(path), {"a01.verification"}) == set()
+
+
 def test_boundary_checker_detects_a_violation(tmp_path: Path) -> None:
     """Negative control for the AST checks above."""
     bad = tmp_path / "bad.py"
     bad.write_text(
         "from a01.domain.annotations import AdmissibilityAnnotation\n"
         "from a01.domain.reference import ReferenceRecord\n"
-        "import a01.verification.delivery\nimport reference_oracle.exhaustive\n"
+        "import a01.adapters.model\nimport reference_oracle.exhaustive\n"
         "from datetime import datetime\nx = datetime.now()\n",
         encoding="utf-8",
     )

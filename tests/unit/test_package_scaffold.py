@@ -19,10 +19,10 @@ IMPLEMENTED_SUBPACKAGES = (
     "generators",
     "baselines",
     "representations",
-)  # P3.1-P3.4
-PARTIAL_SUBPACKAGES = ("evaluation",)  # P3.3-P3.4: diagnostics, preservation, leakage only
-PLANNED_SUBPACKAGES = (
     "verification",
+)  # P3.1-P3.5
+PARTIAL_SUBPACKAGES = ("evaluation",)  # P3.3-P3.5: no experiment analysis or statistics yet
+PLANNED_SUBPACKAGES = (
     "adapters",
     "experiments",
 )

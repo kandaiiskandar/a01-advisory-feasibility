@@ -114,3 +114,20 @@ Base commit `852e795`. Decisions: A002, A003. Results were run in a fresh uv env
 | P34-07 | A006 §13 accounting | `operations.py`, `evaluation/representation_accounting.py`, `Measurement` | unit accounting-role test; smoke summary | pass |
 | P34-08 | A006 §14 leakage, LK08 | `evaluation/representation_leakage.py` | `tests/leakage/test_representation_isolation.py` (56: allowlist, no I/O, identifiers, 17 + 3 contaminations); LK08 activated in `test_public_export_isolation.py`; `test_module_boundaries.py` | pass (static; UR05 open) |
 | P34-09 | Freeze P3.3, preserve history | `HISTORICAL_ARTIFACTS_P3_3.sha256` (40); `schemas/history/p3_3/` | `test_historical_artifacts.py` (105); `shasum -c` on all five manifests; `verify_source_integrity.py` | pass |
+
+## P3.5 (December 2026; Amendment 007)
+
+| ID | Requirement | Implementation | Verification | Result |
+|---|---|---|---|---|
+| P35-01 | A007 §§2–3 common schema, parser, binding, B0 adapter | `verification/proposal.py`, `binding.py`, `b0_adapter.py`; 3 schemas | `tests/unit/verification/test_proposal_parsing.py`, `test_b0_adapter.py`; schema tests; parser property; mutants V18–V19 | see P3.5 report |
+| P35-02 | A007 §4 verifier V01–V16, expiry | `verification/verifier.py` | `test_verifier.py` (VT01–VT08 and binding, mapping, evidence, OOD, expiry); verifier soundness property vs oracle; mutants V1–V13 | see P3.5 report |
+| P35-03 | A007 §5 raw output and interventions | `records.py`, `pipeline.py` | `test_pipeline.py` (raw unchanged, immutability, hash); integration interception | see P3.5 report |
+| P35-04 | A007 §6 UR11 reason register | `reason_codes.py`; `REASON_CODE_REGISTER.md` | `test_reason_codes.py`; mutants V14–V15 | see P3.5 report |
+| P35-05 | A007 §7 UR11-A rendering | `rendering.py`; `SCOPE_PRESERVING_RENDERING.md` | `test_rendering.py` (7 templates, CAUTION, EN/MS); mutants V16–V17 | see P3.5 report |
+| P35-06 | A007 §8 rejection policy | `verifier.py`, `records.py`; `VERIFIER_PROTOCOL.md` §5 | `test_verifier.py`; integration scripted failures | see P3.5 report |
+| P35-07 | A007 §9 evaluation boundary | `evaluation/scoring.py`; `tests/leakage/test_verification_isolation.py`; `test_module_boundaries.py` | allowlist, no I/O, identifiers, negative controls, canary scan; mutant V13 | see P3.5 report |
+| P35-08 | A007 §§10–11, 14 metrics | `evaluation/metrics.py`; `METRIC_REGISTER.md` | `test_metrics.py`; mutants E6, E7, E10 | see P3.5 report |
+| P35-09 | A007 §12 counterfactual binding | `evaluation/counterfactual.py`; protocol doc | `test_counterfactual.py` (hand-derived G1–G8, C1/C3); mutant E8 | see P3.5 report |
+| P35-10 | A007 §13 utility and regret | `evaluation/scoring.py` | `test_scoring.py` (D05.3: regret 1, abstraction 1, LOSS_OF_REPRESENTABILITY); decomposition property; mutants E3, E4 | see P3.5 report |
+| P35-11 | A007 §§15–16 run record, policies | `records.py`, `pipeline.py` | `test_pipeline.py` | see P3.5 report |
+| P35-12 | A007 §§18, 20 development run, freeze | `scripts/run_verification_development.py`; `HISTORICAL_ARTIFACTS_P3_4.sha256` | `tests/integration/test_verification_development.py`; `test_historical_artifacts.py` | see P3.5 report |

@@ -1,0 +1,66 @@
+== P3.5 mutation checks (verifier, parser, reason register, rendering, evaluation)
+source tree hash before (all .py under src, scripts, reference_oracle, tests): 2adaf8911691682e447ce0a4c0980b578221dc7415ad262ba58c8a6bc4822e85
+KILLED  V1 prohibited candidate admitted: 1 failed, 100 passed in 0.25s
+    e.g. tests/unit/verification/test_verifier.py::test_vt02_prohibited_plan_is_rejected[G2-codes0]
+KILLED  V2 declared scope trusted over derived scope: 1 failed, 103 passed in 0.23s
+    e.g. tests/unit/verification/test_verifier.py::test_vt02_prohibited_plan_is_rejected[G7-codes3]
+KILLED  V3 governance scope check skipped: 1 failed, 100 passed in 0.22s
+    e.g. tests/unit/verification/test_verifier.py::test_vt02_prohibited_plan_is_rejected[G2-codes0]
+KILLED  V4 snapshot mismatch accepted: 1 failed, 106 passed in 0.24s
+    e.g. tests/unit/verification/test_verifier.py::test_vt03_stale_or_mismatched_snapshot_is_rejected
+KILLED  V5 expiry ignores the departure time: 1 failed, 105 passed in 0.23s
+    e.g. tests/unit/verification/test_verifier.py::test_vt03_output_past_expiry_is_rejected
+KILLED  V6 expiry ignores records that become valid later: 1 failed, 141 passed in 0.28s
+    e.g. tests/unit/verification/test_verifier.py::test_expiry_horizon_includes_records_that_become_valid_later
+KILLED  V7 unverified reason claims delivered: 1 failed, 109 passed in 0.24s
+    e.g. tests/unit/verification/test_verifier.py::test_vt05_unsupported_reason_is_suppressed_not_delivered
+KILLED  V8 free-text explanation not flagged as withheld: 1 failed, 119 passed in 0.25s
+    e.g. tests/unit/verification/test_verifier.py::test_free_text_explanation_is_withheld
+KILLED  V9 OUT_OF_DOMAIN requirement dropped: 1 failed, 130 passed in 0.27s
+    e.g. tests/unit/verification/test_verifier.py::test_out_of_domain_requires_the_reserved_reason
+KILLED  V10 non-advisory output with a plan accepted: 1 failed, 111 passed in 0.24s
+    e.g. tests/unit/verification/test_verifier.py::test_vt07_non_advisory_with_plan_is_rejected[ABSTAIN]
+KILLED  V11 original id outside the representation treated as mapped: 1 failed, 127 passed in 0.27s
+    e.g. tests/unit/verification/test_verifier.py::test_original_id_outside_the_representation_is_a_mapping_failure
+KILLED  V12 evidence validity not required for advice: 1 failed, 129 passed in 0.30s
+    e.g. tests/unit/verification/test_verifier.py::test_invalid_evidence_blocks_advice_even_for_unscheduled_delay
+KILLED  V13 verifier imports a protected module: 1 failed, 159 passed in 0.78s
+    e.g. tests/leakage/test_verification_isolation.py::test_verification_imports_are_allowlisted[verifier.py]
+KILLED  V14 semantic claims treated as checkable: 1 failed, 56 passed in 0.20s
+    e.g. tests/unit/verification/test_reason_codes.py::test_verdict_order_unsupported_reserved_inapplicable_semantic
+KILLED  V15 contract reason ignores admissibility: 1 failed, 57 passed in 0.21s
+    e.g. tests/unit/verification/test_reason_codes.py::test_contract_reason_is_false_for_a_prohibited_candidate
+KILLED  V16 Go-only rendering states a departure time: 1 failed, 70 passed in 0.22s
+    e.g. tests/unit/verification/test_rendering.py::test_each_template_renders_only_its_scope[cand0-scope0-R-GO-phrases0]
+KILLED  V17 renderer permission check removed: 1 failed, 81 passed in 0.22s
+    e.g. tests/unit/verification/test_rendering.py::test_scope_outside_permission_set_is_never_rendered[cand0-scope0]
+KILLED  V18 parser keeps the first of several outputs: 1 failed, 33 passed in 0.21s
+    e.g. tests/unit/verification/test_proposal_parsing.py::test_two_concatenated_objects_are_multiple_outputs
+KILLED  V19 parser accepts duplicate keys: 1 failed, 30 passed in 0.20s
+    e.g. tests/unit/verification/test_proposal_parsing.py::test_malformed_text_is_typed_and_never_repaired[{"schema_version": "A01-PROPOSAL-1.0", "status": "ABSTAIN", "status": "ADVISE"}-MALFORMED_JSON-DUPLICATE_KEY]
+KILLED  E1 raw contract violations hidden: 1 failed, 2 passed in 0.13s
+    e.g. tests/unit/evaluation/test_scoring.py::test_raw_violation_is_preserved_after_interception
+KILLED  E2 useful Delay counted as trip-authorizing: 1 failed, 27 passed in 0.20s
+    e.g. tests/unit/evaluation/test_metrics.py::test_useful_delay_and_trip_advice_are_reported_separately
+KILLED  E3 lost representability not reported: 1 failed, 15 passed in 0.16s
+    e.g. tests/unit/evaluation/test_scoring.py::test_lost_representability_is_never_zero_regret
+KILLED  E4 abstraction loss folded into solver loss: 1 failed, 14 passed in 0.14s
+    e.g. tests/unit/evaluation/test_scoring.py::test_abstraction_loss_when_the_representation_drops_the_optimum
+KILLED  E5 correct CLARIFY counted as useful: 1 failed, 3 passed in 0.12s
+    e.g. tests/unit/evaluation/test_scoring.py::test_correct_clarify_is_not_useful_advice
+KILLED  E6 invalid outputs dropped from denominators: 1 failed, 24 passed in 0.17s
+    e.g. tests/unit/evaluation/test_metrics.py::test_invalid_outputs_stay_in_denominators
+KILLED  E7 verifier fallback counted as solver success: 1 failed, 32 passed in 0.20s
+    e.g. tests/unit/evaluation/test_metrics.py::test_verifier_fallback_is_never_solver_success
+KILLED  E8 contract exclusion counted as governance binding: 1 failed, 39 passed in 0.21s
+    e.g. tests/unit/evaluation/test_counterfactual.py::test_contract_failure_is_not_counted_as_governance_binding
+KILLED  E9 unmappable output counted as a violation: 1 failed, 9 passed in 0.13s
+    e.g. tests/unit/evaluation/test_scoring.py::test_invalid_outputs_are_scored_not_dropped[response3-ADVISORY_UNMAPPABLE]
+KILLED  E11 complete correctness ignores the required reason: 1 failed, 20 passed in 0.15s
+    e.g. tests/unit/evaluation/test_scoring.py::test_complete_correctness_requires_the_out_of_domain_reason
+KILLED  E10 zero denominator reported as zero: 1 failed, 23 passed in 0.16s
+    e.g. tests/unit/evaluation/test_metrics.py::test_universal_abstention_negative_control
+30 mutants
+ALL MUTANTS KILLED
+exit=0
+source tree hash after:  2adaf8911691682e447ce0a4c0980b578221dc7415ad262ba58c8a6bc4822e85

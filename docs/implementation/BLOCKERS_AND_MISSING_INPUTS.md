@@ -113,3 +113,16 @@ Status changes only; earlier rows are not edited.
 | UR05 | **OPEN and blocking held-out evaluation.** P3.4 adds static representation isolation and LK08 only | A006 §14 |
 | Pass 4 | OPEN: invocation policy for empty sets (forced vs short-circuit); tokenizer selection for token counts; metric separation of correct response vs useful advisory availability; earlier A005 readiness items | A006 §§1, 12, 13 |
 | HIST/DOM | Still BLOCKED pending source data and domain validation | unchanged |
+
+## P3.5 update (December 2026)
+
+| ID | Status | Basis |
+|---|---|---|
+| UR11 | **IMPLEMENTED for the synthetic track** (common schema, register, predicates, verifier, suppression). Semantic correctness of explanations not verifiable at delivery | A007 §6 |
+| UR11-A | **IMPLEMENTED** (7 templates, scope equality and permission checks, EN/MS) | A007 §7 |
+| UR10 | **PARTIAL, OPEN.** Unchanged; B0 parser not expanded; Malay rendering text unreviewed | A007 §1 |
+| T0-SEM | **NEW, OPEN, required before any experiment.** Relation-sensitive T0 narrative tests and semantic review (clarification A) | A007 §1 |
+| UR05 | **OPEN and blocking held-out evaluation.** P3.5 adds static verification isolation and in-process negative controls only | A007 §9 |
+| Pass 4 | OPEN: invocation policy choice (FORCED_SOLVER vs CONTRACT_SHORT_CIRCUIT); per-model tokenizer; population-label refinement and earlier A005/A006 items | A007 §16 |
+| P3.6 | OPEN: memory, energy and token instrumentation (fields exist with NOT_MEASURED/NOT_APPLICABLE status) | A007 §15 |
+| HIST/DOM | Still BLOCKED pending source data and domain validation | unchanged |

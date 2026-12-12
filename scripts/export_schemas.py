@@ -24,7 +24,16 @@ from a01.domain.artifacts import ArtifactManifest
 from a01.domain.case import AdvisoryCase
 from a01.domain.contract import SyntheticContractSpec
 from a01.domain.reference import PreferenceInterpretation, ReferenceRecord, ReferenceRecordV11
+from a01.evaluation.metrics import MetricValue
+from a01.evaluation.scoring import RunScore
 from a01.representations.base import RepresentationConfig, RepresentationResult, SolverPayload
+from a01.verification.binding import ExecutionBinding
+from a01.verification.proposal import CommonProposal, RawSolverResponse
+from a01.verification.records import (
+    DeliveredOutput,
+    FinalizedRunRecord,
+    VerificationResult,
+)
 
 SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schemas"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
@@ -100,6 +109,56 @@ SCHEMAS: dict[str, tuple[type[BaseModel], Mode, str]] = {
         "serialization",
         "T0-T3 transformation result (A006): solver payload, SEPARATE administrative metadata "
         "(A01-REPR-META-0.1; never solver-facing) and observed measurement.",
+    ),
+    "common_proposal.schema.json": (
+        CommonProposal,
+        "validation",
+        "Common solver-neutral advisory proposal A01-PROPOSAL-1.0 (A007 s.3). The ONLY fields a "
+        "solver may emit: no trusted hashes, snapshot, contract or administrative metadata, and "
+        "no operational fields. ARTIFICIAL synthetic research output; not operational advice.",
+    ),
+    "raw_solver_response.schema.json": (
+        RawSolverResponse,
+        "validation",
+        "Unchanged raw solver output A01-RAW-RESPONSE-1.0 (A007 s.5); never overwritten.",
+    ),
+    "execution_binding.schema.json": (
+        ExecutionBinding,
+        "validation",
+        "Trusted execution envelope A01-BINDING-1.0 (A007 s.3), built by the pipeline, never by "
+        "the solver: case and snapshot identity, contract, request-time clock, solver identity, "
+        "representation identity and lift mapping.",
+    ),
+    "verification_result.schema.json": (
+        VerificationResult,
+        "serialization",
+        "Common verifier result A01-VERIFIER-1.0 under rejection policy A01-REJECT-1.0 (A007 "
+        "s.4, s.8). Delivery enforcement only; not a quality or usefulness judgement.",
+    ),
+    "delivered_output.schema.json": (
+        DeliveredOutput,
+        "serialization",
+        "Final SIMULATED delivered output A01-DELIVERED-1.0 (A007 s.7). ARTIFICIAL synthetic; "
+        "never operational maritime advice.",
+    ),
+    "run_record.schema.json": (
+        FinalizedRunRecord,
+        "serialization",
+        "Finalized offline run record A01-RUN-1.0 (A007 s.15): raw response, parse result, "
+        "binding, verification, delivered output, stage timings. Finalized BEFORE any protected "
+        "reference is read.",
+    ),
+    "run_score.schema.json": (
+        RunScore,
+        "serialization",
+        "EVALUATION-ONLY independent run score A01-SCORING-1.0 (A007 s.9-13), computed from a "
+        "finalized run record and the PROTECTED A01-REF-1.1 reference. Never solver-facing.",
+    ),
+    "metric_value.schema.json": (
+        MetricValue,
+        "serialization",
+        "EVALUATION-ONLY metric value A01-METRICS-1.0 (A007 s.14): exact rational numerator, "
+        "denominator and value with explicit status for undefined or unavailable values.",
     ),
 }
 

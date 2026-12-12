@@ -212,3 +212,53 @@ def test_adversarial_candidates_are_schema_valid() -> None:
     data = case_dict("case_semantic_scope_v2.json")
     assert list(_validator("case.schema.json").iter_errors(data)) == []
     build_case(data)
+
+
+# ------------------------------------------------------------------ P3.5 ----
+def _p35_record() -> Any:
+    from verification_kit import caution_case, raw, run, text
+
+    return run(caution_case(), raw(text(status="ADVISE", plan_id="G1")))
+
+
+def test_p3_5_records_validate_against_their_schemas() -> None:
+    fin = _p35_record()
+    rec = fin.record
+    pairs = [
+        ("run_record.schema.json", fin),
+        ("execution_binding.schema.json", rec.binding),
+        ("raw_solver_response.schema.json", rec.raw_response),
+        ("verification_result.schema.json", rec.verification),
+        ("delivered_output.schema.json", rec.delivered),
+    ]
+    for name, model in pairs:
+        payload = json.loads(model.model_dump_json())
+        assert list(_validator(name).iter_errors(payload)) == [], name
+    assert rec.parse_result.proposal is not None
+    proposal = json.loads(rec.parse_result.proposal.model_dump_json())
+    assert list(_validator("common_proposal.schema.json").iter_errors(proposal)) == []
+
+
+@pytest.mark.parametrize(
+    "field", ["case_hash", "snapshot_id", "contract_version", "departure_time", "utility"]
+)
+def test_common_proposal_schema_rejects_trusted_and_operational_fields(field: str) -> None:
+    doc = {"schema_version": "A01-PROPOSAL-1.0", "status": "ADVISE", "plan_id": "G1", field: "x"}
+    assert list(_validator("common_proposal.schema.json").iter_errors(doc)) != []
+
+
+def test_solver_facing_proposal_schema_has_no_protected_vocabulary() -> None:
+    text = (SCHEMAS / "common_proposal.schema.json").read_text(encoding="utf-8")
+    keys = {k for _, n in _walk(json.loads(text)) for k in n}
+    assert keys & FORBIDDEN_IN_SOLVER_FACING == set()
+
+
+def test_documented_gap_delivered_plan_without_advise_passes_schema_but_fails_model() -> None:
+    """schemas/README.md G16."""
+    from a01.verification.records import DeliveredOutput
+
+    payload = json.loads(_p35_record().record.delivered.model_dump_json())
+    payload["status"] = "ABSTAIN"
+    assert list(_validator("delivered_output.schema.json").iter_errors(payload)) == []
+    with pytest.raises(ValidationError, match="if and only if the status is ADVISE"):
+        DeliveredOutput.model_validate_json(json.dumps(payload))
