@@ -22,6 +22,11 @@ P3.6 (A008 section 20) freezes the P3.5 records (A007, P3.5 plan/report/logs/exa
 verifier protocol, common output specification, reason-code register, scope-preserving
 rendering, the CFB-1.0 counterfactual protocol, the P3.5 fixture and the 20 P3.5 schema copies)
 in HISTORICAL_ARTIFACTS_P3_5.sha256. The metric register stays a living register.
+
+P3.7 (A009) freezes the P3.6 records (A008, P3.6 plan/report/logs, the solver adapter, model
+manifest, prompt/tokenization, resource measurement, hardware profile, CFB-1.1 and T0 semantic
+review documents, the P3.6 fixture and the 26 P3.6 schema copies) in
+HISTORICAL_ARTIFACTS_P3_6.sha256. The execution-policy register stays a living register.
 """
 
 from __future__ import annotations
@@ -39,6 +44,7 @@ P32_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_2.sha
 P33_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_3.sha256"
 P34_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_4.sha256"
 P35_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_5.sha256"
+P36_MANIFEST = ROOT / "docs" / "implementation" / "HISTORICAL_ARTIFACTS_P3_6.sha256"
 
 
 def _entries(manifest: Path = MANIFEST) -> list[tuple[str, str]]:
@@ -182,6 +188,27 @@ def test_p3_5_manifest_covers_the_frozen_p3_5_records() -> None:
     assert len(expected) == 47
 
 
+def test_p3_6_manifest_covers_the_frozen_p3_6_records() -> None:
+    """A009: the P3.6 records, fixture and schema copies."""
+    paths = {p for _, p in _entries(P36_MANIFEST)}
+    impl = "docs/implementation"
+    expected = {
+        f"{impl}/amendments/AMENDMENT_008_SOLVER_AND_RESOURCE_PROTOCOL.md",
+        "docs/reports/P3_6_REPORT.md",
+        *(f"{impl}/{n}.md" for n in (
+            "P3_6_IMPLEMENTATION_PLAN", "SOLVER_ADAPTER_SPECIFICATION",
+            "MODEL_MANIFEST_SPECIFICATION", "PROMPT_AND_TOKENIZATION_PROTOCOL",
+            "RESOURCE_MEASUREMENT_PROTOCOL", "HARDWARE_PROFILE_SPECIFICATION",
+            "COUNTERFACTUAL_BINDING_PROTOCOL_V1_1", "T0_SEMANTIC_REVIEW")),
+        *(f"docs/reports/p3_6_verification/{f.name}"
+          for f in (ROOT / "docs/reports/p3_6_verification").iterdir()),
+        *(f"tests/fixtures/p3_6/{f.name}" for f in (ROOT / "tests/fixtures/p3_6").glob("*.json")),
+        *(f"schemas/history/p3_6/{f.name}" for f in (ROOT / "schemas/history/p3_6").glob("*.json")),
+    }  # fmt: skip
+    assert expected == paths
+    assert len(expected) == 53
+
+
 ALL_ENTRIES = (
     _entries()
     + _entries(R1_MANIFEST)
@@ -189,6 +216,7 @@ ALL_ENTRIES = (
     + _entries(P33_MANIFEST)
     + _entries(P34_MANIFEST)
     + _entries(P35_MANIFEST)
+    + _entries(P36_MANIFEST)
 )
 
 
@@ -207,6 +235,7 @@ def test_historical_schemas_are_not_regenerated() -> None:
         ("p3_3", 9),
         ("p3_4", 12),
         ("p3_5", 20),
+        ("p3_6", 26),
     ):
         historical = {p.name for p in (ROOT / f"schemas/history/{phase}").glob("*.schema.json")}
         assert len(historical) == count
