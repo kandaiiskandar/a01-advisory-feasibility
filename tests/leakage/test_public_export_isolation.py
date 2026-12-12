@@ -183,8 +183,8 @@ def test_lk08_no_gold_intent_in_transformation(clean: tuple[Json, Json]) -> None
 
 
 @pytest.mark.skip(
-    reason="LK10 NOT APPLICABLE through P3.5: no experiment, held-out split or test-set tuning "
-    "exists (development runs use hand-worked fixtures and smoke_v1 only)"
+    reason="LK10 UNTESTED (A009): not a genuine held-out tuning control until the scientific "
+    "protocol is executed; through P3.7 no experiment, held-out split or test-set tuning exists"
 )
 def test_lk10_no_test_tuning() -> None:  # pragma: no cover
     raise AssertionError

@@ -91,7 +91,14 @@ def test_no_protected_or_administrative_imports(path: Path) -> None:
 
 @pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")), ids=lambda p: str(p.relative_to(SRC)))
 def test_no_later_phase_imports(path: Path) -> None:
-    later = LATER_PHASES - {"a01.evaluation"} if path.parent.name == "evaluation" else LATER_PHASES
+    # P3.7: a01.experiments is the top orchestration layer; it alone may import evaluation
+    # (after finalization) and nothing imports it.
+    if path.parent.name == "experiments":
+        later: set[str] = set()
+    elif path.parent.name == "evaluation":
+        later = LATER_PHASES - {"a01.evaluation"}
+    else:
+        later = LATER_PHASES
     assert _matches(_imports(path), later) == set()
 
 
@@ -146,8 +153,9 @@ def test_only_evaluation_imports_the_verifier(path: Path) -> None:
 
 @pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")), ids=lambda p: str(p.relative_to(SRC)))
 def test_only_the_orchestrator_imports_the_adapters(path: Path) -> None:
-    """P3.6: adapters are driven only by ``a01.verification.execution``."""
-    if path.parent.name == "adapters" or path.relative_to(SRC).as_posix() == (
+    """P3.6: adapters are driven only by ``a01.verification.execution``; P3.7 adds the
+    isolated worker (``a01.experiments``), whose worker code runs inside the sandbox."""
+    if path.parent.name in ("adapters", "experiments") or path.relative_to(SRC).as_posix() == (
         "verification/execution.py"
     ):
         return

@@ -21,9 +21,10 @@ IMPLEMENTED_SUBPACKAGES = (
     "representations",
     "verification",
     "adapters",
-)  # P3.1-P3.6
+    "experiments",
+)  # P3.1-P3.7
 PARTIAL_SUBPACKAGES = ("evaluation",)  # P3.3-P3.5: no experiment analysis or statistics yet
-PLANNED_SUBPACKAGES = ("experiments",)
+PLANNED_SUBPACKAGES: tuple[str, ...] = ()
 
 PLANNED_DIRECTORIES = (
     "configs/contracts",
@@ -64,11 +65,9 @@ def test_package_is_typed(repo_root: Path) -> None:
     assert (repo_root / "src/a01/py.typed").is_file()
 
 
-@pytest.mark.parametrize("name", PLANNED_SUBPACKAGES)
-def test_planned_subpackage_importable(name: str) -> None:
-    module = importlib.import_module(f"a01.{name}")
-    assert module.__doc__ is not None
-    assert "Not implemented" in module.__doc__
+def test_no_subpackage_remains_planned() -> None:
+    """P3.7 implemented the last planned subpackage (experiments)."""
+    assert PLANNED_SUBPACKAGES == ()
 
 
 @pytest.mark.parametrize("name", IMPLEMENTED_SUBPACKAGES)
