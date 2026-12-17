@@ -1,0 +1,4 @@
+# P4.6-C0.1-R1 consolidated recovery package
+16 December 2026. Provisional reconciliation input, not an authoritative freeze.
+R1_A: four direct Markdown exports, working drafts. R1_B: six condensed draft exports, approval paraphrase and proposed corrections. R1_C: derived crosswalk, missing-source register and reported simulation evidence only. Original MD/P4 discussion artifacts and P4.5-C code/outputs remain missing; no new simulation.
+Verify root MANIFEST.sha256 from this directory; each subpackage also has its own manifest. Preserve all source bytes and historical repository manifests. Proposed import location docs/research/external_sources/P4_6_C0/ subject to repository policy and explicit approval. No code, tests, models, experiments, readiness closure or contract freeze authorized. Pass 2 bounded inspection may proceed if separately approved; affected reconciliation remains blocked.

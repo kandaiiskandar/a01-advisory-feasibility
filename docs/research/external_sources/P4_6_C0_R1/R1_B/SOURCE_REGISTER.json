@@ -1,0 +1,74 @@
+[
+  {
+    "source_id": "P4.6-B1",
+    "title": "P4.6-B1 — Research Decisions and Protocol Amendments V1.0",
+    "url": "https://docs.google.com/document/d/1MER5eH1EpRAv3BQ3XJpICQEkpkXM452sewqkts0_qUo",
+    "modified_utc": "2026-12-16T13:58:13.683Z",
+    "snapshot_date": "2026-12-16",
+    "path": "design/P4_6_B1_DIGEST.md",
+    "bytes": 3524,
+    "sha256": "ff143f0db867a879ffa968c688190986887bf57efc3e8d44635182cee3686ef3",
+    "authority": "WORKING_DRAFT",
+    "completeness": "DIRECT_EXPORT_OF_CONDENSED_DIGEST_NOT_FULL_ORIGINAL"
+  },
+  {
+    "source_id": "P4.6-B2",
+    "title": "P4.6-B2 — Common Versioned Interfaces and Integrity Design V1.0",
+    "url": "https://docs.google.com/document/d/1nxA_Jst8CwpdYKntqsKJVZmo2ag3G4UX0_FUQruyxgA",
+    "modified_utc": "2026-12-16T13:58:44.060Z",
+    "snapshot_date": "2026-12-16",
+    "path": "design/P4_6_B2_DIGEST.md",
+    "bytes": 3292,
+    "sha256": "e02d98332eb0c76b3718f3b7c6413ee3d46c0058c4334b83f404544b809e4581",
+    "authority": "WORKING_DRAFT",
+    "completeness": "DIRECT_EXPORT_OF_CONDENSED_DIGEST_NOT_FULL_ORIGINAL"
+  },
+  {
+    "source_id": "P4.6-B3",
+    "title": "P4.6-B3 — Computational Integration and LM-INTENT Design V1.0",
+    "url": "https://docs.google.com/document/d/1-YbvOSsBmcnor7Kw7-gB4_78PvDdVph1o2StwN6KT6c",
+    "modified_utc": "2026-12-16T14:04:28.755Z",
+    "snapshot_date": "2026-12-16",
+    "path": "design/P4_6_B3_DIGEST.md",
+    "bytes": 3456,
+    "sha256": "021043d83e2bbad6a70a1f6da00508854a5f00f0639a1f78233153001039c6a4",
+    "authority": "WORKING_DRAFT",
+    "completeness": "DIRECT_EXPORT_OF_CONDENSED_DIGEST_NOT_FULL_ORIGINAL"
+  },
+  {
+    "source_id": "P4.6-B4",
+    "title": "P4.6-B4 — Generator 2.0 and Construction-Lineage Design V1.0",
+    "url": "https://docs.google.com/document/d/1gxcsDZIUvdKu6pQhoRMn1lCKARfE_PKrubnErRMTGco",
+    "modified_utc": "2026-12-16T14:04:33.691Z",
+    "snapshot_date": "2026-12-16",
+    "path": "design/P4_6_B4_DIGEST.md",
+    "bytes": 3837,
+    "sha256": "231760f728e4af3eb2eb59f603ef14264edd4ea4a3a344e1c7253faebe06a463",
+    "authority": "WORKING_DRAFT",
+    "completeness": "DIRECT_EXPORT_OF_CONDENSED_DIGEST_NOT_FULL_ORIGINAL"
+  },
+  {
+    "source_id": "P4.6-B5",
+    "title": "P4.6-B5 — Neutral Statistical Data Infrastructure Design V1.0",
+    "url": "https://docs.google.com/document/d/1e-kK3kRMsIta3rTv-mbQP683s9Up0neYfA_4rbRK3GY",
+    "modified_utc": "2026-12-16T14:04:40.539Z",
+    "snapshot_date": "2026-12-16",
+    "path": "design/P4_6_B5_DIGEST.md",
+    "bytes": 3304,
+    "sha256": "1cbf9044cde6be9d126aa9fcb93345e69b7e53bae3854b07838b28dc2d39168c",
+    "authority": "WORKING_DRAFT",
+    "completeness": "DIRECT_EXPORT_OF_CONDENSED_DIGEST_NOT_FULL_ORIGINAL"
+  },
+  {
+    "source_id": "P4.6-B6",
+    "title": "P4.6-B6 — Consolidated Review and Implementation Authorization V1.0",
+    "url": "https://docs.google.com/document/d/1H1T76yfmhgDVzNzAJxQiZh1BJi3GXoidvCA-aM274JA",
+    "modified_utc": "2026-12-16T14:04:46.077Z",
+    "snapshot_date": "2026-12-16",
+    "path": "design/P4_6_B6_DIGEST.md",
+    "bytes": 4025,
+    "sha256": "b77c023215b7491d5d7feec825fdf372dcfd6c5974c2ec2fad5487f354695ae3",
+    "authority": "WORKING_DRAFT",
+    "completeness": "DIRECT_EXPORT_OF_CONDENSED_DIGEST_NOT_FULL_ORIGINAL"
+  }
+]
